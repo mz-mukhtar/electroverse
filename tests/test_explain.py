@@ -71,6 +71,7 @@ def test_sends_only_the_netlist_and_results(google):
     assert body["store"] is False
     assert body["model"] == "gemini-3.8-flash"
     assert "Use only the numbers" in body["system_instruction"]
+    assert "Never write node names such as n1" in body["system_instruction"]
     assert body["input"] == (
         "Netlist:\nV1 n1 0 DC 5.0\nR1 n1 n2 1000.0\nR2 n2 0 1000.0\n.op\n\n"
         "Results from ngspice:\nnode n1: 5 V\nnode n2: 2.5 V\n"

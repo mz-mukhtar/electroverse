@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { About } from "./about/About";
-import { CATALOGUE, LABS } from "./catalogue";
+import { LABS } from "./catalogue";
+import { ExperimentPage } from "./experiment/ExperimentPage";
 import { Home } from "./Home";
 import { LabPage } from "./LabPage";
 import { LabsPage } from "./LabsPage";
@@ -11,8 +12,11 @@ function useHash() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const changed = () => {
-      setHash(window.location.hash);
-      window.scrollTo(0, 0);
+      const withoutTab = (h: string) => h.replace(/\/(manual|experiment)$/, "");
+      setHash((old) => {
+        if (withoutTab(old) !== withoutTab(window.location.hash)) window.scrollTo(0, 0);
+        return window.location.hash;
+      });
     };
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
@@ -31,10 +35,8 @@ export function App() {
     if (route.page === "experiment") {
       const lab = LABS.find((l) => l.id === route.lab)!;
       return (
-        <>
-          <p><a href={`#/labs/${lab.id}`}>← {CATALOGUE.find((g) => g.id === lab.id)!.title}</a></p>
-          <lab.View key={`${lab.id}/${route.experiment}`} selected={route.experiment} />
-        </>
+        <ExperimentPage key={`${lab.id}/${route.experiment}`} lab={lab} experiment={route.experiment}
+                        tab={route.tab} preview={preview} />
       );
     }
     return <Home />;
@@ -43,7 +45,7 @@ export function App() {
   return (
     <>
       <TopBar page={route.page} />
-      <main>
+      <main className={route.page === "experiment" ? "wide" : undefined}>
         {content()}
         <footer>Device models are generic and nothing was measured on hardware.</footer>
       </main>

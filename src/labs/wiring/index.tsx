@@ -1,5 +1,7 @@
-import type { Lab } from "../../core/experiment";
+import type { Lab, ViewTab } from "../../core/experiment";
 import "../../ui/bench/bench.css";
+import { Manual } from "../../ui/experiment/Manual";
+import { hrefOf } from "../../ui/links";
 import { WiringBoard } from "./Board";
 import { TASKS } from "./tasks";
 
@@ -7,17 +9,17 @@ export const id = "wiring";
 export const title = "Workshop I: lamp wiring";
 export const experiments = TASKS;
 
-export const View = ({ selected }: { selected?: string }) => {
+const SAFETY = "Lamp states come from checking which terminals are connected; no voltages are simulated. " +
+  "Real mains wiring is dangerous: never work on a live circuit.";
+
+export const View = ({ selected, tab = "manual" }: { selected?: string; tab?: ViewTab }) => {
   const task = TASKS.find((t) => t.id === selected) ?? TASKS[0];
-  return (
-    <section>
-      <h2>{task.title}</h2>
-      <p>{task.objective} <small>(Workshop practice I)</small></p>
-      <ol>{task.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-      <p><small>Lamp states come from checking which terminals are connected; no voltages are simulated. Real mains wiring is dangerous: never work on a live circuit.</small></p>
-      <WiringBoard key={task.id} task={task} />
-    </section>
-  );
+  if (tab === "manual")
+    return (
+      <Manual aim={task.objective} source="Workshop practice I" about={SAFETY} sections={[{ steps: task.steps }]}
+              start={hrefOf(id, task.id, "experiment")} />
+    );
+  return <WiringBoard key={task.id} task={task} />;
 };
 
 export default { id, title, experiments, View } satisfies Lab;

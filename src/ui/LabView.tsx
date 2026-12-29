@@ -1,11 +1,13 @@
 import { useState } from "react";
-import type { Expected, Experiment, Setup } from "../core/experiment";
+import type { Expected, Experiment, Setup, ViewTab } from "../core/experiment";
 import { PARTS } from "../core/parts";
 import { format } from "../core/units";
 import { Bench } from "./bench/Bench";
+import { Manual } from "./experiment/Manual";
+import { hrefOf } from "./links";
 
-function ExpectedTable({ setup }: { setup: Setup }) {
-  if (!setup.expected.length) return null;
+export function ExpectedTable({ setup }: { setup: Setup }) {
+  if (!setup.expected.length) return <p>This circuit has no calculated readings.</p>;
   const setting = ({ set = {}, analysis, measure, adjust }: Expected) => {
     const values = Object.entries(set).map(([id, value]) => {
       const part = setup.circuit.parts.find((p) => p.id === id);
@@ -44,38 +46,43 @@ function ExpectedTable({ setup }: { setup: Setup }) {
   );
 }
 
+/** The bench for one circuit experiment, with its circuits in a drop-down. */
 export function ExperimentView({ experiment }: { experiment: Experiment }) {
   const [index, setIndex] = useState(0);
+  // Circuits that have been run: only those show their expected readings.
+  const [ran, setRan] = useState<Record<string, boolean>>({});
   const setup = experiment.setups[index];
   return (
+    <Bench
+      key={`${experiment.id}/${setup.id}`}
+      setup={setup}
+      circuits={experiment.setups.map((s) => s.title)}
+      circuit={index}
+      onCircuit={setIndex}
+      onRan={() => setRan((r) => ({ ...r, [setup.id]: true }))}
+      expected={ran[setup.id] ? <ExpectedTable setup={setup} /> : <p>Expected readings appear after your first run.</p>}
+    />
+  );
+}
+
+export function ExperimentContent({ lab, experiment, tab }: { lab: string; experiment: Experiment; tab: ViewTab }) {
+  return (
     <>
-      <h2>{experiment.title}</h2>
-      <p>{experiment.objective} <small>({experiment.source})</small></p>
-      {experiment.setups.length > 1 && (
-        <nav>
-          {experiment.setups.map((s, i) => (
-            <button key={s.id} aria-pressed={i === index} onClick={() => setIndex(i)}>{s.title}</button>
-          ))}
-        </nav>
+      {experiment.note && <p className="note" role="note"><strong>Note:</strong> {experiment.note}</p>}
+      {tab === "manual" ? (
+        <Manual aim={experiment.objective} source={experiment.source}
+                sections={experiment.setups.map((s) => ({ title: s.title, steps: s.steps }))}
+                start={hrefOf(lab, experiment.id, "experiment")} />
+      ) : (
+        <ExperimentView experiment={experiment} />
       )}
-      <ol>{setup.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-      <Bench key={`${experiment.id}/${setup.id}`} setup={setup} />
-      <ExpectedTable setup={setup} />
     </>
   );
 }
 
-export function LabView({ experiments, selected }: { experiments: Experiment[]; selected?: string }) {
+export function LabView({ lab, experiments, selected, tab = "manual" }: {
+  lab: string; experiments: Experiment[]; selected?: string; tab?: ViewTab;
+}) {
   const experiment = experiments.find((e) => e.id === selected) ?? experiments[0];
-  return (
-    <section>
-      {experiment.coming && (
-        <p className="error">Preview of an experiment that is not ready: {experiment.coming}</p>
-      )}
-      {experiment.note && (
-        <p className="note" role="note"><strong>Note:</strong> {experiment.note}</p>
-      )}
-      <ExperimentView key={experiment.id} experiment={experiment} />
-    </section>
-  );
+  return <ExperimentContent key={experiment.id} lab={lab} experiment={experiment} tab={tab} />;
 }

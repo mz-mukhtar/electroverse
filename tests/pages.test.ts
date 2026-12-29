@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { available, CATALOGUE, LABS } from "../src/ui/catalogue";
+import { ExperimentPage } from "../src/ui/experiment/ExperimentPage";
 import { Home } from "../src/ui/Home";
 import { LabPage } from "../src/ui/LabPage";
 import { LabsPage } from "../src/ui/LabsPage";
@@ -19,12 +20,15 @@ describe("routes", () => {
     expect(parseRoute("#/labs", false)).toEqual({ page: "labs" });
     expect(parseRoute("#/about", false)).toEqual({ page: "about" });
     expect(parseRoute("#/labs/lab1", false)).toEqual({ page: "lab", lab: "lab1" });
-    expect(parseRoute("#/labs/lab1/lab1-2", false)).toEqual({ page: "experiment", lab: "lab1", experiment: "lab1-2" });
+    const manual = { page: "experiment", lab: "lab1", experiment: "lab1-2", tab: "manual" };
+    expect(parseRoute("#/labs/lab1/lab1-2", false)).toEqual(manual);
+    expect(parseRoute("#/labs/lab1/lab1-2/manual", false)).toEqual(manual);
+    expect(parseRoute("#/labs/lab1/lab1-2/experiment", false)).toEqual({ ...manual, tab: "experiment" });
   });
 
   it.each(built.map((e) => [e.lab!, e.id]))("still opens the old link #/%s/%s", (lab, id) => {
     const coming = entries.find((e) => e.id === id)!.coming;
-    const opened = { page: "experiment", lab, experiment: id };
+    const opened = { page: "experiment", lab, experiment: id, tab: "manual" };
     for (const hash of [`#/${lab}/${id}`, `#/labs/${lab}/${id}`]) {
       expect(parseRoute(hash, false)).toEqual(coming ? { page: "lab", lab } : opened);
       expect(parseRoute(hash, true)).toEqual(opened);
@@ -88,4 +92,38 @@ it.each(CATALOGUE.filter((g) => g.id))("lists $title with a one-line aim each", 
     expect(html).toContain(`href="#/labs/${group.id}/${entry.id}"`);
   }
   expect(html).not.toContain(">Coming<");
+});
+
+describe("experiment pages", () => {
+  const show = (lab: string, experiment: string, tab: "manual" | "experiment") =>
+    renderToStaticMarkup(createElement(ExperimentPage, {
+      lab: LABS.find((l) => l.id === lab)!, experiment, tab, preview: false,
+    }));
+
+  it.each(built.filter((e) => !e.coming).map((e) => [e.lab!, e.id]))("%s/%s has both tabs, breadcrumbs and a way back", (lab, id) => {
+    const html = show(lab, id, "manual");
+    expect(html).toContain(`href="#/labs/${lab}/${id}/manual" aria-current="page">Manual</a>`);
+    expect(html).toContain(`href="#/labs/${lab}/${id}/experiment">Experiment</a>`);
+    expect(html).toContain('aria-label="Breadcrumb"');
+    expect(html).toContain("Back to the lab");
+    expect(html).toContain("Start the experiment");
+    expect(html).not.toContain("Expected readings");
+  });
+
+  it("links to the previous and next available experiment", () => {
+    const middle = show("lab1", "lab1-2", "manual");
+    expect(middle).toContain('href="#/labs/lab1/lab1-1">← Previous');
+    expect(middle).toContain('href="#/labs/lab1/lab1-3">Next');
+    expect(show("lab1", "lab1-1", "manual")).not.toContain("Previous:");
+    // The planned Lab V entries are not steps on the way.
+    expect(show("digital", "V-3", "manual")).not.toContain("Next:");
+  });
+
+  it("hides expected readings before the first run and groups the palette", () => {
+    const html = show("lab1", "lab1-1", "experiment");
+    expect(html).toContain("Expected readings appear after your first run.");
+    expect(html).not.toContain("<caption>Expected readings");
+    for (const group of ["Passive", "Sources", "Semiconductors", "Meters"]) expect(html).toContain(`<h3>${group}</h3>`);
+    for (const tab of ["Steps", "Readings", "Explain"]) expect(html).toContain(`>${tab}</button>`);
+  });
 });

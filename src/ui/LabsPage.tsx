@@ -1,6 +1,6 @@
 import { CATALOGUE } from "./catalogue";
 import { LabCards } from "./LabCards";
-import { hrefOf } from "./route";
+import { hrefOf } from "./links";
 
 export function LabsPage({ preview }: { preview: boolean }) {
   const coming = CATALOGUE.flatMap((g) => g.entries).filter((e) => e.coming);

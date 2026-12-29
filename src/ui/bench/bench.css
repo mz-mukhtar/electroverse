@@ -4,7 +4,7 @@
 .toolbar input:not([type="checkbox"]) { font: inherit; width: 6rem; }
 .toolbar select { font: inherit; }
 .error { color: var(--error); font-weight: 600; margin: 0.3rem 0; }
-.canvas { height: 32rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.canvas { position: relative; height: 32rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .part { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
 .part.selected svg { stroke: var(--accent); }
 .part svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
@@ -27,3 +27,6 @@
 .explain small { display: block; }
 .explain .age { font-size: 0.85rem; }
 .explain .hint { border-left: 4px solid var(--muted); padding: 0.2rem 0.8rem; }
+/* Errors sit on top of the circuit, so that they do not push it down. */
+.canvas > .overlay { position: absolute; z-index: 5000; left: 0.5rem; right: 0.5rem; top: 0.5rem; margin: 0; padding: 0.4rem 0.6rem; background: var(--surface); border: 1px solid var(--error); border-radius: 4px; }
+.toolbar select.circuits { max-width: 15rem; }

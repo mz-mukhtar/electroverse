@@ -4,6 +4,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { createContext, useContext, useMemo, useState } from "react";
+import { Layout, SidePanel } from "../../ui/experiment/Layout";
 import { check, isSwitch, solve, type Kind, type Positions, type Report, type State, type Wire } from "./logic";
 import type { WiringTask } from "./tasks";
 import "./wiring.css";
@@ -113,20 +114,24 @@ function Workbench({ task }: { task: WiringTask }) {
     setReport(undefined);
   }
 
+  const toolbar = (
+    <>
+      <button className="run" onClick={() => setReport(check(task.devices, wires))}>Check my wiring</button>
+      {task.solutions.map((s) => (
+        <button key={s.name} onClick={() => rewire(toEdges(s.wires))}>Show {s.name}</button>
+      ))}
+      <button onClick={() => rewire([])}>Clear wires</button>
+      {edges.some((e) => e.selected) && (
+        <button onClick={() => rewire(edges.filter((e) => !e.selected))}>Delete wire</button>
+      )}
+    </>
+  );
+  const lamps = task.devices.filter((d) => d.kind === "lamp");
+
   return (
-    <div>
-      <div className="toolbar">
-        <button onClick={() => setReport(check(task.devices, wires))}>Check my wiring</button>
-        {task.solutions.map((s) => (
-          <button key={s.name} onClick={() => rewire(toEdges(s.wires))}>Show {s.name}</button>
-        ))}
-        <button onClick={() => rewire([])}>Clear wires</button>
-        {edges.some((e) => e.selected) && (
-          <button onClick={() => rewire(edges.filter((e) => !e.selected))}>Delete wire</button>
-        )}
-      </div>
-      <p className="key"><i className="live" /> live <i className="neutral" /> neutral. Drag from terminal to terminal to wire; press a switch to flip it.</p>
-      {state.short && <p className="error" role="alert">Short circuit: live is connected to neutral with the switches as they are.</p>}
+    <Layout
+      toolbar={toolbar}
+      circuit={
       <div className="canvas wiring">
         <Board.Provider value={{ state, positions, flip }}>
           <ReactFlow
@@ -140,6 +145,8 @@ function Workbench({ task }: { task: WiringTask }) {
             isValidConnection={(c) => c.source !== c.target || c.sourceHandle !== c.targetHandle}
             connectionMode={ConnectionMode.Loose}
             defaultEdgeOptions={{ type: "smoothstep", interactionWidth: 10 }}
+            zoomOnScroll={false}
+            preventScrolling={false}
             deleteKeyCode={["Backspace", "Delete"]}
             snapToGrid
             snapGrid={[10, 10]}
@@ -151,14 +158,41 @@ function Workbench({ task }: { task: WiringTask }) {
           </ReactFlow>
         </Board.Provider>
       </div>
-      {report && (
-        <div role="status">
-          <p><strong>{report.ok ? "Correct: every switch turns the lamps on and off." : "Not yet correct."}</strong></p>
-          <ul>{report.problems.slice(0, 6).map((p) => <li key={p}>{p}</li>)}</ul>
-          {report.warnings.map((w) => <p key={w} className="error">{w}</p>)}
-        </div>
-      )}
-    </div>
+      }
+      panel={
+        <SidePanel
+          settings={
+            <div className="settings">
+              <p className="key"><i className="live" /> live <i className="neutral" /> neutral</p>
+              <small>Drag from terminal to terminal to wire; press a switch to flip it.</small>
+              {state.short && <p className="error" role="alert">Short circuit: live is connected to neutral with the switches as they are.</p>}
+            </div>
+          }
+          tabs={[
+            { id: "steps", label: "Steps", content: <ol>{task.steps.map((s) => <li key={s}>{s}</li>)}</ol> },
+            {
+              id: "readings",
+              label: "Readings",
+              content: (
+                <>
+                  <ul>{lamps.map((l) => <li key={l.id}><strong>{l.id}</strong>: {state.lit[l.id] ? "ON" : "off"}</li>)}</ul>
+                  {!report && <p>Press “Check my wiring” to test every switch position.</p>}
+                </>
+              ),
+            },
+          ]}
+        />
+      }
+      below={
+        report && (
+          <div role="status">
+            <p><strong>{report.ok ? "Correct: every switch turns the lamps on and off." : "Not yet correct."}</strong></p>
+            <ul>{report.problems.slice(0, 6).map((p) => <li key={p}>{p}</li>)}</ul>
+            {report.warnings.map((w) => <p key={w} className="error">{w}</p>)}
+          </div>
+        )
+      }
+    />
   );
 }
 

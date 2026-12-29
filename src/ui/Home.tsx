@@ -1,5 +1,5 @@
 import { LabCards } from "./LabCards";
-import { hrefOf } from "./route";
+import { hrefOf } from "./links";
 
 const STEPS = [
   ["Read", "Read the aim and the steps of the experiment."],

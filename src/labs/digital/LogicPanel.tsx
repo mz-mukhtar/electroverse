@@ -4,12 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { LogicSetup } from "./circuits";
 import "./digital.css";
 import { table } from "./logic";
+import { Layout, SidePanel } from "../../ui/experiment/Layout";
 
 /** The circuit drawn by DigitalJS: click its inputs to drive it. */
-export function Drawing({ setup, onChange }: { setup: LogicSetup; onChange?: (outputs: Record<string, string>) => void }) {
+export function Drawing({ setup, onChange, onInput }: {
+  setup: LogicSetup; onChange?: (outputs: Record<string, string>) => void; onInput?: () => void;
+}) {
   const holder = useRef<HTMLDivElement>(null);
   const report = useRef(onChange);
   report.current = onChange;
+  const touched = useRef(onInput);
+  touched.current = onInput;
 
   useEffect(() => {
     const element = document.createElement("div");
@@ -25,6 +30,7 @@ export function Drawing({ setup, onChange }: { setup: LogicSetup; onChange?: (ou
         report.current?.(outputs);
       }
     });
+    circuit.on("userChange", () => touched.current?.());
     circuit.start();
     return () => {
       circuit.shutdown();
@@ -38,24 +44,46 @@ export function Drawing({ setup, onChange }: { setup: LogicSetup; onChange?: (ou
 
 export function LogicSetups({ setups }: { setups: LogicSetup[] }) {
   const [index, setIndex] = useState(0);
+  const [resets, setResets] = useState(0);
+  // Circuits the student has driven: only those show their tables.
+  const [tried, setTried] = useState<Record<string, boolean>>({});
   const setup = setups[index];
   const truth = useMemo(() => table(setup), [setup]);
   return (
-    <>
-      <nav>
-        {setups.map((s, i) => (
-          <button key={s.id} aria-pressed={i === index} onClick={() => setIndex(i)}>{s.title}</button>
-        ))}
-      </nav>
-      <ol>{setup.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-      <Drawing key={setup.id} setup={setup} />
-      <table>
-        <caption>{truth.caption}</caption>
-        <thead><tr>{truth.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-        <tbody>
-          {truth.rows.map((r, i) => <tr key={i}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}
-        </tbody>
-      </table>
-    </>
+    <Layout
+      toolbar={
+        <>
+          <label>
+            Circuit{" "}
+            <select value={index} onChange={(e) => setIndex(Number(e.target.value))}>
+              {setups.map((s, i) => <option key={s.id} value={i}>{s.title}</option>)}
+            </select>
+          </label>
+          <button onClick={() => setResets((n) => n + 1)}>Reset</button>
+        </>
+      }
+      circuit={<Drawing key={`${setup.id}-${resets}`} setup={setup}
+                        onInput={() => setTried((t) => (t[setup.id] ? t : { ...t, [setup.id]: true }))} />}
+      panel={
+        <SidePanel
+          tabs={[
+            { id: "steps", label: "Steps", content: <ol>{setup.steps.map((s) => <li key={s}>{s}</li>)}</ol> },
+            {
+              id: "readings",
+              label: "Readings",
+              content: !tried[setup.id] ? <p>The table appears after you first change an input.</p> : (
+                <table>
+                  <caption>{truth.caption}</caption>
+                  <thead><tr>{truth.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                  <tbody>
+                    {truth.rows.map((r, i) => <tr key={i}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}
+                  </tbody>
+                </table>
+              ),
+            },
+          ]}
+        />
+      }
+    />
   );
 }

@@ -1,4 +1,4 @@
-import type { Experiment, Lab } from "../../core/experiment";
+import type { Experiment, Lab, ViewTab } from "../../core/experiment";
 import { LabView } from "../../ui/LabView";
 import differential from "./differential.json";
 import feedback from "./feedback.json";
@@ -12,8 +12,8 @@ export const title = "Lab III: amplifiers, op-amps and oscillators";
 export const experiments = [
   pushpull, feedback, differential, opamp, rc, lc,
 ] as unknown as Experiment[]; // checked by tests
-export const View = ({ selected }: { selected?: string }) => (
-  <LabView experiments={experiments} selected={selected} />
+export const View = ({ selected, tab }: { selected?: string; tab?: ViewTab }) => (
+  <LabView lab={id} experiments={experiments} selected={selected} tab={tab} />
 );
 
 export default { id, title, experiments, View } satisfies Lab;

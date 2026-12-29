@@ -1,5 +1,5 @@
 import { CATALOGUE } from "./catalogue";
-import { hrefOf } from "./route";
+import { hrefOf } from "./links";
 
 export function LabPage({ lab, preview }: { lab: string; preview: boolean }) {
   const group = CATALOGUE.find((g) => g.id === lab)!;

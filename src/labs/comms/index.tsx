@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { Lab, LabExperiment } from "../../core/experiment";
+import type { Lab, LabExperiment, ViewTab } from "../../core/experiment";
+import { Layout, SidePanel } from "../../ui/experiment/Layout";
+import { Manual } from "../../ui/experiment/Manual";
+import { hrefOf } from "../../ui/links";
 import { DEFAULTS, problem, simulateBpsk, type Point, type Settings } from "./bpsk";
 import "./comms.css";
 import { BerPlot, Constellation, short } from "./Plots";
@@ -14,7 +17,23 @@ const FIELDS: [keyof Settings, string][] = [
   ["bits", "Bits per point"], ["from", "Eb/N0 from (dB)"], ["to", "Eb/N0 to (dB)"], ["step", "Step (dB)"], ["seed", "Random seed"],
 ];
 
-export const View = () => {
+const STEPS = [
+  "Send random bits through a noisy channel and compare the errors with theory, 0.5 erfc(√(Eb/N0)).",
+  "Choose the number of bits, the range of Eb/N0 and a random seed, then run.",
+  "Look at the constellation at a low and a high Eb/N0.",
+  "Use more bits and see how the 95% intervals change.",
+];
+const HOW = "Computed in your browser in TypeScript, not by ngspice. The same seed gives the same result.";
+
+export const View = ({ tab = "manual" }: { tab?: ViewTab }) =>
+  tab === "manual" ? (
+    <Manual aim={experiments[0].objective} about={HOW} sections={[{ steps: STEPS }]}
+            start={hrefOf(id, experiments[0].id, "experiment")} />
+  ) : (
+    <Simulator />
+  );
+
+function Simulator() {
   const [text, setText] = useState(() => Object.fromEntries(FIELDS.map(([k]) => [k, String(DEFAULTS[k])])));
   const [points, setPoints] = useState<Point[]>();
   const [shown, setShown] = useState(0);
@@ -37,52 +56,66 @@ export const View = () => {
     }, 30);
   }
 
-  return (
-    <section>
-      <h2>BPSK bit error rate</h2>
-      <p>Send random bits through a noisy channel and compare the errors with theory, 0.5 erfc(√(Eb/N0)).</p>
-      <p><small>Computed in your browser in TypeScript, not by ngspice. The same seed gives the same result.</small></p>
-      <form className="comms-form" onSubmit={(e) => { e.preventDefault(); run(); }}>
-        {FIELDS.map(([key, label]) => (
-          <label key={key}>
-            {label}
-            <input inputMode="decimal" value={text[key]} onChange={(e) => setText({ ...text, [key]: e.target.value })} />
-          </label>
-        ))}
-        <button type="submit" disabled={running}>{running ? "Running…" : "Run"}</button>
-      </form>
-      {error && <p className="error" role="alert">{error}</p>}
+  const settings = (
+    <form id="bpsk" className="settings" onSubmit={(e) => { e.preventDefault(); run(); }}>
+      {FIELDS.map(([key, label]) => (
+        <label key={key}>
+          {label}{" "}
+          <input inputMode="decimal" value={text[key]} onChange={(e) => setText({ ...text, [key]: e.target.value })} />
+        </label>
+      ))}
       {points && (
-        <>
-          <BerPlot points={points} />
-          <label>
-            Constellation at{" "}
-            <select value={shown} onChange={(e) => setShown(Number(e.target.value))}>
-              {points.map((p, i) => <option key={p.ebn0Db} value={i}>{p.ebn0Db} dB</option>)}
-            </select>
-          </label>
-          <Constellation point={points[shown]} />
-          <table>
-            <caption>Results</caption>
-            <thead>
-              <tr><th>Eb/N0 (dB)</th><th>Errors</th><th>Simulated BER</th><th>95% interval</th><th>Theory</th></tr>
-            </thead>
-            <tbody>
-              {points.map((p) => (
-                <tr key={p.ebn0Db}>
-                  <td>{p.ebn0Db}</td>
-                  <td>{p.errors}</td>
-                  <td>{short(p.ber)}</td>
-                  <td>{short(p.low)} to {short(p.high)}</td>
-                  <td>{short(p.theory)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
+        <label>
+          Constellation at{" "}
+          <select value={shown} onChange={(e) => setShown(Number(e.target.value))}>
+            {points.map((p, i) => <option key={p.ebn0Db} value={i}>{p.ebn0Db} dB</option>)}
+          </select>
+        </label>
       )}
-    </section>
+    </form>
   );
-};
+
+  const results = !points ? <p>Results appear after your first run.</p> : (
+    <table>
+      <caption>Results</caption>
+      <thead>
+        <tr><th>Eb/N0 (dB)</th><th>Errors</th><th>Simulated BER</th><th>95% interval</th><th>Theory</th></tr>
+      </thead>
+      <tbody>
+        {points.map((p) => (
+          <tr key={p.ebn0Db}>
+            <td>{p.ebn0Db}</td>
+            <td>{p.errors}</td>
+            <td>{short(p.ber)}</td>
+            <td>{short(p.low)} to {short(p.high)}</td>
+            <td>{short(p.theory)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  return (
+    <Layout
+      toolbar={<button className="run" type="submit" form="bpsk" disabled={running}>{running ? "Running…" : "Run"}</button>}
+      circuit={
+        <>
+          {error && <p className="error" role="alert">{error}</p>}
+          {points ? <BerPlot points={points} /> : <p>Press Run to plot the bit error rate.</p>}
+        </>
+      }
+      panel={
+        <SidePanel
+          settings={settings}
+          tabs={[
+            { id: "steps", label: "Steps", content: <ol>{STEPS.map((s) => <li key={s}>{s}</li>)}</ol> },
+            { id: "readings", label: "Readings", content: results },
+          ]}
+        />
+      }
+      below={points && <Constellation point={points[shown]} />}
+    />
+  );
+}
 
 export default { id, title, experiments, View } satisfies Lab;

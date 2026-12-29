@@ -83,10 +83,13 @@ export interface Experiment extends LabExperiment {
   setups: Setup[];
 }
 
+export type ViewTab = "manual" | "experiment";
+export type LabView = ComponentType<{ selected?: string; tab?: ViewTab }>;
+
 export interface Lab {
   id: string;
   title: string;
   experiments: LabExperiment[];
-  /** Shows one of this lab's experiments. */
-  View: ComponentType<{ selected?: string }>;
+  /** Shows one of this lab's experiments: its manual, or the experiment itself. */
+  View: LabView;
 }

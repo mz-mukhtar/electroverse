@@ -5,7 +5,7 @@
 .chart .swatch { width: 14px; height: 3px; display: inline-block; }
 .chart .swatch.s0 { background: var(--trace-0); }
 .chart .swatch.s1 { background: var(--trace-1); }
-.chart svg { width: 100%; height: auto; touch-action: none; }
+.chart svg { width: 100%; max-width: 48rem; height: auto; touch-action: pan-y; }
 .xy .chart { max-width: 36rem; }
 .chart text { fill: currentColor; opacity: 0.75; font-size: 11px; }
 .chart .grid { stroke: currentColor; opacity: 0.12; }

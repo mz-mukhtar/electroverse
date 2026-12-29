@@ -1,5 +1,5 @@
 import { available, CATALOGUE } from "./catalogue";
-import { hrefOf } from "./route";
+import { hrefOf } from "./links";
 
 /** A card for every lab that has something to open. */
 export function LabCards() {

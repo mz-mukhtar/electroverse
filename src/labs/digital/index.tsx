@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react";
-import type { Experiment, Lab, LabExperiment } from "../../core/experiment";
-import { ExperimentView } from "../../ui/LabView";
-import { V2 } from "./circuits";
+import type { Experiment, Lab, LabExperiment, ViewTab } from "../../core/experiment";
+import { Manual } from "../../ui/experiment/Manual";
+import { ExperimentContent, ExperimentView } from "../../ui/LabView";
+import { hrefOf } from "../../ui/links";
+import { COUNTER, V2 } from "./circuits";
 import dac from "./dac.json";
 import discrete from "./discrete.json";
 
@@ -31,29 +33,35 @@ export const experiments: LabExperiment[] = [
   },
 ];
 
-export const View = ({ selected }: { selected?: string }) => {
+const V2_AIM = "The logic of the 7400 and 7474 circuits.";
+const V2_ABOUT = "Logic levels only, simulated by DigitalJS: no voltages, currents or propagation times of real chips.";
+
+export const View = ({ selected, tab = "manual" }: { selected?: string; tab?: ViewTab }) => {
   const experiment = experiments.find((e) => e.id === selected) ?? experiments[0];
-  return (
-    <section>
-      {experiment.coming && <p className="error">Not available: {experiment.coming}</p>}
-      {experiment.id === "V-1" && <ExperimentView experiment={discreteCircuits} />}
+  if (experiment.coming) return <p>There is nothing to open yet.</p>;
+  if (experiment.id === "V-1") return <ExperimentContent lab={id} experiment={discreteCircuits} tab={tab} />;
+
+  if (experiment.id === "V-2")
+    return tab === "manual" ? (
+      <Manual aim={V2_AIM} source="Lab V, Experiment 2" about={V2_ABOUT} start={hrefOf(id, "V-2", "experiment")}
+              sections={V2.map((s) => ({ title: s.title, steps: s.steps }))} />
+    ) : (
       <Suspense fallback={<p>Loading DigitalJS…</p>}>
-        {experiment.id === "V-2" && (
-          <>
-            <h2>{experiment.title}</h2>
-            <p>The logic of the 7400 and 7474 circuits. <small>(Lab V, Experiment 2)</small></p>
-            <p><small>Logic levels only, simulated by DigitalJS: no voltages, currents or propagation times of real chips.</small></p>
-            <LogicSetups setups={V2} />
-          </>
-        )}
-        {experiment.id === "V-3" && (
-          <>
-            <ExperimentView experiment={ladders} />
-            <DacCounter ladders={ladders.setups} />
-          </>
-        )}
+        <LogicSetups setups={V2} />
       </Suspense>
-    </section>
+    );
+
+  return tab === "manual" ? (
+    <Manual aim={ladders.objective} source={ladders.source} start={hrefOf(id, "V-3", "experiment")}
+            sections={[...ladders.setups.map((s) => ({ title: s.title, steps: s.steps })),
+                       { title: "With a counter", steps: COUNTER.steps }]} />
+  ) : (
+    <>
+      <ExperimentView experiment={ladders} />
+      <Suspense fallback={<p>Loading DigitalJS…</p>}>
+        <DacCounter ladders={ladders.setups} />
+      </Suspense>
+    </>
   );
 };
 

@@ -53,3 +53,11 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
 /* React Flow declares "light dark" for itself, which would follow the computer's theme. */
 .react-flow { color-scheme: light; --xy-background-color: var(--surface); }
 @media (max-width: 32rem) { .list small { padding-left: 0; } }
+main.wide { max-width: 90rem; }
+.crumbs { display: block; font-size: 0.85rem; margin: 0; color: var(--muted); }
+.pagetabs { gap: 0; border-bottom: 1px solid var(--border); margin: 0 0 1rem; }
+.pagetabs a { padding: 0.4rem 1rem; text-decoration: none; border-bottom: 3px solid transparent; }
+.pagetabs a[aria-current="page"] { border-bottom-color: var(--accent); font-weight: 700; }
+.manual { max-width: 46rem; }
+.manual li { margin-bottom: 0.4rem; }
+.pager { justify-content: space-between; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 0.8rem; }
