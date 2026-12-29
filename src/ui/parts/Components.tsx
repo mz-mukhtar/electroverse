@@ -78,7 +78,7 @@ function Page({ item }: { item: Item }) {
     <article className="part-page">
       <h1>{item.name}</h1>
       {!content.reviewed && <p className="draft" role="note">Draft, not yet checked</p>}
-      <div className="pictures" data-tour="part">
+      <div className={item.kind === "equipment" ? "pictures equipment" : "pictures"} data-tour="part">
         <Photo item={item} />
         {item.symbol && (
           <figure className="symbol">

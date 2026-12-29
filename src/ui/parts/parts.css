@@ -14,6 +14,8 @@ main.components { max-width: 76.25rem; margin: 0 auto; padding: 2.25rem 3rem 3.5
 .pictures figure { margin: 0; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; }
 .pictures .photo { flex: 1 1 20rem; height: 20rem; overflow: hidden; gap: 0; background: var(--surface); border: 1px solid var(--line); }
 .photo img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.pictures.equipment .photo { height: auto; min-height: 180px; }
+.pictures.equipment .photo img { flex: none; height: 180px; }
 .photo p { margin: 0; color: var(--pad-text); }
 .photo figcaption { align-self: stretch; padding: 0.35rem 0.75rem; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--muted); }
 .symbol { flex: 1 1 14rem; padding: 1rem; border: 1.5px solid var(--pad-line); background-color: var(--pad); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
