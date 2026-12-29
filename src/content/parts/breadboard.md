@@ -8,11 +8,11 @@ A breadboard holds parts and wires without soldering, so that a circuit can be b
 
 ## Key properties
 
-Holes are joined underneath by metal clips. In the main area each **row of five** is one point, and the two halves are separated by a central gap. The long **rails** at the sides carry the supply and ground; on some boards they are broken in the middle. It suits low voltages, small currents and low frequencies.
+Holes are joined underneath by metal clips. In the main area the **five holes of one column** on one side of the central gap are one point. The two halves of a column are not joined to each other. The long **rails** at the sides carry the supply and ground; on some boards they are broken in the middle. It suits low voltages, small currents and low frequencies.
 
 ## How to identify and read it
 
-Rows are numbered and columns lettered. Red and blue lines mark the rails. A break in a line shows a break in the rail.
+Columns are numbered 1 to 20 on the board above, and rows are lettered a to j, with the gap between e and f. When a board is held upright, the numbered lines run across and are usually called rows. Red and blue lines mark the rails. A break in a line shows a break in the rail.
 
 ## How to connect and test it
 
@@ -22,7 +22,7 @@ Rows are numbered and columns lettered. Red and blue lines mark the rails. A bre
 
 ## Safety and common mistakes
 
-- Both legs of a part in the same row short it out.
+- Both legs of a part in the same column, on the same side of the gap, short it out.
 - Never use it for mains voltage.
 - Loose wires and worn holes cause faults that come and go.
-- Stray capacitance between rows upsets high-frequency circuits.
+- Stray capacitance between columns upsets high-frequency circuits.
