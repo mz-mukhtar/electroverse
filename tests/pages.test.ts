@@ -148,7 +148,8 @@ describe("experiment pages", () => {
     expect(html).toContain('href="#/" aria-label="ElectroVerse home"');
     expect(html).toContain(`href="#/labs/${groupOf(lab)!.id}" title="Back to the lab"`);
     // A written page loads on demand; the others show their aim and steps at once.
-    expect(html).toContain(CONTENT[id] ? "Loading the manual" : "Go to the experiment");
+    // Loaded already or still loading, depending on timing.
+    expect(html).toMatch(CONTENT[id] ? /Loading the manual|id="section-/ : /Go to the experiment/);
     expect(html).not.toContain("Expected readings");
   });
 

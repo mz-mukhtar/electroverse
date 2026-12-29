@@ -105,28 +105,39 @@ main.home footer, main.lab footer, main.labs footer { border-top: 1px solid var(
 /* React Flow declares "light dark" for itself, which would follow the computer's theme. */
 .react-flow { color-scheme: light; --xy-background-color: var(--surface); }
 /* The experiment pages' own slim header. */
-.exbar { display: flex; align-items: center; gap: 1rem; box-sizing: border-box; height: 4rem; padding: 0 1.25rem; background: var(--surface); border-bottom: 1px solid var(--line); }
-.exbar .trail { display: flex; align-items: center; gap: 1.25rem; margin: 0; flex-wrap: nowrap; white-space: nowrap; font-weight: 600; }
-.exbar h1 { margin: 0; font-size: 1.375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.exbar .step { flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 2.25rem; height: 2.25rem; border: 1px solid var(--control); border-radius: 4px; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
-.exbar .step:hover { text-decoration: none; background: var(--pad); }
-.exbar .switch { flex: none; width: 21rem; height: 2.5rem; margin: 0 0 0 auto; }
-.exbar button:not(.react-flow__controls-button) { flex: none; white-space: nowrap; }
-.exbar > .outline:only-of-type { margin-left: auto; }
+/* Three columns with equal sides: the arrows, the tabs and the button stay put whatever the title says. */
+.exbar { display: grid; grid-template-columns: minmax(0, 1fr) 21rem minmax(0, 1fr); align-items: center; column-gap: 1rem; box-sizing: border-box; height: 4rem; padding: 0 1.25rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.exbar .lead { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.exbar .home { flex: none; display: flex; }
+.exbar .steps { flex: none; display: flex; gap: 0.35rem; }
+.exbar .name { min-width: 0; line-height: 1.25; }
+.exbar .name nav { margin: 0; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.exbar h1 { margin: 0; font-size: 1.15rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exbar .step { flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 2.25rem; height: 2.25rem; border: 1px solid var(--control); border-radius: 4px; font-size: 0.9375rem; font-weight: 600; }
+.exbar a.step:hover { text-decoration: none; background: var(--pad); }
+.exbar .step.off { opacity: 0.35; }
+.exbar .switch { grid-column: 2; width: 100%; height: 2.5rem; margin: 0; }
+.exbar > .outline { grid-column: 3; justify-self: end; margin: 0; white-space: nowrap; }
 .preview { margin: 0; padding: 0.3rem 1.25rem; }
-/* Narrower screens: less room around the title, so that the longest still fits. */
+/* Narrower screens: smaller tabs, so that the title keeps its room. */
 @media (min-width: 1100px) and (max-width: 1280px) {
-  .exbar { gap: 0.6rem; padding: 0 0.8rem; }
+  .exbar { grid-template-columns: minmax(0, 1fr) 16.5rem minmax(0, 1fr); column-gap: 0.6rem; padding: 0 0.8rem; }
+  .exbar .lead { gap: 0.7rem; }
   .exbar h1 { font-size: 1rem; }
   .exbar .step { width: 1.75rem; }
-  .exbar .trail { gap: 0.7rem; }
-  .exbar .switch { width: 16.5rem; }
   .exbar .switch > * { padding: 0 0.35rem; font-size: 0.9375rem; }
   .exbar .outline { padding: 0.5rem 0.6rem; font-size: 0.9375rem; }
 }
+/* Phones and small tablets: the controls first, at fixed places, and the title under them. */
 @media (max-width: 1099px) {
-  .exbar { flex-wrap: wrap; height: auto; padding: 0.6rem 1rem; gap: 0.6rem; }
-  .exbar h1 { order: 5; flex-basis: 100%; white-space: normal; font-size: 1.2rem; }
+  .exbar { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "home steps tour" "tabs tabs tabs" "name name name"; row-gap: 0.6rem; height: auto; padding: 0.6rem 1rem; }
+  .exbar .lead { display: contents; }
+  .exbar .home { grid-area: home; }
+  .exbar .steps { grid-area: steps; }
+  .exbar .name { grid-area: name; }
+  .exbar h1 { white-space: normal; font-size: 1.2rem; }
+  .exbar .switch { grid-area: tabs; }
+  .exbar > .outline { grid-area: tour; }
 }
 .pager { justify-content: space-between; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 0.8rem; }
 .drawing { margin: 0.8rem 0; }

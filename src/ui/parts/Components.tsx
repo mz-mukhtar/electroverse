@@ -136,11 +136,13 @@ export function TryBench({ item }: { item: string }) {
   return (
     <>
       <header className="exbar">
-        <nav className="trail" aria-label="Breadcrumb">
-          <a href="#/" aria-label="ElectroVerse home"><Mark /></a>
-          <a href={partHref(item)} title="Back to the component">{chosen.name}</a>
-        </nav>
-        <h1>Try the {chosen.name.toLowerCase()} on the bench</h1>
+        <div className="lead">
+          <a className="home" href="#/" aria-label="ElectroVerse home"><Mark /></a>
+          <div className="name">
+            <nav aria-label="Breadcrumb"><a href={partHref(item)} title="Back to the component">{chosen.name}</a></nav>
+            <h1>Try the {chosen.name.toLowerCase()} on the bench</h1>
+          </div>
+        </div>
         <button className="outline" onClick={startTour}>Show me around</button>
       </header>
       <main className="bench">

@@ -30,10 +30,12 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
 
   // Each arrow has the title of where it goes in its tooltip.
   const beside = (other: typeof previous, word: "Previous" | "Next") => {
-    if (!other) return null;
+    const arrow = word === "Previous" ? "‹" : "›";
+    // The first and last experiment keep an empty arrow, so nothing shifts.
+    if (!other) return <span className="step off" aria-hidden="true">{arrow}</span>;
     return (
       <a className="step" href={hrefOf(other.lab!, other.id, tab)} aria-label={`${word}: ${other.title}`} title={`${word}: ${other.title}`}>
-        {word === "Previous" ? "‹" : "›"}
+        {arrow}
       </a>
     );
   };
@@ -41,13 +43,17 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
   return (
     <>
       <header className="exbar">
-        <nav className="trail" aria-label="Breadcrumb">
-          <a href="#/" aria-label="ElectroVerse home"><Mark /></a>
-          <a href={hrefOf(group.id!)} title="Back to the lab">{group.title}</a>
-        </nav>
-        {beside(previous, "Previous")}
-        <h1 title={entry.title}>{entry.title}</h1>
-        {beside(next, "Next")}
+        <div className="lead">
+          <a className="home" href="#/" aria-label="ElectroVerse home"><Mark /></a>
+          <span className="steps">
+            {beside(previous, "Previous")}
+            {beside(next, "Next")}
+          </span>
+          <div className="name">
+            <nav aria-label="Breadcrumb"><a href={hrefOf(group.id!)} title="Back to the lab">{group.title}</a></nav>
+            <h1 title={entry.title}>{entry.title}</h1>
+          </div>
+        </div>
         <nav className="switch" aria-label="Experiment views">
           {TABS.map(([t, name]) => (
             <a key={t} href={hrefOf(lab.id, experiment, t)} aria-current={t === tab ? "page" : undefined} data-tour={t}>
