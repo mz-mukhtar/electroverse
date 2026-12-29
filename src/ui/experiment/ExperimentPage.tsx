@@ -28,12 +28,16 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
   if (tab === "experiment" && !visited) setVisited(true);
   const View: LabView = lab.View;
 
-  const beside = (other: typeof previous, word: "Previous" | "Next", arrow: string) =>
-    other && (
+  // Each arrow says where it goes: "‹ I-2", with the whole title in its tooltip.
+  const beside = (other: typeof previous, word: "Previous" | "Next") => {
+    if (!other) return null;
+    const code = other.title.includes(":") ? other.title.split(":")[0] : word;
+    return (
       <a className="step" href={hrefOf(lab.id, other.id, tab)} aria-label={`${word}: ${other.title}`} title={`${word}: ${other.title}`}>
-        {arrow}
+        {word === "Previous" ? `‹ ${code}` : `${code} ›`}
       </a>
     );
+  };
   // "Lab I: circuits and measurements" is just "Lab I" here.
   const short = group.title.split(":")[0];
 
@@ -44,9 +48,9 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
           <a href="#/" aria-label="ElectroVerse home"><Mark /></a>
           <a href={hrefOf(lab.id)} title="Back to the lab">{short}</a>
         </nav>
-        {beside(previous, "Previous", "‹")}
+        {beside(previous, "Previous")}
         <h1 title={entry.title}>{entry.title}</h1>
-        {beside(next, "Next", "›")}
+        {beside(next, "Next")}
         <nav className="switch" aria-label="Experiment views">
           {TABS.map(([t, name]) => (
             <a key={t} href={hrefOf(lab.id, experiment, t)} aria-current={t === tab ? "page" : undefined} data-tour={t}>

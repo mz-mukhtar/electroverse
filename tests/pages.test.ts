@@ -138,6 +138,8 @@ describe("experiment pages", () => {
     expect(middle).toContain('href="#/labs/lab1/lab1-3">Next');
     // The bench has no foot to the page: the header carries them too.
     const bench = show("lab1", "lab1-2", "experiment");
+    expect(bench).toContain(">‹ I-1</a>");
+    expect(bench).toContain(">I-3 ›</a>");
     expect(bench).toContain('href="#/labs/lab1/lab1-1/experiment" aria-label="Previous: I-1');
     expect(bench).toContain('href="#/labs/lab1/lab1-3/experiment" aria-label="Next: I-3');
     expect(show("lab1", "lab1-1", "manual")).not.toContain("Previous:");
