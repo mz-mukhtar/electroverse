@@ -15,9 +15,9 @@ const ladders = dac as unknown as Experiment;
 export const id = "digital";
 export const title = "Lab V: digital circuits";
 export const experiments: LabExperiment[] = [
-  { id: "V-1", title: discrete.title },
-  { id: "V-2", title: "V-2: NAND gates and flip-flops" },
-  { id: "V-3", title: "V-3: 4-bit digital to analog converter" },
+  { id: "V-1", title: discrete.title, objective: discrete.objective },
+  { id: "V-2", title: "V-2: NAND gates and flip-flops", objective: "Try the logic of the 7400 and 7474 circuits." },
+  { id: "V-3", title: "V-3: 4-bit digital to analog converter", objective: dac.objective },
   {
     id: "V-1-slow",
     title: "V-1: Astable with 470 µF and 150 µF",

@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { About } from "./about/About";
 import { CATALOGUE, LABS } from "./catalogue";
-import { Menu } from "./Menu";
+import { Home } from "./Home";
+import { LabPage } from "./LabPage";
+import { LabsPage } from "./LabsPage";
+import { parseRoute } from "./route";
+import { TopBar } from "./TopBar";
 
-/** The open experiment, from an address such as #/lab1/lab1-2. */
-function useRoute() {
+function useHash() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const changed = () => {
@@ -14,36 +17,36 @@ function useRoute() {
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
   }, []);
-  const [, lab, experiment] = hash.split("/");
-  return { page: lab, lab: LABS.find((l) => l.id === lab), experiment };
+  return hash;
 }
 
 export function App() {
-  const { page, lab, experiment } = useRoute();
-  const entry = CATALOGUE.flatMap((g) => g.entries).find((e) => e.id === experiment);
   const preview = new URLSearchParams(window.location.search).has("preview");
-  const open = lab && (!entry?.coming || preview);
+  const route = parseRoute(useHash(), preview);
+
+  function content() {
+    if (route.page === "about") return <About />;
+    if (route.page === "labs") return <LabsPage preview={preview} />;
+    if (route.page === "lab") return <LabPage lab={route.lab} preview={preview} />;
+    if (route.page === "experiment") {
+      const lab = LABS.find((l) => l.id === route.lab)!;
+      return (
+        <>
+          <p><a href={`#/labs/${lab.id}`}>← {CATALOGUE.find((g) => g.id === lab.id)!.title}</a></p>
+          <lab.View key={`${lab.id}/${route.experiment}`} selected={route.experiment} />
+        </>
+      );
+    }
+    return <Home />;
+  }
+
   return (
-    <main>
-      <h1>ElectroVerse</h1>
-      {page === "about" ? (
-        <>
-          <p><a href="#/">← All experiments</a></p>
-          <About />
-        </>
-      ) : open ? (
-        <>
-          <p><a href="#/">← All experiments</a></p>
-          <lab.View key={`${lab.id}/${experiment}`} selected={experiment} />
-        </>
-      ) : (
-        <Menu />
-      )}
-      {page !== "about" && (
-        <footer>
-          <a href="#/about">About</a>: generic device models, nothing measured on hardware.
-        </footer>
-      )}
-    </main>
+    <>
+      <TopBar page={route.page} />
+      <main>
+        {content()}
+        <footer>Device models are generic and nothing was measured on hardware.</footer>
+      </main>
+    </>
   );
 }

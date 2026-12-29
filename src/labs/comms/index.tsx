@@ -6,7 +6,9 @@ import { BerPlot, Constellation, short } from "./Plots";
 
 export const id = "comms";
 export const title = "Communications";
-export const experiments: LabExperiment[] = [{ id: "comms-bpsk", title: "BPSK bit error rate" }];
+export const experiments: LabExperiment[] = [
+  { id: "comms-bpsk", title: "BPSK bit error rate", objective: "Compare the simulated bit error rate of BPSK with theory." },
+];
 
 const FIELDS: [keyof Settings, string][] = [
   ["bits", "Bits per point"], ["from", "Eb/N0 from (dB)"], ["to", "Eb/N0 to (dB)"], ["step", "Step (dB)"], ["seed", "Random seed"],

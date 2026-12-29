@@ -23,3 +23,7 @@ it("defines each colour once, as a variable", () => {
     expect(uses, value).toBe(1);
   }
 });
+
+it("keeps the bench light on a computer set to dark", () => {
+  expect(main).toMatch(/\.react-flow \{ color-scheme: light;/);
+});

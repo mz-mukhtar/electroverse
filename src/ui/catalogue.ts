@@ -10,36 +10,53 @@ import wiring from "../labs/wiring";
 export interface Entry {
   id: string;
   title: string;
+  /** One line saying what the experiment is for. */
+  aim?: string;
   /** The lab that opens it; absent if there is nothing to open yet. */
   lab?: string;
   /** Why it is not available. Absent means Available. */
   coming?: string;
 }
 
-export const LABS: Lab[] = [lab1, lab2, lab3, digital, wiring, comms, divider];
+export interface Group {
+  /** The lab's id; absent for a group with nothing built. */
+  id?: string;
+  title: string;
+  /** What the lab is about, for its card. */
+  about: string;
+  entries: Entry[];
+}
 
-const built = (lab: Lab) => ({
+export const LABS: Lab[] = [divider, lab1, lab2, lab3, digital, wiring, comms];
+
+const built = (lab: Lab, about: string): Group => ({
+  id: lab.id,
   title: lab.title,
-  entries: lab.experiments.map((e): Entry => ({ id: e.id, title: e.title, lab: lab.id, coming: e.coming })),
+  about,
+  entries: lab.experiments.map((e) => ({ id: e.id, title: e.title, aim: e.objective, lab: lab.id, coming: e.coming })),
 });
 
-const planned = (title: string, prefix: string, coming: string, names: string[]) => ({
+const planned = (title: string, prefix: string, coming: string, names: string[]): Group => ({
   title,
-  entries: names.map((name, i): Entry => ({ id: `${prefix}-${i + 1}`, title: `${prefix}-${i + 1}: ${name}`, coming })),
+  about: coming,
+  entries: names.map((name, i) => ({ id: `${prefix}-${i + 1}`, title: `${prefix}-${i + 1}: ${name}`, coming })),
 });
 
-export const CATALOGUE: { title: string; entries: Entry[] }[] = [
-  built(lab1),
-  built(lab2),
-  built(lab3),
-  built(wiring),
-  built(comms),
-  built(digital),
+/** In the order the labs are shown; the voltage divider comes first. */
+export const CATALOGUE: Group[] = [
+  built(divider, "A first circuit: two resistors and a source."),
+  built(lab1, "Meters, Kirchhoff's laws, bridges, the oscilloscope, transients and resonance."),
+  built(lab2, "Diodes, rectifiers, transistors, biasing and frequency response."),
+  built(lab3, "Push-pull, feedback and differential amplifiers, op-amps and oscillators."),
+  built(digital, "Transistor switching, gates, flip-flops and a digital to analog converter."),
+  built(wiring, "Switching lamps from one, two, three and four places."),
+  built(comms, "Bits sent through a noisy channel."),
   planned("Electrical machines", "M", "Machine and transformer models are not built yet.", [
     "Single-phase transformer tests", "Three-phase transformer tests", "Transformer connection groups",
     "Parallel operation of transformers", "Three-phase induction motor", "Induction motor tests",
     "Induction motor starting", "Induction motor no-load, short-circuit and load tests",
     "DC generator tests", "Parallel operation of DC generators", "DC motor tests",
   ]),
-  built(divider),
 ];
+
+export const available = (group: Group) => group.entries.filter((e) => !e.coming);

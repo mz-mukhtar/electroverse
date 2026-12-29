@@ -67,6 +67,8 @@ export interface Setup {
 export interface LabExperiment {
   id: string;
   title: string;
+  /** One line saying what the experiment is for. */
+  objective?: string;
   /** Why the experiment is not yet available to students. */
   coming?: string;
 }
