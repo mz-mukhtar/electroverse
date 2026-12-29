@@ -1,0 +1,1836 @@
+{
+  "formatVersion": 1,
+  "id": "lab3-5",
+  "title": "III-5: RC oscillators",
+  "objective": "Study phase-shift and Wien bridge oscillators and a square-wave generator.",
+  "source": "Lab III, Experiment 5, figures 5 to 14",
+  "coming": "The square-wave generator at 10 kΩ differs from the ideal formula.",
+  "setups": [
+    {
+      "id": "shift",
+      "title": "Phase-shift network",
+      "steps": [
+        "Run the sweep and read gain and phase lead at the frequencies listed (f = ωRC / (2πRC)).",
+        "The manual's text prints R = 3.9 Ω and C = 10 F; its figures give 3.9 kΩ and 10 nF, used here."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 1,
+            "frequency": 1666
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "C3",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 100,
+          "stop": 100000.0,
+          "points": 601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 20
+        },
+        "C2": {
+          "x": 270,
+          "y": 20
+        },
+        "C3": {
+          "x": 430,
+          "y": 20
+        },
+        "R1": {
+          "x": 190,
+          "y": 150,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 350,
+          "y": 150,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 320
+        }
+      },
+      "expected": [
+        {
+          "label": "Vo/Vin at ωRC = 0.1",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 408.09
+          },
+          "value": 0.0009,
+          "unit": "",
+          "tolerance": 5e-05
+        },
+        {
+          "label": "Phase lead at ωRC = 0.1",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 408.09
+          },
+          "value": 242.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at ωRC = 0.408",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1665.01
+          },
+          "value": 0.0345,
+          "unit": "",
+          "tolerance": 0.000173
+        },
+        {
+          "label": "Phase lead at ωRC = 0.408",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 1665.01
+          },
+          "value": 180.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at ωRC = 0.5",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 2040.45
+          },
+          "value": 0.052,
+          "unit": "",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Phase lead at ωRC = 0.5",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 2040.45
+          },
+          "value": 168.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at ωRC = 1",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 4080.9
+          },
+          "value": 0.156,
+          "unit": "",
+          "tolerance": 0.00078
+        },
+        {
+          "label": "Phase lead at ωRC = 1",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 4080.9
+          },
+          "value": 129.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at ωRC = 2",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 8161.79
+          },
+          "value": 0.347,
+          "unit": "",
+          "tolerance": 0.00173
+        },
+        {
+          "label": "Phase lead at ωRC = 2",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 8161.79
+          },
+          "value": 95.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at ωRC = 10",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 40809.0
+          },
+          "value": 0.89,
+          "unit": "",
+          "tolerance": 0.00445
+        },
+        {
+          "label": "Phase lead at ωRC = 10",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 40809.0
+          },
+          "value": 32.0,
+          "unit": "°",
+          "tolerance": 0.5
+        }
+      ],
+      "plot": {
+        "ch1": "V(R3)"
+      }
+    },
+    {
+      "id": "wien-net",
+      "title": "Wien network",
+      "steps": [
+        "Read gain and phase at 0.1, 0.5, 1, 2 and 10 times f0 = 4081 Hz."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 1,
+            "frequency": 4081
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 100,
+          "stop": 100000.0,
+          "points": 601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 110,
+          "y": 20
+        },
+        "C1": {
+          "x": 270,
+          "y": 20
+        },
+        "R2": {
+          "x": 390,
+          "y": 150,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 510,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 320
+        }
+      },
+      "expected": [
+        {
+          "label": "Vo/Vin at 0.1 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 408.09
+          },
+          "value": 0.097,
+          "unit": "",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Phase at 0.1 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 408.09
+          },
+          "value": 73.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at 0.5 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 2040.45
+          },
+          "value": 0.298,
+          "unit": "",
+          "tolerance": 0.00149
+        },
+        {
+          "label": "Phase at 0.5 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 2040.45
+          },
+          "value": 27.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at 1 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 4080.9
+          },
+          "value": 0.333,
+          "unit": "",
+          "tolerance": 0.00167
+        },
+        {
+          "label": "Phase at 1 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 4080.9
+          },
+          "value": 0.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at 2 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 8161.79
+          },
+          "value": 0.298,
+          "unit": "",
+          "tolerance": 0.00149
+        },
+        {
+          "label": "Phase at 2 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 8161.79
+          },
+          "value": -27.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Vo/Vin at 10 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 40809.0
+          },
+          "value": 0.097,
+          "unit": "",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Phase at 10 f0",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 40809.0
+          },
+          "value": -73.0,
+          "unit": "°",
+          "tolerance": 0.5
+        }
+      ],
+      "plot": {
+        "ch1": "V(C2)"
+      }
+    },
+    {
+      "id": "wien-amp",
+      "title": "Wien amplifier alone",
+      "steps": [
+        "4 V peak to peak in gives 12 V peak to peak out (gain 3)."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 2,
+            "frequency": 4081
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 5600
+          },
+          {
+            "id": "Rf",
+            "type": "resistor",
+            "value": 11200
+          },
+          {
+            "id": "U1",
+            "type": "opamp",
+            "model": "LM741"
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "VP",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "VN",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vee"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "out"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VP",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VN",
+              "terminal": "+"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.001,
+          "step": 1e-06
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 230,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 130,
+          "y": 100
+        },
+        "Rf": {
+          "x": 340,
+          "y": 20
+        },
+        "U1": {
+          "x": 360,
+          "y": 150
+        },
+        "RL": {
+          "x": 500,
+          "y": 230,
+          "rotate": 90
+        },
+        "VP": {
+          "x": 700,
+          "y": 40,
+          "rotate": 90
+        },
+        "VN": {
+          "x": 700,
+          "y": 320,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "Gain",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 4081
+          },
+          "value": 3.0,
+          "unit": "",
+          "tolerance": 0.5,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 4081,
+            "stop": 4081,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Output, peak to peak",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 12.0,
+          "unit": "V",
+          "tolerance": 1.2
+        }
+      ],
+      "plot": {
+        "ch1": "V(VS)",
+        "ch2": "V(RL)"
+      }
+    },
+    {
+      "id": "phase-osc",
+      "title": "Phase-shift oscillator",
+      "steps": [
+        "The supplies switch on at t = 0 to start the oscillation. Read the frequency from the waveform.",
+        "Rf is variable (0 to 200 kΩ). Oscillation needs at least 29R = 113 kΩ; it opens at 120 kΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "U1",
+            "type": "opamp",
+            "model": "LM741"
+          },
+          {
+            "id": "Rf",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "C3",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "VP",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "VN",
+            "type": "step",
+            "value": -12,
+            "initial": 0
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vee"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VP",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VN",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.4,
+          "step": 2e-05,
+          "start": 0.36
+        }
+      },
+      "layout": {
+        "U1": {
+          "x": 420,
+          "y": 150
+        },
+        "Rf": {
+          "x": 400,
+          "y": 20
+        },
+        "C1": {
+          "x": 500,
+          "y": 300,
+          "rotate": 180
+        },
+        "C2": {
+          "x": 340,
+          "y": 300,
+          "rotate": 180
+        },
+        "C3": {
+          "x": 180,
+          "y": 300,
+          "rotate": 180
+        },
+        "R1": {
+          "x": 450,
+          "y": 380,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 290,
+          "y": 380,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 160,
+          "y": 150
+        },
+        "RL": {
+          "x": 620,
+          "y": 230,
+          "rotate": 90
+        },
+        "VP": {
+          "x": 760,
+          "y": 40,
+          "rotate": 90
+        },
+        "VN": {
+          "x": 760,
+          "y": 320,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 500
+        }
+      },
+      "expected": [
+        {
+          "label": "Oscillation frequency",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 1666.0,
+          "unit": "Hz",
+          "tolerance": 167.0
+        }
+      ],
+      "plot": {
+        "ch1": "V(RL)"
+      }
+    },
+    {
+      "id": "wien-osc",
+      "title": "Wien bridge oscillator",
+      "steps": [
+        "The supplies switch on at t = 0 to start the oscillation. Read the frequency from the waveform.",
+        "Gain 3 needs Rf = 11.2 kΩ; it opens at 12 kΩ so that the oscillation grows."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "U1",
+            "type": "opamp",
+            "model": "LM741"
+          },
+          {
+            "id": "Rf",
+            "type": "resistor",
+            "value": 12000
+          },
+          {
+            "id": "Rg",
+            "type": "resistor",
+            "value": 5600
+          },
+          {
+            "id": "Rs",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "Cs",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "Rp",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "Cp",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "VP",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "VN",
+            "type": "step",
+            "value": -12,
+            "initial": 0
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vee"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "Rs",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Rs",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Cs",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Cs",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Rp",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Cs",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Cp",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Cs",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "Rg",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Rg",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Rg",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Rp",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Cp",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VP",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VN",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.03,
+          "step": 2.5e-06,
+          "start": 0.025
+        }
+      },
+      "layout": {
+        "U1": {
+          "x": 360,
+          "y": 150
+        },
+        "Rf": {
+          "x": 340,
+          "y": 20
+        },
+        "Rg": {
+          "x": 200,
+          "y": 100
+        },
+        "Rs": {
+          "x": 480,
+          "y": 290,
+          "rotate": 90
+        },
+        "Cs": {
+          "x": 360,
+          "y": 330,
+          "rotate": 180
+        },
+        "Rp": {
+          "x": 280,
+          "y": 380,
+          "rotate": 90
+        },
+        "Cp": {
+          "x": 180,
+          "y": 380,
+          "rotate": 90
+        },
+        "RL": {
+          "x": 620,
+          "y": 230,
+          "rotate": 90
+        },
+        "VP": {
+          "x": 760,
+          "y": 40,
+          "rotate": 90
+        },
+        "VN": {
+          "x": 760,
+          "y": 320,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 100,
+          "y": 500
+        }
+      },
+      "expected": [
+        {
+          "label": "Oscillation frequency",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 4081.0,
+          "unit": "Hz",
+          "tolerance": 408.0
+        }
+      ],
+      "plot": {
+        "ch1": "V(RL)"
+      }
+    },
+    {
+      "id": "square",
+      "title": "Square-wave generator",
+      "steps": [
+        "The supplies switch on at t = 0 to start the oscillation. Read the frequency from the waveform.",
+        "Vary Rf and find the lowest and highest frequency. The 741's slew rate rounds the edges above a few kHz."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "U1",
+            "type": "opamp",
+            "model": "LM741"
+          },
+          {
+            "id": "Rf",
+            "type": "resistor",
+            "value": 200000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "Ra",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "Rb",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "VP",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "VN",
+            "type": "step",
+            "value": -12,
+            "initial": 0
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vee"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "Ra",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "Ra",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Rb",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Ra",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Rb",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VP",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VN",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.03,
+          "step": 5e-06,
+          "start": 0.02
+        }
+      },
+      "layout": {
+        "U1": {
+          "x": 360,
+          "y": 150
+        },
+        "Rf": {
+          "x": 340,
+          "y": 20
+        },
+        "C1": {
+          "x": 200,
+          "y": 250,
+          "rotate": 90
+        },
+        "Ra": {
+          "x": 480,
+          "y": 290,
+          "rotate": 90
+        },
+        "Rb": {
+          "x": 480,
+          "y": 390,
+          "rotate": 90
+        },
+        "RL": {
+          "x": 620,
+          "y": 230,
+          "rotate": 90
+        },
+        "VP": {
+          "x": 760,
+          "y": 40,
+          "rotate": 90
+        },
+        "VN": {
+          "x": 760,
+          "y": 320,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 500
+        }
+      },
+      "expected": [
+        {
+          "label": "Frequency with Rf = 200 kΩ",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 228.0,
+          "unit": "Hz",
+          "tolerance": 22.8,
+          "set": {
+            "Rf": 200000
+          }
+        },
+        {
+          "label": "Frequency with Rf = 50 kΩ",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 910.0,
+          "unit": "Hz",
+          "tolerance": 91.0,
+          "set": {
+            "Rf": 50000
+          }
+        },
+        {
+          "label": "Frequency with Rf = 10 kΩ",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 4550.0,
+          "unit": "Hz",
+          "tolerance": 455.0,
+          "set": {
+            "Rf": 10000
+          },
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(RL)",
+        "ch2": "V(C1)"
+      }
+    }
+  ]
+}

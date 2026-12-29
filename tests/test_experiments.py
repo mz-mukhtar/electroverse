@@ -1,7 +1,12 @@
 """Every expected reading in every experiment file, compared with ngspice.
 
 A reading whose entry has a "mismatch" note is known to disagree; the test
-checks that it still does, so the note cannot outlive the difference.
+checks that it still does, so the note cannot outlive the difference. An
+experiment with any such reading must be marked "coming".
+
+Tolerances were fixed before comparing: passive circuits, half the last printed
+digit or 0.5%; readings a semiconductor sets, half the last digit or 10%;
+decibels 0.9 dB; phase 10 degrees.
 """
 
 import cmath
@@ -22,9 +27,10 @@ client = TestClient(app)
 needs_ngspice = pytest.mark.skipif(shutil.which("ngspice") is None, reason="ngspice not installed")
 
 LABS = Path(__file__).parent.parent / "src/labs"
+FILES = sorted(LABS.glob("*/*.json"))
 CASES = [
     pytest.param(setup, id=f"{path.stem}-{setup['id']}")
-    for path in sorted(LABS.glob("*/*.json"))
+    for path in FILES
     for setup in json.loads(path.read_text())["setups"]
     if setup["expected"]
 ]
@@ -33,8 +39,13 @@ CASES = [
 @functools.cache
 def simulate(circuit: str) -> dict:
     response = client.post("/api/simulate", json=json.loads(circuit))
-    assert response.status_code == 200, response.text
+    if response.status_code != 200:
+        raise SimulationFailed(response.json()["detail"])
     return response.json()
+
+
+class SimulationFailed(Exception):
+    pass
 
 
 def interpolate(x, y, at):
@@ -100,47 +111,112 @@ def band(x, size):
     return x[top], size[top], edges[1] - edges[0]
 
 
-def measure(circuit: dict, result: dict, spec: dict) -> float:
-    parts = {p["id"]: p for p in circuit["parts"]}
-    stat = spec.get("stat")
+def crossing_frequency(x, y):
+    """Frequency from the upward crossings of the middle of the swing."""
+    low, high = min(y), max(y)
+    assert high - low > 0.1, f"It does not oscillate (swing {high - low:.3g} V)"
+    middle, margin = (high + low) / 2, (high - low) / 10
+    times, armed = [], False
+    for i in range(1, len(x)):
+        armed = armed or y[i] < middle - margin
+        if armed and y[i - 1] < middle <= y[i]:
+            times.append(x[i - 1] + (middle - y[i - 1]) / (y[i] - y[i - 1]) * (x[i] - x[i - 1]))
+            armed = False
+    assert len(times) > 2, "Too few cycles to measure the frequency"
+    return (len(times) - 1) / (times[-1] - times[0])
 
-    def signal(part_id, quantity):
-        first, second = (f"{part_id}.{t}" for t in TERMINALS[parts[part_id]["type"]][:2])
-        if result["type"] == "op":
-            if quantity == "current":
-                return result["currents"][first]
-            return result["terminals"][first] - result["terminals"][second]
+
+def cutoff(x, size, middle, direction):
+    """Where the gain first falls 3 dB below its value at `middle` hertz."""
+    level = interpolate(x, size, middle) / math.sqrt(2)
+    i = min(range(len(x)), key=lambda k: abs(math.log(x[k] / middle)))
+    while size[i] >= level:
+        i += direction
+        assert 0 <= i < len(x), "The sweep is too narrow to find the cut-off"
+    share = (size[i - direction] - level) / (size[i - direction] - size[i])
+    return x[i - direction] * (x[i] / x[i - direction]) ** share
+
+
+class Result:
+    """Signals of one simulation, by part."""
+
+    def __init__(self, circuit, result):
+        self.parts = {p["id"]: p for p in circuit["parts"]}
+        self.result = result
+        self.x = result.get("x")
+
+    def node(self, pin):
+        r = self.result
+        if r["type"] == "op":
+            return r["terminals"][pin]
+        values = r["nodes"][r["pins"][pin]]
+        return values if r["type"] == "tran" else list(map(complex, values["re"], values["im"]))
+
+    def voltage(self, high, low=None):
+        if self.result["type"] == "op":
+            return self.node(high) - (self.node(low) if low else 0)
+        if low is None:
+            return self.node(high)
+        return [a - b for a, b in zip(self.node(high), self.node(low))]
+
+    def signal(self, part_id, quantity, stat=None):
+        type_ = self.parts[part_id]["type"]
+        pins = [f"{part_id}.{t}" for t in TERMINALS[type_]]
         if quantity == "current":
-            found = result["currents"][first]
-            values = found if result["type"] == "tran" else list(map(complex, found["re"], found["im"]))
-        else:
-            high, low = (result["nodes"][result["pins"][pin]] for pin in (first, second))
-            if result["type"] == "tran":
-                values = [a - b for a, b in zip(high, low)]
-            else:
-                values = [complex(a, b) - complex(c, d)
-                          for a, b, c, d in zip(high["re"], high["im"], low["re"], low["im"])]
-        return values
+            found = self.result["currents"][pins[0]]
+            if self.result["type"] == "ac":
+                return list(map(complex, found["re"], found["im"]))
+            return found
+        if type_ == "bjt":  # c, b, e
+            if stat == "toground" or stat == "colgain":
+                return self.voltage(pins[0])
+            if stat == "base":
+                return self.voltage(pins[1])
+            if stat == "emitter":
+                return self.voltage(pins[2])
+            return self.voltage(pins[0], pins[2])
+        return self.voltage(pins[0], pins[1])
 
-    y = signal(spec["part"], spec["quantity"])
+
+def measure(circuit: dict, result: dict, spec: dict) -> float:
+    data = Result(circuit, result)
+    stat = spec.get("stat")
+    y = data.signal(spec["part"], spec["quantity"], stat)
     if result["type"] == "op":
         return y
-    x = result["x"]
+    x = data.x
     if result["type"] == "tran":
         if stat == "at":
             return interpolate(x, y, spec["at"])
         if stat in ("rise", "fall"):
-            return edge_time(x, y, signal(spec["over"], "voltage"), stat == "rise")
+            return edge_time(x, y, data.signal(spec["over"], "voltage"), stat == "rise")
         return {
             "peak": lambda: max(map(abs, y)),
+            "max": lambda: max(y),
+            "min": lambda: min(y),
+            "negmin": lambda: max(0, -min(y)),
+            "negmean": lambda: -average(x, y),
+            "pp": lambda: max(y) - min(y),
+            "oscfreq": lambda: crossing_frequency(x, y),
             "mean": lambda: average(x, y),
             "rms": lambda: math.sqrt(average(x, y, 2)),
             "acrms": lambda: math.sqrt(average(x, y, 2) - average(x, y) ** 2),
             "rectmean": lambda: rectified_average(x, y),
         }[stat]()
 
-    # AC: everything is relative to the swept source.
-    reference = signal(circuit["analysis"]["source"], "voltage")
+    # AC: relative to the swept source, or to the part named by "over".
+    source = data.signal(circuit["analysis"]["source"], "voltage")
+    over = spec.get("over")
+    at = spec.get("at")
+
+    def at_point(values):
+        return complex(interpolate(x, [v.real for v in values], at), interpolate(x, [v.imag for v in values], at))
+
+    if stat == "ratio":  # |V(part) / I(over)|
+        return abs(at_point(y) / at_point(data.signal(over, "current")))
+    if stat == "resistance":  # |V(over) / I(part)|
+        return abs(at_point(data.signal(over, "voltage")) / at_point(y))
+    reference = data.signal(over, spec.get("overQuantity", "voltage")) if over else source
     ratio = [v / r for v, r in zip(y, reference)]
     size = list(map(abs, ratio))
     if stat in ("peakfreq", "peakgain", "peakpp", "bandwidth", "q"):
@@ -149,15 +225,13 @@ def measure(circuit: dict, result: dict, spec: dict) -> float:
         return {"peakfreq": frequency, "peakgain": gain, "bandwidth": width,
                 "peakpp": gain * spec.get("input", 1),
                 "q": frequency / width if width else None}[stat]
-    at = spec["at"]
-    value = complex(interpolate(x, [r.real for r in ratio], at), interpolate(x, [r.imag for r in ratio], at))
-    if stat == "ratio":  # |V(part) / I(over)|
-        through = signal(spec["over"], "current")
-        value /= complex(*(interpolate(x, [(i / r).real if k == 0 else (i / r).imag
-                                           for i, r in zip(through, reference)], at) for k in (0, 1)))
-        return abs(value)
+    if stat in ("lowcut", "highcut"):
+        return cutoff(x, size, at, -1 if stat == "lowcut" else 1)
+    value = at_point(ratio)
     return {
-        "gain": lambda: abs(value),
+        "gain": lambda: abs(value) * spec.get("input", 1),
+        "colgain": lambda: abs(value),
+        "cmrr": lambda: abs(value),  # the other gain is divided in by read()
         "db": lambda: 20 * math.log10(abs(value)),
         "pp": lambda: abs(value) * spec["input"],
         "phase": lambda: math.degrees(cmath.phase(value)),
@@ -166,15 +240,67 @@ def measure(circuit: dict, result: dict, spec: dict) -> float:
     }[stat]()
 
 
+def run(circuit: dict) -> dict:
+    return simulate(json.dumps(circuit))
+
+
+def adjust(circuit: dict, goal: dict) -> float:
+    """Vary one value, as a student would, until a meter reads the target."""
+    part = next(p for p in circuit["parts"] if p["id"] == goal["part"])
+    until = goal["until"]
+
+    def reading(value):
+        part["value"] = value
+        trial = {**circuit, "analysis": {"type": "op"}}
+        return measure(trial, run(trial), until) - until["value"]
+
+    low, high = goal["low"], goal["high"]
+    start, end = reading(low), reading(high)
+    assert start * end <= 0, f"{goal['part']} cannot reach {until['value']} between {low} and {high}"
+    for _ in range(40):
+        middle = (low + high) / 2
+        if (reading(middle) <= 0) == (start <= 0):
+            low = middle
+        else:
+            high = middle
+    part["value"] = (low + high) / 2
+    return part["value"]
+
+
 def read(setup: dict, expected: dict) -> float:
     circuit = copy.deepcopy(setup["circuit"])
     parts = {p["id"]: p for p in circuit["parts"]}
     for part_id, value in expected.get("set", {}).items():
         parts[part_id]["value"] = value
+    setting = adjust(circuit, expected["adjust"]) if "adjust" in expected else None
     if "analysis" in expected:
         circuit["analysis"] = expected["analysis"]
-    result = simulate(json.dumps(circuit))
-    return measure(circuit, result, expected["measure"])
+    spec = expected["measure"]
+    if spec.get("stat") == "setting":
+        return setting
+    value = measure(circuit, run(circuit), spec)
+    if spec.get("stat") == "cmrr":
+        other = {**circuit, "analysis": {**circuit["analysis"], "source": spec["against"]}}
+        value = measure(other, run(other), spec) / value
+    return value
+
+
+def difference(expected: dict, actual: float) -> float:
+    gap = actual - expected["value"]
+    if expected.get("unit") == "°":
+        gap = (gap + 180) % 360 - 180
+    return abs(gap)
+
+
+def compare(setup: dict, expected: dict):
+    """Return (agrees, what ngspice gave or why it gave nothing)."""
+    try:
+        actual = read(setup, expected)
+    except (SimulationFailed, AssertionError) as error:
+        return False, str(error).splitlines()[0]
+    # Without its own tolerance: hand values rounded to three or four figures.
+    tolerance = expected.get("tolerance", max(5e-3 * abs(expected["value"]), 1e-9))
+    return difference(expected, actual) <= tolerance + 1e-12, float(f"{actual:.5g}")
 
 
 @needs_ngspice
@@ -182,11 +308,15 @@ def read(setup: dict, expected: dict) -> float:
 def test_expected_readings(setup):
     wrong = []
     for expected in setup["expected"]:
-        actual = read(setup, expected)
-        # Without its own tolerance: hand values rounded to three or four figures.
-        tolerance = expected.get("tolerance", max(5e-3 * abs(expected["value"]), 1e-9))
-        agrees = abs(actual - expected["value"]) <= tolerance + 1e-12
+        agrees, actual = compare(setup, expected)
         if agrees == ("mismatch" in expected):
             wrong.append((expected["label"], expected["measure"].get("at"), expected.get("set"),
-                          "hand", expected["value"], "ngspice", float(f"{actual:.5g}")))
+                          "hand", expected["value"], "ngspice", actual))
     assert not wrong, "\n".join(map(str, wrong))
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_experiments_with_mismatches_are_coming(path):
+    data = json.loads(path.read_text())
+    if any("mismatch" in e for s in data["setups"] for e in s["expected"]):
+        assert data.get("coming")

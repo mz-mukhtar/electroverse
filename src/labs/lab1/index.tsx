@@ -13,6 +13,8 @@ export const title = "Lab I: circuits and measurements";
 export const experiments = [
   dc, kirchhoff, bridge, oscilloscope, transients, resonance, waveforms,
 ] as unknown as Experiment[] // checked by tests;
-export const View = () => <LabView experiments={experiments} />;
+export const View = ({ selected }: { selected?: string }) => (
+  <LabView experiments={experiments} selected={selected} />
+);
 
 export default { id, title, experiments, View } satisfies Lab;

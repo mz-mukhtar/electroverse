@@ -22,8 +22,11 @@ export interface Measure {
   at?: number;
   /** Peak-to-peak volts of the generator, for stat "pp" on an AC sweep. */
   input?: number;
-  /** A second part: the current for "ratio", the input for "rise" and "fall". */
+  /** A second part: the current for "ratio", the input for "rise" and "fall", the reference for "gain". */
   over?: string;
+  overQuantity?: "voltage" | "current";
+  /** For "cmrr": the source of the differential gain. */
+  against?: string;
 }
 
 /** A hand-calculated value to compare with. It is never used as a simulation result. */
@@ -41,6 +44,8 @@ export interface Expected {
   analysis?: Analysis;
   /** Set when the simulation is known to disagree with the hand value. */
   mismatch?: string;
+  /** Vary one value until a meter reads the target, then take the reading. */
+  adjust?: { part: string; low: number; high: number; until: { part: string; quantity: "voltage" | "current"; value: number } };
 }
 
 /** One wired circuit of an experiment. */
@@ -63,6 +68,8 @@ export interface Experiment {
   title: string;
   objective: string;
   source: string;
+  /** Why the experiment is not yet available to students. */
+  coming?: string;
   setups: Setup[];
 }
 
@@ -70,5 +77,6 @@ export interface Lab {
   id: string;
   title: string;
   experiments: Experiment[];
-  View: ComponentType;
+  /** Shows one of this lab's experiments. */
+  View: ComponentType<{ selected?: string }>;
 }

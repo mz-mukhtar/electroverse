@@ -16,7 +16,7 @@ import { PartNode, ResultContext, type PartNodeType } from "./PartNode";
 import { ValueInput } from "./ValueInput";
 
 const NODE_TYPES = { part: PartNode };
-const FIT = { maxZoom: 1.1, padding: 0.2 };
+const FIT = { maxZoom: 1.1, padding: "48px" as const };
 
 const PALETTE: PartType[] = [
   "resistor", "capacitor", "inductor", "vsource", "step", "sine", "square", "triangle",

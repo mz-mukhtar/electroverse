@@ -1,21 +1,38 @@
-import { useState } from "react";
-import divider from "../labs/divider";
-import lab1 from "../labs/lab1";
-import lab2 from "../labs/lab2";
+import { useEffect, useState } from "react";
+import { CATALOGUE, LABS } from "./catalogue";
+import { Menu } from "./Menu";
 
-const LABS = [lab1, lab2, divider];
+/** The open experiment, from an address such as #/lab1/lab1-2. */
+function useRoute() {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const changed = () => {
+      setHash(window.location.hash);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", changed);
+    return () => window.removeEventListener("hashchange", changed);
+  }, []);
+  const [, lab, experiment] = hash.split("/");
+  return { lab: LABS.find((l) => l.id === lab), experiment };
+}
 
 export function App() {
-  const [lab, setLab] = useState(LABS[0]);
+  const { lab, experiment } = useRoute();
+  const entry = CATALOGUE.flatMap((g) => g.entries).find((e) => e.id === experiment);
+  const preview = new URLSearchParams(window.location.search).has("preview");
+  const open = lab && (!entry?.coming || preview);
   return (
     <main>
       <h1>ElectroVerse</h1>
-      <nav>
-        {LABS.map((l) => (
-          <button key={l.id} aria-pressed={l === lab} onClick={() => setLab(l)}>{l.title}</button>
-        ))}
-      </nav>
-      <lab.View key={lab.id} />
+      {open ? (
+        <>
+          <p><a href="#/">← All experiments</a></p>
+          <lab.View key={`${lab.id}/${experiment}`} selected={experiment} />
+        </>
+      ) : (
+        <Menu />
+      )}
     </main>
   );
 }

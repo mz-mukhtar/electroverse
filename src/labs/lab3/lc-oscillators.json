@@ -1,0 +1,2587 @@
+{
+  "formatVersion": 1,
+  "id": "lab3-6",
+  "title": "III-6: LC oscillators",
+  "objective": "Study Colpitts and Hartley oscillators.",
+  "source": "Lab III, Experiment 6, figures 2 to 4",
+  "coming": "Two Hartley frequencies differ from the ideal LC formula.",
+  "setups": [
+    {
+      "id": "dc",
+      "title": "DC operating point",
+      "steps": [
+        "The tank is connected; run the DC analysis.",
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 39000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 6800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 2500
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 4.7e-05
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "CB",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "CC",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "CA",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "CB2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "LA",
+            "type": "inductor",
+            "value": 0.0069
+          },
+          {
+            "id": "LB",
+            "type": "inductor",
+            "value": 0.0036
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "CC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "LA",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 860,
+          "y": 220,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 230,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 230,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 370,
+          "y": 80,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 370,
+          "y": 330,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 470,
+          "y": 330,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 360,
+          "y": 210
+        },
+        "CB": {
+          "x": 100,
+          "y": 210
+        },
+        "CC": {
+          "x": 460,
+          "y": 170
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        },
+        "CA": {
+          "x": 590,
+          "y": 80
+        },
+        "CB2": {
+          "x": 710,
+          "y": 80
+        },
+        "LA": {
+          "x": 590,
+          "y": 440
+        },
+        "LB": {
+          "x": 710,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "VB",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage"
+          },
+          "value": 2.94,
+          "unit": "V",
+          "tolerance": 0.294,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        },
+        {
+          "label": "VE",
+          "measure": {
+            "part": "RE",
+            "quantity": "voltage"
+          },
+          "value": 2.29,
+          "unit": "V",
+          "tolerance": 0.229,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        },
+        {
+          "label": "IE",
+          "measure": {
+            "part": "RE",
+            "quantity": "current"
+          },
+          "value": 0.00092,
+          "unit": "A",
+          "tolerance": 9.2e-05,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        },
+        {
+          "label": "VC",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "toground"
+          },
+          "value": 5.76,
+          "unit": "V",
+          "tolerance": 0.576,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(Q1 CE)"
+      }
+    },
+    {
+      "id": "colpitts",
+      "title": "Colpitts",
+      "steps": [
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "CB2 is the manual's CB in the tank (10 nF); CB couples the tank to the base."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 39000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 6800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 2500
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 4.7e-05
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "CB",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "CC",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "CA",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "CB2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "LA",
+            "type": "inductor",
+            "value": 0.0069
+          },
+          {
+            "id": "LB",
+            "type": "inductor",
+            "value": 0.0036
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "CC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "LA",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-06,
+          "start": 0.0184
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 860,
+          "y": 220,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 230,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 230,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 370,
+          "y": 80,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 370,
+          "y": 330,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 470,
+          "y": 330,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 360,
+          "y": 210
+        },
+        "CB": {
+          "x": 100,
+          "y": 210
+        },
+        "CC": {
+          "x": 460,
+          "y": 170
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        },
+        "CA": {
+          "x": 590,
+          "y": 80
+        },
+        "CB2": {
+          "x": 710,
+          "y": 80
+        },
+        "LA": {
+          "x": 590,
+          "y": 440
+        },
+        "LB": {
+          "x": 710,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "f0, both coils",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 61600.0,
+          "unit": "Hz",
+          "tolerance": 6160.0,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(Q1 CE)"
+      }
+    },
+    {
+      "id": "colpitts-la",
+      "title": "Colpitts, LA shorted",
+      "steps": [
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 39000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 6800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 2500
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 4.7e-05
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "CB",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "CC",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "CA",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "CB2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "LB",
+            "type": "inductor",
+            "value": 0.0036
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "CC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-06,
+          "start": 0.0184
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 860,
+          "y": 220,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 230,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 230,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 370,
+          "y": 80,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 370,
+          "y": 330,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 470,
+          "y": 330,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 360,
+          "y": 210
+        },
+        "CB": {
+          "x": 100,
+          "y": 210
+        },
+        "CC": {
+          "x": 460,
+          "y": 170
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        },
+        "CA": {
+          "x": 590,
+          "y": 80
+        },
+        "CB2": {
+          "x": 710,
+          "y": 80
+        },
+        "LB": {
+          "x": 710,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "f0, LA shorted",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 105000.0,
+          "unit": "Hz",
+          "tolerance": 10500.0,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(Q1 CE)"
+      }
+    },
+    {
+      "id": "colpitts-lb",
+      "title": "Colpitts, LB shorted",
+      "steps": [
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 39000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 6800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 2500
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 4.7e-05
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "CB",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "CC",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "CA",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "CB2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "LA",
+            "type": "inductor",
+            "value": 0.0069
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "CC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-06,
+          "start": 0.0184
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 860,
+          "y": 220,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 230,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 230,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 370,
+          "y": 80,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 370,
+          "y": 330,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 470,
+          "y": 330,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 360,
+          "y": 210
+        },
+        "CB": {
+          "x": 100,
+          "y": 210
+        },
+        "CC": {
+          "x": 460,
+          "y": 170
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        },
+        "CA": {
+          "x": 590,
+          "y": 80
+        },
+        "CB2": {
+          "x": 710,
+          "y": 80
+        },
+        "LA": {
+          "x": 590,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "f0, LB shorted",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 75900.0,
+          "unit": "Hz",
+          "tolerance": 7590.0,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(Q1 CE)"
+      }
+    },
+    {
+      "id": "hartley",
+      "title": "Hartley",
+      "steps": [
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 39000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 6800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 2500
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 4.7e-05
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "CB",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "CC",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "CA",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "CB2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "LA",
+            "type": "inductor",
+            "value": 0.0069
+          },
+          {
+            "id": "LB",
+            "type": "inductor",
+            "value": 0.0036
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "CC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CA",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-06,
+          "start": 0.0184
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 860,
+          "y": 220,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 230,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 230,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 370,
+          "y": 80,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 370,
+          "y": 330,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 470,
+          "y": 330,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 360,
+          "y": 210
+        },
+        "CB": {
+          "x": 100,
+          "y": 210
+        },
+        "CC": {
+          "x": 460,
+          "y": 170
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        },
+        "CA": {
+          "x": 590,
+          "y": 80
+        },
+        "CB2": {
+          "x": 710,
+          "y": 80
+        },
+        "LA": {
+          "x": 590,
+          "y": 440
+        },
+        "LB": {
+          "x": 710,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "f0, both capacitors",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 61600.0,
+          "unit": "Hz",
+          "tolerance": 6160.0,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          },
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(Q1 CE)"
+      }
+    },
+    {
+      "id": "hartley-ca",
+      "title": "Hartley, CA shorted",
+      "steps": [
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 39000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 6800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 2500
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 4.7e-05
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "CB",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "CC",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "CB2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "LA",
+            "type": "inductor",
+            "value": 0.0069
+          },
+          {
+            "id": "LB",
+            "type": "inductor",
+            "value": 0.0036
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "CC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "CB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-06,
+          "start": 0.0184
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 860,
+          "y": 220,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 230,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 230,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 370,
+          "y": 80,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 370,
+          "y": 330,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 470,
+          "y": 330,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 360,
+          "y": 210
+        },
+        "CB": {
+          "x": 100,
+          "y": 210
+        },
+        "CC": {
+          "x": 460,
+          "y": 170
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        },
+        "CB2": {
+          "x": 710,
+          "y": 80
+        },
+        "LA": {
+          "x": 590,
+          "y": 440
+        },
+        "LB": {
+          "x": 710,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "f0, CA shorted",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 15500.0,
+          "unit": "Hz",
+          "tolerance": 1550.0,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(Q1 CE)"
+      }
+    },
+    {
+      "id": "hartley-cb",
+      "title": "Hartley, CB shorted",
+      "steps": [
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 39000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 6800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 2500
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 4.7e-05
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "CB",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "CC",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "CA",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "LA",
+            "type": "inductor",
+            "value": 0.0069
+          },
+          {
+            "id": "LB",
+            "type": "inductor",
+            "value": 0.0036
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "CC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "CA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "CB",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "LA",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "LB",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.05,
+          "step": 2.5e-06,
+          "start": 0.048
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 860,
+          "y": 220,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 230,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 230,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 370,
+          "y": 80,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 370,
+          "y": 330,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 470,
+          "y": 330,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 360,
+          "y": 210
+        },
+        "CB": {
+          "x": 100,
+          "y": 210
+        },
+        "CC": {
+          "x": 460,
+          "y": 170
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        },
+        "CA": {
+          "x": 590,
+          "y": 80
+        },
+        "LA": {
+          "x": 590,
+          "y": 440
+        },
+        "LB": {
+          "x": 710,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "f0, CB shorted",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "oscfreq"
+          },
+          "value": 59600.0,
+          "unit": "Hz",
+          "tolerance": 5960.0,
+          "set": {
+            "R1": 120000,
+            "R2": 39000
+          },
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(Q1 CE)"
+      }
+    }
+  ]
+}

@@ -11,9 +11,10 @@ Bgm 0 x I = 15u * tanh(188.5u * V(inp,inn) / 15u)
 Bmid mid 0 V = (V(vcc) + V(vee)) / 2
 Rpole x mid 1.061g
 Cpole x 0 30p
-* The output stops 1 V short of each supply.
-Bhigh high 0 V = V(vcc) - 1
-Blow low 0 V = V(vee) + 1
+* The output stops 1 V short of each supply. With the supplies off, both
+* limits sit midway, so they never cross.
+Bhigh high 0 V = max(V(vcc) - 1, V(mid))
+Blow low 0 V = min(V(vee) + 1, V(mid))
 Dhigh x high DCLAMP
 Dlow low x DCLAMP
 Bout y 0 V = V(x)

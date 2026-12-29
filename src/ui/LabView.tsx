@@ -6,7 +6,7 @@ import { Bench } from "./bench/Bench";
 
 function ExpectedTable({ setup }: { setup: Setup }) {
   if (!setup.expected.length) return null;
-  const setting = ({ set = {}, analysis, measure }: Expected) => {
+  const setting = ({ set = {}, analysis, measure, adjust }: Expected) => {
     const values = Object.entries(set).map(([id, value]) => {
       const part = setup.circuit.parts.find((p) => p.id === id);
       return `${id} = ${format(value, part ? PARTS[part.type].fields[0].unit : "")}`;
@@ -14,6 +14,10 @@ function ExpectedTable({ setup }: { setup: Setup }) {
     if (measure.at !== undefined) {
       const sweep = (analysis ?? setup.circuit.analysis).type === "ac";
       values.push(sweep ? `f = ${format(measure.at, "Hz")}` : `t = ${format(measure.at, "s")}`);
+    }
+    if (adjust) {
+      const [letter, unit] = adjust.until.quantity === "current" ? ["I", "A"] : ["V", "V"];
+      values.push(`vary ${adjust.part} until ${letter}(${adjust.until.part}) = ${format(adjust.until.value, unit)}`);
     }
     return values.join(", ");
   };
@@ -60,18 +64,12 @@ function ExperimentView({ experiment }: { experiment: Experiment }) {
   );
 }
 
-export function LabView({ experiments }: { experiments: Experiment[] }) {
-  const [id, setId] = useState(experiments[0].id);
-  const experiment = experiments.find((e) => e.id === id) ?? experiments[0];
+export function LabView({ experiments, selected }: { experiments: Experiment[]; selected?: string }) {
+  const experiment = experiments.find((e) => e.id === selected) ?? experiments[0];
   return (
     <section>
-      {experiments.length > 1 && (
-        <label>
-          Experiment{" "}
-          <select value={experiment.id} onChange={(e) => setId(e.target.value)}>
-            {experiments.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
-          </select>
-        </label>
+      {experiment.coming && (
+        <p className="error">Preview of an experiment that is not ready: {experiment.coming}</p>
       )}
       <ExperimentView key={experiment.id} experiment={experiment} />
     </section>

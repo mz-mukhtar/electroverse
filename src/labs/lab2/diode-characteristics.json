@@ -1,0 +1,1310 @@
+{
+  "formatVersion": 1,
+  "id": "lab2-2",
+  "title": "II-2: Diode and zener characteristics",
+  "objective": "Measure the characteristics of a 1N4001 and observe a zener diode on the oscilloscope.",
+  "source": "Lab II, Experiment 2, figures 5 and 7",
+  "coming": "Some diode and zener readings differ from the hand calculations.",
+  "setups": [
+    {
+      "id": "forward",
+      "title": "Forward characteristic",
+      "steps": [
+        "Raise E (V1) and record the diode voltage (VM1) and current (A1). The table lists the hand values of E.",
+        "Safety: 800 mA through 100 Ω needs 81 V and burns 64 W in the resistor. On a real bench use a low-value power resistor for the high-current points.",
+        "Do not exceed 1 A."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 0.67
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "A1": {
+          "x": 100,
+          "y": 20
+        },
+        "R1": {
+          "x": 250,
+          "y": 20
+        },
+        "VM1": {
+          "x": 340,
+          "y": 150,
+          "rotate": 90
+        },
+        "D1": {
+          "x": 470,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 310
+        }
+      },
+      "expected": [
+        {
+          "label": "Forward current (hand: 1 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.001,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "V1": 0.67
+          }
+        },
+        {
+          "label": "Forward voltage at 1 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.57,
+          "unit": "V",
+          "tolerance": 0.057,
+          "set": {
+            "V1": 0.67
+          }
+        },
+        {
+          "label": "Forward current (hand: 2 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.002,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "V1": 0.81
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Forward voltage at 2 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.61,
+          "unit": "V",
+          "tolerance": 0.061,
+          "set": {
+            "V1": 0.81
+          }
+        },
+        {
+          "label": "Forward current (hand: 4 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.004,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "V1": 1.04
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Forward voltage at 4 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.65,
+          "unit": "V",
+          "tolerance": 0.065,
+          "set": {
+            "V1": 1.04
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Forward current (hand: 10 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.01,
+          "unit": "A",
+          "tolerance": 0.001,
+          "set": {
+            "V1": 1.69
+          }
+        },
+        {
+          "label": "Forward voltage at 10 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.69,
+          "unit": "V",
+          "tolerance": 0.069,
+          "set": {
+            "V1": 1.69
+          }
+        },
+        {
+          "label": "Forward current (hand: 25 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.025,
+          "unit": "A",
+          "tolerance": 0.0025,
+          "set": {
+            "V1": 3.24
+          }
+        },
+        {
+          "label": "Forward voltage at 25 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.74,
+          "unit": "V",
+          "tolerance": 0.074,
+          "set": {
+            "V1": 3.24
+          }
+        },
+        {
+          "label": "Forward current (hand: 60 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.06,
+          "unit": "A",
+          "tolerance": 0.006,
+          "set": {
+            "V1": 6.79
+          }
+        },
+        {
+          "label": "Forward voltage at 60 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.79,
+          "unit": "V",
+          "tolerance": 0.079,
+          "set": {
+            "V1": 6.79
+          }
+        },
+        {
+          "label": "Forward current (hand: 100 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.1,
+          "unit": "A",
+          "tolerance": 0.01,
+          "set": {
+            "V1": 10.8
+          }
+        },
+        {
+          "label": "Forward voltage at 100 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.82,
+          "unit": "V",
+          "tolerance": 0.082,
+          "set": {
+            "V1": 10.8
+          }
+        },
+        {
+          "label": "Forward current (hand: 250 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.25,
+          "unit": "A",
+          "tolerance": 0.025,
+          "set": {
+            "V1": 25.9
+          }
+        },
+        {
+          "label": "Forward voltage at 250 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.87,
+          "unit": "V",
+          "tolerance": 0.087,
+          "set": {
+            "V1": 25.9
+          }
+        },
+        {
+          "label": "Forward current (hand: 400 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.4,
+          "unit": "A",
+          "tolerance": 0.04,
+          "set": {
+            "V1": 40.9
+          }
+        },
+        {
+          "label": "Forward voltage at 400 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.9,
+          "unit": "V",
+          "tolerance": 0.09,
+          "set": {
+            "V1": 40.9
+          }
+        },
+        {
+          "label": "Forward current (hand: 800 mA)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.8,
+          "unit": "A",
+          "tolerance": 0.08,
+          "set": {
+            "V1": 81.0
+          }
+        },
+        {
+          "label": "Forward voltage at 800 mA",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.95,
+          "unit": "V",
+          "tolerance": 0.095,
+          "set": {
+            "V1": 81.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "reverse",
+      "title": "Reverse characteristic",
+      "steps": [
+        "The diode is reversed. Record the current from 2 to 10 V."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 2
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "A1": {
+          "x": 100,
+          "y": 20
+        },
+        "R1": {
+          "x": 250,
+          "y": 20
+        },
+        "VM1": {
+          "x": 340,
+          "y": 150,
+          "rotate": 90
+        },
+        "D1": {
+          "x": 470,
+          "y": 150,
+          "rotate": 270
+        },
+        "GND": {
+          "x": 200,
+          "y": 310
+        }
+      },
+      "expected": [
+        {
+          "label": "Reverse current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 1.4e-08,
+          "unit": "A",
+          "tolerance": 1.4e-09,
+          "set": {
+            "V1": 2
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Reverse current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 1.4e-08,
+          "unit": "A",
+          "tolerance": 1.4e-09,
+          "set": {
+            "V1": 4
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Reverse current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 1.4e-08,
+          "unit": "A",
+          "tolerance": 1.4e-09,
+          "set": {
+            "V1": 6
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Reverse current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 1.4e-08,
+          "unit": "A",
+          "tolerance": 1.4e-09,
+          "set": {
+            "V1": 8
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Reverse current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 1.4e-08,
+          "unit": "A",
+          "tolerance": 1.4e-09,
+          "set": {
+            "V1": 10
+          },
+          "mismatch": "the simulation does not agree."
+        }
+      ]
+    },
+    {
+      "id": "oscillogram",
+      "title": "Oscillogram, zener as drawn",
+      "steps": [
+        "Run it, then tick X-Y on the oscilloscope. Change the source to 8.485 V peak (6 Vrms) and repeat.",
+        "As drawn, the zener's forward current passes its 250 mA rating and breakdown barely appears. Reverse D3 (see the next circuit)."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 5.657,
+            "frequency": 50
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 4.7
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 39
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 180
+          },
+          {
+            "id": "D3",
+            "type": "zener",
+            "model": "ZENER6V2"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D3",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.04,
+          "step": 2e-05
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "D1": {
+          "x": 130,
+          "y": 20
+        },
+        "R1": {
+          "x": 260,
+          "y": 20
+        },
+        "D2": {
+          "x": 130,
+          "y": 110,
+          "rotate": 180
+        },
+        "R2": {
+          "x": 260,
+          "y": 110
+        },
+        "R3": {
+          "x": 390,
+          "y": 200,
+          "rotate": 90
+        },
+        "D3": {
+          "x": 520,
+          "y": 200,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 520,
+          "y": 310,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 420
+        }
+      },
+      "expected": [
+        {
+          "label": "VE minimum, 4 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "min"
+          },
+          "value": -4.05,
+          "unit": "V",
+          "tolerance": 0.405,
+          "set": {
+            "VS": 5.657
+          }
+        },
+        {
+          "label": "VE maximum, 4 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "max"
+          },
+          "value": 2.96,
+          "unit": "V",
+          "tolerance": 0.296,
+          "set": {
+            "VS": 5.657
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Peak forward current, 4 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "max"
+          },
+          "value": 0.367,
+          "unit": "A",
+          "tolerance": 0.0367,
+          "set": {
+            "VS": 5.657
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Peak breakdown current, 4 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "negmin"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "VS": 5.657
+          }
+        },
+        {
+          "label": "VE minimum, 6 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "min"
+          },
+          "value": -6.25,
+          "unit": "V",
+          "tolerance": 0.625,
+          "set": {
+            "VS": 8.485
+          }
+        },
+        {
+          "label": "VE maximum, 6 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "max"
+          },
+          "value": 4.51,
+          "unit": "V",
+          "tolerance": 0.451,
+          "set": {
+            "VS": 8.485
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Peak forward current, 6 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "max"
+          },
+          "value": 0.623,
+          "unit": "A",
+          "tolerance": 0.0623,
+          "set": {
+            "VS": 8.485
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Peak breakdown current, 6 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "negmin"
+          },
+          "value": 0.003,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "VS": 8.485
+          },
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(R3)",
+        "ch2": "I(D3)"
+      }
+    },
+    {
+      "id": "reversed",
+      "title": "Oscillogram, zener reversed",
+      "steps": [
+        "D3 is turned round, so that breakdown can be seen."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 5.657,
+            "frequency": 50
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 4.7
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 39
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 180
+          },
+          {
+            "id": "D3",
+            "type": "zener",
+            "model": "ZENER6V2"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D3",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.04,
+          "step": 2e-05
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "D1": {
+          "x": 130,
+          "y": 20
+        },
+        "R1": {
+          "x": 260,
+          "y": 20
+        },
+        "D2": {
+          "x": 130,
+          "y": 110,
+          "rotate": 180
+        },
+        "R2": {
+          "x": 260,
+          "y": 110
+        },
+        "R3": {
+          "x": 390,
+          "y": 200,
+          "rotate": 90
+        },
+        "D3": {
+          "x": 520,
+          "y": 200,
+          "rotate": 270
+        },
+        "R4": {
+          "x": 520,
+          "y": 310,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 420
+        }
+      },
+      "expected": [
+        {
+          "label": "VE minimum, 4 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "min"
+          },
+          "value": -1.23,
+          "unit": "V",
+          "tolerance": 0.123,
+          "set": {
+            "VS": 5.657
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "VE maximum, 4 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "max"
+          },
+          "value": 4.79,
+          "unit": "V",
+          "tolerance": 0.479,
+          "set": {
+            "VS": 5.657
+          }
+        },
+        {
+          "label": "Peak forward current, 4 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "max"
+          },
+          "value": 0.086,
+          "unit": "A",
+          "tolerance": 0.0086,
+          "set": {
+            "VS": 5.657
+          }
+        },
+        {
+          "label": "Peak breakdown current, 4 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "negmin"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "VS": 5.657
+          }
+        },
+        {
+          "label": "VE minimum, 6 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "min"
+          },
+          "value": -1.61,
+          "unit": "V",
+          "tolerance": 0.161,
+          "set": {
+            "VS": 8.485
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "VE maximum, 6 Vrms",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "max"
+          },
+          "value": 6.97,
+          "unit": "V",
+          "tolerance": 0.697,
+          "set": {
+            "VS": 8.485
+          }
+        },
+        {
+          "label": "Peak forward current, 6 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "max"
+          },
+          "value": 0.146,
+          "unit": "A",
+          "tolerance": 0.0146,
+          "set": {
+            "VS": 8.485
+          }
+        },
+        {
+          "label": "Peak breakdown current, 6 Vrms",
+          "measure": {
+            "part": "D3",
+            "quantity": "current",
+            "stat": "negmin"
+          },
+          "value": 0.106,
+          "unit": "A",
+          "tolerance": 0.0106,
+          "set": {
+            "VS": 8.485
+          },
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(R3)",
+        "ch2": "I(D3)"
+      }
+    }
+  ]
+}

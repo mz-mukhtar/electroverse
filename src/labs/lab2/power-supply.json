@@ -1,0 +1,2470 @@
+{
+  "formatVersion": 1,
+  "id": "lab2-3",
+  "title": "II-3: Rectifiers, filters and regulation",
+  "objective": "Build half-wave, full-wave and bridge rectifiers, filter them and regulate with a zener diode.",
+  "source": "Lab II, Experiment 3, figures 1, 2, 3 and 10",
+  "coming": "The average zener current differs from the hand calculations.",
+  "setups": [
+    {
+      "id": "half",
+      "title": "Half wave",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "Half-wave rectifier."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 100,
+          "y": 20
+        },
+        "D1": {
+          "x": 250,
+          "y": 20
+        },
+        "R3": {
+          "x": 420,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 320
+        }
+      },
+      "expected": [
+        {
+          "label": "Half wave: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 2.28,
+          "unit": "V",
+          "tolerance": 0.228
+        },
+        {
+          "label": "Half wave: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 7.59,
+          "unit": "V",
+          "tolerance": 0.759
+        }
+      ],
+      "plot": {
+        "ch1": "V(R3)"
+      }
+    },
+    {
+      "id": "half-c",
+      "title": "Half wave + capacitor",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "R4 (0.2 Ω) lets you see the capacitor current as a voltage."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 0.001
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 0.2
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 100,
+          "y": 20
+        },
+        "D1": {
+          "x": 250,
+          "y": 20
+        },
+        "R3": {
+          "x": 420,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 320
+        },
+        "C1": {
+          "x": 560,
+          "y": 100,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 560,
+          "y": 220,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "1000 µF: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.44,
+          "unit": "V",
+          "tolerance": 0.644
+        },
+        {
+          "label": "1000 µF: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 1.93,
+          "unit": "V",
+          "tolerance": 0.193
+        },
+        {
+          "label": "2000 µF: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.72,
+          "unit": "V",
+          "tolerance": 0.672,
+          "set": {
+            "C1": 0.002
+          }
+        },
+        {
+          "label": "2000 µF: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 1.02,
+          "unit": "V",
+          "tolerance": 0.102,
+          "set": {
+            "C1": 0.002
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(R3)",
+        "ch2": "I(C1)"
+      }
+    },
+    {
+      "id": "centre",
+      "title": "Centre tap",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "A centre-tapped transformer is two sources in antiphase, 6 Vrms each."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "VS2",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS1",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "RS2",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS2",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "RS2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS2",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 40,
+          "rotate": 90
+        },
+        "VS2": {
+          "x": 0,
+          "y": 260,
+          "rotate": 90
+        },
+        "RS1": {
+          "x": 100,
+          "y": 20
+        },
+        "RS2": {
+          "x": 100,
+          "y": 340
+        },
+        "D1": {
+          "x": 250,
+          "y": 20
+        },
+        "D2": {
+          "x": 250,
+          "y": 340
+        },
+        "R3": {
+          "x": 420,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 120,
+          "y": 190
+        }
+      },
+      "expected": [
+        {
+          "label": "Centre tap: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 4.57,
+          "unit": "V",
+          "tolerance": 0.457
+        },
+        {
+          "label": "Centre tap: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 7.59,
+          "unit": "V",
+          "tolerance": 0.759
+        }
+      ],
+      "plot": {
+        "ch1": "V(R3)"
+      }
+    },
+    {
+      "id": "centre-c",
+      "title": "Centre tap + capacitor",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "A centre-tapped transformer is two sources in antiphase, 6 Vrms each."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "VS2",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS1",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "RS2",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 0.001
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS2",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "RS2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS2",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 40,
+          "rotate": 90
+        },
+        "VS2": {
+          "x": 0,
+          "y": 260,
+          "rotate": 90
+        },
+        "RS1": {
+          "x": 100,
+          "y": 20
+        },
+        "RS2": {
+          "x": 100,
+          "y": 340
+        },
+        "D1": {
+          "x": 250,
+          "y": 20
+        },
+        "D2": {
+          "x": 250,
+          "y": 340
+        },
+        "R3": {
+          "x": 420,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 120,
+          "y": 190
+        },
+        "C1": {
+          "x": 560,
+          "y": 150,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Centre tap + 1000 µF: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.98,
+          "unit": "V",
+          "tolerance": 0.698
+        },
+        {
+          "label": "Centre tap + 1000 µF: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 0.94,
+          "unit": "V",
+          "tolerance": 0.094
+        }
+      ],
+      "plot": {
+        "ch1": "V(R3)"
+      }
+    },
+    {
+      "id": "bridge",
+      "title": "Bridge",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "e1 is across the bridge output (VM1); e2 is across R3."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D3",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D4",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 18
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 60,
+          "y": 60
+        },
+        "D1": {
+          "x": 250,
+          "y": 80,
+          "rotate": 270
+        },
+        "D2": {
+          "x": 370,
+          "y": 80,
+          "rotate": 270
+        },
+        "D3": {
+          "x": 250,
+          "y": 280,
+          "rotate": 270
+        },
+        "D4": {
+          "x": 370,
+          "y": 280,
+          "rotate": 270
+        },
+        "R1": {
+          "x": 640,
+          "y": 80,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 640,
+          "y": 280,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 760,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 250,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "Bridge e1: DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 3.89,
+          "unit": "V",
+          "tolerance": 0.389
+        },
+        {
+          "label": "Bridge e1: ripple peak to peak",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 6.82,
+          "unit": "V",
+          "tolerance": 0.682
+        },
+        {
+          "label": "Bridge e2: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 2.95,
+          "unit": "V",
+          "tolerance": 0.295
+        },
+        {
+          "label": "Bridge e2: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 5.16,
+          "unit": "V",
+          "tolerance": 0.516
+        }
+      ],
+      "plot": {
+        "ch1": "V(VM1)",
+        "ch2": "V(R3)"
+      }
+    },
+    {
+      "id": "bridge-c1",
+      "title": "Bridge + C1",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "e1 is across the bridge output (VM1); e2 is across R3.",
+        "For the 2000 µF case set C1 to 2 mF."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D3",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D4",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 18
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 0.001
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 60,
+          "y": 60
+        },
+        "D1": {
+          "x": 250,
+          "y": 80,
+          "rotate": 270
+        },
+        "D2": {
+          "x": 370,
+          "y": 80,
+          "rotate": 270
+        },
+        "D3": {
+          "x": 250,
+          "y": 280,
+          "rotate": 270
+        },
+        "D4": {
+          "x": 370,
+          "y": 280,
+          "rotate": 270
+        },
+        "R1": {
+          "x": 640,
+          "y": 80,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 640,
+          "y": 280,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 760,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 250,
+          "y": 440
+        },
+        "C1": {
+          "x": 500,
+          "y": 180,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "C1 e1: DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.28,
+          "unit": "V",
+          "tolerance": 0.628
+        },
+        {
+          "label": "C1 e1: ripple peak to peak",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 0.64,
+          "unit": "V",
+          "tolerance": 0.064
+        },
+        {
+          "label": "C1 e2: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 4.75,
+          "unit": "V",
+          "tolerance": 0.475
+        },
+        {
+          "label": "C1 e2: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 0.48,
+          "unit": "V",
+          "tolerance": 0.048
+        },
+        {
+          "label": "2000 µF e1: DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.33,
+          "unit": "V",
+          "tolerance": 0.633,
+          "set": {
+            "C1": 0.002
+          }
+        },
+        {
+          "label": "2000 µF e1: ripple peak to peak",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 0.32,
+          "unit": "V",
+          "tolerance": 0.032,
+          "set": {
+            "C1": 0.002
+          }
+        },
+        {
+          "label": "2000 µF e2: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 4.79,
+          "unit": "V",
+          "tolerance": 0.479,
+          "set": {
+            "C1": 0.002
+          }
+        },
+        {
+          "label": "2000 µF e2: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 0.25,
+          "unit": "V",
+          "tolerance": 0.025,
+          "set": {
+            "C1": 0.002
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(VM1)",
+        "ch2": "V(R3)"
+      }
+    },
+    {
+      "id": "bridge-pi",
+      "title": "Bridge + π filter",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "e1 is across the bridge output (VM1); e2 is across R3."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D3",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D4",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 18
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 0.001
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 0.001
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 60,
+          "y": 60
+        },
+        "D1": {
+          "x": 250,
+          "y": 80,
+          "rotate": 270
+        },
+        "D2": {
+          "x": 370,
+          "y": 80,
+          "rotate": 270
+        },
+        "D3": {
+          "x": 250,
+          "y": 280,
+          "rotate": 270
+        },
+        "D4": {
+          "x": 370,
+          "y": 280,
+          "rotate": 270
+        },
+        "R1": {
+          "x": 640,
+          "y": 80,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 640,
+          "y": 280,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 760,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 250,
+          "y": 440
+        },
+        "C1": {
+          "x": 500,
+          "y": 180,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 880,
+          "y": 280,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "C1 and C2 e1: DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.27,
+          "unit": "V",
+          "tolerance": 0.627
+        },
+        {
+          "label": "C1 and C2 e1: ripple peak to peak",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 0.63,
+          "unit": "V",
+          "tolerance": 0.063
+        },
+        {
+          "label": "C1 and C2 e2: DC value",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 4.74,
+          "unit": "V",
+          "tolerance": 0.474
+        },
+        {
+          "label": "C1 and C2 e2: ripple peak to peak",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 0.047,
+          "unit": "V",
+          "tolerance": 0.0047
+        }
+      ],
+      "plot": {
+        "ch1": "V(VM1)",
+        "ch2": "V(R3)"
+      }
+    },
+    {
+      "id": "regulation",
+      "title": "Zener regulation",
+      "steps": [
+        "The transformer is a 6 Vrms, 50 Hz sine (8.49 V peak) with 0.5 Ω source resistance.",
+        "Read the DC value (mean) and the peak-to-peak ripple in the table under the plot.",
+        "Rx opens at the manual's 54 Ω; the load is 1 kΩ in parallel with (56 Ω + Rx). Try 0.001, 200, 500 and 1000 Ω.",
+        "6 Vrms is too low to regulate at Rx = 54 Ω. Use 8 Vrms (11.31 V peak): E2 = 6.65 V, zener current 56 mA.",
+        "The zener current is the average current through DZ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 8.485,
+            "frequency": 50
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 0.5
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D2",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D3",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "D4",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 0.001
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 18
+          },
+          {
+            "id": "DZ",
+            "type": "zener",
+            "model": "ZENER6V2"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "Rx",
+            "type": "resistor",
+            "value": 54
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 56
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "D2",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "DZ",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "DZ",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "Rx",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Rx",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "D4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.46,
+          "step": 3e-05,
+          "start": 0.4
+        }
+      },
+      "layout": {
+        "VS": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 60,
+          "y": 60
+        },
+        "D1": {
+          "x": 250,
+          "y": 80,
+          "rotate": 270
+        },
+        "D2": {
+          "x": 370,
+          "y": 80,
+          "rotate": 270
+        },
+        "D3": {
+          "x": 250,
+          "y": 280,
+          "rotate": 270
+        },
+        "D4": {
+          "x": 370,
+          "y": 280,
+          "rotate": 270
+        },
+        "C1": {
+          "x": 500,
+          "y": 180,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 580,
+          "y": 40
+        },
+        "DZ": {
+          "x": 700,
+          "y": 120,
+          "rotate": 270
+        },
+        "R4": {
+          "x": 700,
+          "y": 260,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 800,
+          "y": 180,
+          "rotate": 90
+        },
+        "A1": {
+          "x": 860,
+          "y": 40
+        },
+        "R2": {
+          "x": 960,
+          "y": 180,
+          "rotate": 90
+        },
+        "Rx": {
+          "x": 1060,
+          "y": 40
+        },
+        "R3": {
+          "x": 1160,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 250,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "E2 DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 4.68,
+          "unit": "V",
+          "tolerance": 0.468,
+          "set": {
+            "Rx": 0.001
+          }
+        },
+        {
+          "label": "Zener current (average)",
+          "measure": {
+            "part": "DZ",
+            "quantity": "current",
+            "stat": "negmean"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "Rx": 0.001
+          }
+        },
+        {
+          "label": "E2 DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 5.45,
+          "unit": "V",
+          "tolerance": 0.545,
+          "set": {
+            "Rx": 54
+          }
+        },
+        {
+          "label": "Zener current (average)",
+          "measure": {
+            "part": "DZ",
+            "quantity": "current",
+            "stat": "negmean"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "Rx": 54
+          }
+        },
+        {
+          "label": "E2 DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.07,
+          "unit": "V",
+          "tolerance": 0.607,
+          "set": {
+            "Rx": 200
+          }
+        },
+        {
+          "label": "Zener current (average)",
+          "measure": {
+            "part": "DZ",
+            "quantity": "current",
+            "stat": "negmean"
+          },
+          "value": 6e-05,
+          "unit": "A",
+          "tolerance": 6e-06,
+          "set": {
+            "Rx": 200
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "E2 DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.27,
+          "unit": "V",
+          "tolerance": 0.627,
+          "set": {
+            "Rx": 500
+          }
+        },
+        {
+          "label": "Zener current (average)",
+          "measure": {
+            "part": "DZ",
+            "quantity": "current",
+            "stat": "negmean"
+          },
+          "value": 0.0046,
+          "unit": "A",
+          "tolerance": 0.00046,
+          "set": {
+            "Rx": 500
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "E2 DC value",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.31,
+          "unit": "V",
+          "tolerance": 0.631,
+          "set": {
+            "Rx": 1000
+          }
+        },
+        {
+          "label": "Zener current (average)",
+          "measure": {
+            "part": "DZ",
+            "quantity": "current",
+            "stat": "negmean"
+          },
+          "value": 0.0083,
+          "unit": "A",
+          "tolerance": 0.00083,
+          "set": {
+            "Rx": 1000
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "E2 DC value at 8 Vrms",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 6.65,
+          "unit": "V",
+          "tolerance": 0.665,
+          "set": {
+            "Rx": 54,
+            "VS": 11.314
+          }
+        },
+        {
+          "label": "Zener current at 8 Vrms",
+          "measure": {
+            "part": "DZ",
+            "quantity": "current",
+            "stat": "negmean"
+          },
+          "value": 0.056,
+          "unit": "A",
+          "tolerance": 0.0056,
+          "set": {
+            "Rx": 54,
+            "VS": 11.314
+          },
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(VM1)",
+        "ch2": "I(DZ)"
+      }
+    }
+  ]
+}

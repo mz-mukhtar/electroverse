@@ -1,0 +1,1282 @@
+{
+  "formatVersion": 1,
+  "id": "lab3-3",
+  "title": "III-3: The differential amplifier",
+  "objective": "Measure the bias, differential gain and common-mode rejection of an emitter-coupled pair.",
+  "source": "Lab III, Experiment 3, figure 5",
+  "setups": [
+    {
+      "id": "dc",
+      "title": "DC operating point",
+      "steps": [
+        "TD is a BC107 connected as a diode, as the manual suggests."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "R1a",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R2a",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "RC2",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "R1b",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R2b",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "T1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "T2",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "AT",
+            "type": "ammeter"
+          },
+          {
+            "id": "T3",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 82000
+          },
+          {
+            "id": "TD",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 33000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VA",
+            "type": "sine",
+            "value": 0.02,
+            "frequency": 1000
+          },
+          {
+            "id": "VB",
+            "type": "sine",
+            "value": 0,
+            "frequency": 1000
+          },
+          {
+            "id": "VCM",
+            "type": "sine",
+            "value": 0,
+            "frequency": 1000
+          },
+          {
+            "id": "VOD",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1a",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1b",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1a",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2a",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1a",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1a",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1b",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2b",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1b",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1b",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VOD",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VOD",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "T1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "T1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "AT",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AT",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "T3",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "TD",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "TD",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "TD",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "VA",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VB",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "VA",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VB",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VA",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VCM",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCM",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2a",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2b",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 900,
+          "y": 250,
+          "rotate": 90
+        },
+        "R1a": {
+          "x": 160,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2a": {
+          "x": 160,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC1": {
+          "x": 290,
+          "y": 60,
+          "rotate": 90
+        },
+        "RC2": {
+          "x": 490,
+          "y": 60,
+          "rotate": 90
+        },
+        "R1b": {
+          "x": 610,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2b": {
+          "x": 610,
+          "y": 330,
+          "rotate": 90
+        },
+        "T1": {
+          "x": 280,
+          "y": 180
+        },
+        "T2": {
+          "x": 480,
+          "y": 180
+        },
+        "AT": {
+          "x": 390,
+          "y": 270,
+          "rotate": 90
+        },
+        "T3": {
+          "x": 380,
+          "y": 360
+        },
+        "R5": {
+          "x": 390,
+          "y": 460,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 730,
+          "y": 80,
+          "rotate": 90
+        },
+        "TD": {
+          "x": 720,
+          "y": 260
+        },
+        "R4": {
+          "x": 730,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 60,
+          "y": 180
+        },
+        "C2": {
+          "x": 710,
+          "y": 180,
+          "rotate": 180
+        },
+        "VA": {
+          "x": 0,
+          "y": 270,
+          "rotate": 90
+        },
+        "VB": {
+          "x": 820,
+          "y": 270,
+          "rotate": 90
+        },
+        "VCM": {
+          "x": 0,
+          "y": 420,
+          "rotate": 90
+        },
+        "VOD": {
+          "x": 380,
+          "y": 100
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        }
+      },
+      "expected": [
+        {
+          "label": "VB1",
+          "measure": {
+            "part": "R2a",
+            "quantity": "voltage"
+          },
+          "value": 4.72,
+          "unit": "V",
+          "tolerance": 0.472
+        },
+        {
+          "label": "VC1",
+          "measure": {
+            "part": "T1",
+            "quantity": "voltage",
+            "stat": "toground"
+          },
+          "value": 6.64,
+          "unit": "V",
+          "tolerance": 0.664
+        },
+        {
+          "label": "VC2",
+          "measure": {
+            "part": "T2",
+            "quantity": "voltage",
+            "stat": "toground"
+          },
+          "value": 6.64,
+          "unit": "V",
+          "tolerance": 0.664
+        },
+        {
+          "label": "Common emitter",
+          "measure": {
+            "part": "T1",
+            "quantity": "voltage",
+            "stat": "emitter"
+          },
+          "value": 4.08,
+          "unit": "V",
+          "tolerance": 0.408
+        },
+        {
+          "label": "Tail current",
+          "measure": {
+            "part": "AT",
+            "quantity": "current"
+          },
+          "value": 0.00216,
+          "unit": "A",
+          "tolerance": 0.000216
+        }
+      ]
+    },
+    {
+      "id": "gain",
+      "title": "Differential and common-mode gain",
+      "steps": [
+        "VA drives base 1 (VB and VCM silent). VA = 20 mV peak is 40 mV peak to peak.",
+        "For the common-mode gain, sweep VCM instead. CMRR = differential gain / common-mode gain.",
+        "The manual's formula gives CMRR = 952 because it treats the tail source as about 22 kΩ; R5 makes it far higher. About 18 000 is expected."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "R1a",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R2a",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "RC2",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "R1b",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R2b",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "T1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "T2",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "AT",
+            "type": "ammeter"
+          },
+          {
+            "id": "T3",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 82000
+          },
+          {
+            "id": "TD",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 33000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VA",
+            "type": "sine",
+            "value": 0.02,
+            "frequency": 1000
+          },
+          {
+            "id": "VB",
+            "type": "sine",
+            "value": 0,
+            "frequency": 1000
+          },
+          {
+            "id": "VCM",
+            "type": "sine",
+            "value": 0,
+            "frequency": 1000
+          },
+          {
+            "id": "VOD",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1a",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1b",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1a",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2a",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1a",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1a",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1b",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2b",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1b",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1b",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VOD",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VOD",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "T1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "T1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "AT",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AT",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "T3",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "TD",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "T3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "TD",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "TD",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "VA",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VB",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "VA",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VB",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VA",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VCM",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCM",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2a",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2b",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.005,
+          "step": 5e-06,
+          "start": 0.002
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 900,
+          "y": 250,
+          "rotate": 90
+        },
+        "R1a": {
+          "x": 160,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2a": {
+          "x": 160,
+          "y": 330,
+          "rotate": 90
+        },
+        "RC1": {
+          "x": 290,
+          "y": 60,
+          "rotate": 90
+        },
+        "RC2": {
+          "x": 490,
+          "y": 60,
+          "rotate": 90
+        },
+        "R1b": {
+          "x": 610,
+          "y": 80,
+          "rotate": 90
+        },
+        "R2b": {
+          "x": 610,
+          "y": 330,
+          "rotate": 90
+        },
+        "T1": {
+          "x": 280,
+          "y": 180
+        },
+        "T2": {
+          "x": 480,
+          "y": 180
+        },
+        "AT": {
+          "x": 390,
+          "y": 270,
+          "rotate": 90
+        },
+        "T3": {
+          "x": 380,
+          "y": 360
+        },
+        "R5": {
+          "x": 390,
+          "y": 460,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 730,
+          "y": 80,
+          "rotate": 90
+        },
+        "TD": {
+          "x": 720,
+          "y": 260
+        },
+        "R4": {
+          "x": 730,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 60,
+          "y": 180
+        },
+        "C2": {
+          "x": 710,
+          "y": 180,
+          "rotate": 180
+        },
+        "VA": {
+          "x": 0,
+          "y": 270,
+          "rotate": 90
+        },
+        "VB": {
+          "x": 820,
+          "y": 270,
+          "rotate": 90
+        },
+        "VCM": {
+          "x": 0,
+          "y": 420,
+          "rotate": 90
+        },
+        "VOD": {
+          "x": 380,
+          "y": 100
+        },
+        "GND": {
+          "x": 200,
+          "y": 560
+        }
+      },
+      "expected": [
+        {
+          "label": "Differential gain, between collectors",
+          "measure": {
+            "part": "VOD",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VA"
+          },
+          "value": 94.3,
+          "unit": "",
+          "tolerance": 9.43,
+          "analysis": {
+            "type": "ac",
+            "source": "VA",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Differential gain, one collector",
+          "measure": {
+            "part": "RC1",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VA"
+          },
+          "value": 47.1,
+          "unit": "",
+          "tolerance": 4.71,
+          "analysis": {
+            "type": "ac",
+            "source": "VA",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "CMRR",
+          "measure": {
+            "part": "RC1",
+            "quantity": "voltage",
+            "stat": "cmrr",
+            "at": 1000,
+            "against": "VA"
+          },
+          "value": 18000.0,
+          "unit": "",
+          "tolerance": 1800.0,
+          "analysis": {
+            "type": "ac",
+            "source": "VCM",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "One collector, peak to peak",
+          "measure": {
+            "part": "RC1",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 1.8,
+          "unit": "V",
+          "tolerance": 0.18
+        },
+        {
+          "label": "Between collectors, peak to peak",
+          "measure": {
+            "part": "VOD",
+            "quantity": "voltage",
+            "stat": "pp"
+          },
+          "value": 3.5,
+          "unit": "V",
+          "tolerance": 0.35
+        }
+      ],
+      "plot": {
+        "ch1": "V(VA)",
+        "ch2": "V(VOD)"
+      }
+    }
+  ]
+}

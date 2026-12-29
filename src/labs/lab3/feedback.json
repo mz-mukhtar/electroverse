@@ -1,0 +1,4333 @@
+{
+  "formatVersion": 1,
+  "id": "lab3-2",
+  "title": "III-2: Feedback amplifiers",
+  "objective": "Measure how negative feedback changes gain, resistance and bandwidth.",
+  "source": "Lab III, Experiment 2, figures 9 and 10",
+  "coming": "Upper cut-off frequencies and the type II bias resistor differ from the hand calculations.",
+  "setups": [
+    {
+      "id": "dc",
+      "title": "DC operating point",
+      "steps": [
+        "Read VB, VE and VCE with no AC input."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AI",
+            "type": "ammeter"
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AI": {
+          "x": 120,
+          "y": 90
+        },
+        "VMO": {
+          "x": 560,
+          "y": 250,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 220,
+          "y": 60,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 330,
+          "rotate": 90
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "VB",
+          "measure": {
+            "part": "R4",
+            "quantity": "voltage"
+          },
+          "value": 2.55,
+          "unit": "V",
+          "tolerance": 0.255
+        },
+        {
+          "label": "IE",
+          "measure": {
+            "part": "R7",
+            "quantity": "current"
+          },
+          "value": 0.00099,
+          "unit": "A",
+          "tolerance": 9.9e-05
+        },
+        {
+          "label": "VC",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "toground"
+          },
+          "value": 7.35,
+          "unit": "V",
+          "tolerance": 0.735
+        },
+        {
+          "label": "VE",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage",
+            "stat": "emitter"
+          },
+          "value": 1.82,
+          "unit": "V",
+          "tolerance": 0.182
+        },
+        {
+          "label": "VCE",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage"
+          },
+          "value": 5.53,
+          "unit": "V",
+          "tolerance": 0.553
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "title": "C4 across R6+R7",
+      "steps": [
+        "Run the sweep for gain and bandwidth. The source resistance RS = 600 Ω is assumed."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AI",
+            "type": "ammeter"
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 1,
+          "stop": 100000000.0,
+          "points": 1601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AI": {
+          "x": 120,
+          "y": 90
+        },
+        "VMO": {
+          "x": 560,
+          "y": 250,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 220,
+          "y": 60,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 330,
+          "rotate": 90
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Gain vo/vi",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 169.0,
+          "unit": "",
+          "tolerance": 16.9,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Gain vo/vs",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VS"
+          },
+          "value": 154.0,
+          "unit": "",
+          "tolerance": 15.4,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Rin",
+          "measure": {
+            "part": "AI",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 5400.0,
+          "unit": "Ω",
+          "tolerance": 540.0,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Lower cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "lowcut",
+            "at": 1000
+          },
+          "value": 141.0,
+          "unit": "Hz",
+          "tolerance": 14.1
+        },
+        {
+          "label": "Upper cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "highcut",
+            "at": 1000
+          },
+          "value": 708000.0,
+          "unit": "Hz",
+          "tolerance": 70800.0,
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(VMO)"
+      }
+    },
+    {
+      "id": "c4-ro",
+      "title": "C4 across R6+R7: Ro",
+      "steps": [
+        "VT drives the output; Ro = V(VT) / current in AT."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AT",
+            "type": "ammeter"
+          },
+          {
+            "id": "VT",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "AT",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VT",
+          "start": 1000,
+          "stop": 1000,
+          "points": 1,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AT": {
+          "x": 540,
+          "y": 130,
+          "rotate": 180
+        },
+        "VT": {
+          "x": 640,
+          "y": 250,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 220,
+          "y": 60,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 330,
+          "rotate": 90
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Ro",
+          "measure": {
+            "part": "AT",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VT"
+          },
+          "value": 4400.0,
+          "unit": "Ω",
+          "tolerance": 440.0
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "title": "C4 removed",
+      "steps": [
+        "Run the sweep for gain and bandwidth. The source resistance RS = 600 Ω is assumed."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AI",
+            "type": "ammeter"
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 27000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 1,
+          "stop": 100000000.0,
+          "points": 1601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AI": {
+          "x": 120,
+          "y": 90
+        },
+        "VMO": {
+          "x": 560,
+          "y": 250,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 220,
+          "y": 60,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Gain vo/vi",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 2.5,
+          "unit": "",
+          "tolerance": 0.25,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Gain vo/vs",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VS"
+          },
+          "value": 2.4,
+          "unit": "",
+          "tolerance": 0.24,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Rin",
+          "measure": {
+            "part": "AI",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 20400.0,
+          "unit": "Ω",
+          "tolerance": 2040.0,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Lower cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "lowcut",
+            "at": 1000
+          },
+          "value": 38.0,
+          "unit": "Hz",
+          "tolerance": 3.8
+        },
+        {
+          "label": "Upper cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "highcut",
+            "at": 1000
+          },
+          "value": 12000000.0,
+          "unit": "Hz",
+          "tolerance": 1200000.0,
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(VMO)"
+      }
+    },
+    {
+      "id": "none-ro",
+      "title": "C4 removed: Ro",
+      "steps": [
+        "VT drives the output; Ro = V(VT) / current in AT."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AT",
+            "type": "ammeter"
+          },
+          {
+            "id": "VT",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 27000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "AT",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VT",
+          "start": 1000,
+          "stop": 1000,
+          "points": 1,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AT": {
+          "x": 540,
+          "y": 130,
+          "rotate": 180
+        },
+        "VT": {
+          "x": 640,
+          "y": 250,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 220,
+          "y": 60,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Ro",
+          "measure": {
+            "part": "AT",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VT"
+          },
+          "value": 4650.0,
+          "unit": "Ω",
+          "tolerance": 465.0
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "title": "C4 across R7",
+      "steps": [
+        "Run the sweep for gain and bandwidth. The source resistance RS = 600 Ω is assumed."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AI",
+            "type": "ammeter"
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 1,
+          "stop": 100000000.0,
+          "points": 1601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AI": {
+          "x": 120,
+          "y": 90
+        },
+        "VMO": {
+          "x": 560,
+          "y": 250,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 220,
+          "y": 60,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 330,
+          "rotate": 90
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Gain vo/vi",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 77.0,
+          "unit": "",
+          "tolerance": 7.7,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Gain vo/vs",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VS"
+          },
+          "value": 72.0,
+          "unit": "",
+          "tolerance": 7.2,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Rin",
+          "measure": {
+            "part": "AI",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 9100.0,
+          "unit": "Ω",
+          "tolerance": 910.0,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Lower cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "lowcut",
+            "at": 1000
+          },
+          "value": 85.0,
+          "unit": "Hz",
+          "tolerance": 8.5
+        },
+        {
+          "label": "Upper cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "highcut",
+            "at": 1000
+          },
+          "value": 1400000.0,
+          "unit": "Hz",
+          "tolerance": 140000.0,
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(VMO)"
+      }
+    },
+    {
+      "id": "r7-ro",
+      "title": "C4 across R7: Ro",
+      "steps": [
+        "VT drives the output; Ro = V(VT) / current in AT."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AT",
+            "type": "ammeter"
+          },
+          {
+            "id": "VT",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "AT",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VT",
+          "start": 1000,
+          "stop": 1000,
+          "points": 1,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AT": {
+          "x": 540,
+          "y": 130,
+          "rotate": 180
+        },
+        "VT": {
+          "x": 640,
+          "y": 250,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 220,
+          "y": 60,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 330,
+          "rotate": 90
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Ro",
+          "measure": {
+            "part": "AT",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VT"
+          },
+          "value": 4500.0,
+          "unit": "Ω",
+          "tolerance": 450.0
+        }
+      ]
+    },
+    {
+      "id": "type2",
+      "title": "Type II",
+      "steps": [
+        "Run the sweep for gain and bandwidth. The source resistance RS = 600 Ω is assumed.",
+        "Adjust RD until VCE = 5 V. The hand value is about 1.06 MΩ."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AI",
+            "type": "ammeter"
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "RD",
+            "type": "resistor",
+            "value": 1000000.0
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 1,
+          "stop": 100000000.0,
+          "points": 1601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AI": {
+          "x": 120,
+          "y": 90
+        },
+        "VMO": {
+          "x": 560,
+          "y": 250,
+          "rotate": 90
+        },
+        "RD": {
+          "x": 220,
+          "y": 90,
+          "rotate": 180
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Gain vo/vi",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 178.0,
+          "unit": "",
+          "tolerance": 17.8,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Gain vo/vs",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000,
+            "over": "VS"
+          },
+          "value": 154.0,
+          "unit": "",
+          "tolerance": 15.4,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Rin",
+          "measure": {
+            "part": "AI",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VMI"
+          },
+          "value": 3200.0,
+          "unit": "Ω",
+          "tolerance": 320.0,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Lower cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "lowcut",
+            "at": 1000
+          },
+          "value": 229.0,
+          "unit": "Hz",
+          "tolerance": 22.9
+        },
+        {
+          "label": "Upper cut-off",
+          "measure": {
+            "part": "VMO",
+            "quantity": "voltage",
+            "stat": "highcut",
+            "at": 1000
+          },
+          "value": 676000.0,
+          "unit": "Hz",
+          "tolerance": 67600.0,
+          "mismatch": "the simulation does not agree."
+        }
+      ],
+      "plot": {
+        "ch1": "V(VMO)"
+      }
+    },
+    {
+      "id": "type2-ro",
+      "title": "Type II: Ro",
+      "steps": [
+        "VT drives the output; Ro = V(VT) / current in AT."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AT",
+            "type": "ammeter"
+          },
+          {
+            "id": "VT",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RD",
+            "type": "resistor",
+            "value": 1000000.0
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "AT",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VT",
+          "start": 1000,
+          "stop": 1000,
+          "points": 1,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AT": {
+          "x": 540,
+          "y": 130,
+          "rotate": 180
+        },
+        "VT": {
+          "x": 640,
+          "y": 250,
+          "rotate": 90
+        },
+        "RD": {
+          "x": 220,
+          "y": 90,
+          "rotate": 180
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Ro",
+          "measure": {
+            "part": "AT",
+            "quantity": "current",
+            "stat": "resistance",
+            "at": 1000,
+            "over": "VT"
+          },
+          "value": 4200.0,
+          "unit": "Ω",
+          "tolerance": 420.0
+        }
+      ]
+    },
+    {
+      "id": "type2-dc",
+      "title": "Type II: bias",
+      "steps": [
+        "Adjust RD until VCE is 5 V."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 4700
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 33
+          },
+          {
+            "id": "R7",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 2e-07
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "VMI",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "AI",
+            "type": "ammeter"
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "RD",
+            "type": "resistor",
+            "value": 1000000.0
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00068
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "AI",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R7",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMI",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 60,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 320,
+          "y": 180
+        },
+        "R6": {
+          "x": 330,
+          "y": 280,
+          "rotate": 90
+        },
+        "R7": {
+          "x": 330,
+          "y": 380,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 110,
+          "y": 180
+        },
+        "C2": {
+          "x": 440,
+          "y": 130
+        },
+        "VS": {
+          "x": 0,
+          "y": 280,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 20,
+          "y": 100
+        },
+        "VMI": {
+          "x": 100,
+          "y": 280,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 500
+        },
+        "AI": {
+          "x": 120,
+          "y": 90
+        },
+        "VMO": {
+          "x": 560,
+          "y": 250,
+          "rotate": 90
+        },
+        "RD": {
+          "x": 220,
+          "y": 90,
+          "rotate": 180
+        },
+        "C4": {
+          "x": 440,
+          "y": 330,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "RD for VCE = 5 V",
+          "measure": {
+            "part": "RD",
+            "quantity": "voltage",
+            "stat": "setting"
+          },
+          "value": 1060000.0,
+          "unit": "Ω",
+          "tolerance": 106000.0,
+          "adjust": {
+            "part": "RD",
+            "low": 100000.0,
+            "high": 10000000.0,
+            "until": {
+              "part": "Q1",
+              "quantity": "voltage",
+              "value": 5.0
+            }
+          },
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "IE at VCE = 5 V",
+          "measure": {
+            "part": "R7",
+            "quantity": "current"
+          },
+          "value": 0.00107,
+          "unit": "A",
+          "tolerance": 0.000107,
+          "adjust": {
+            "part": "RD",
+            "low": 100000.0,
+            "high": 10000000.0,
+            "until": {
+              "part": "Q1",
+              "quantity": "voltage",
+              "value": 5.0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

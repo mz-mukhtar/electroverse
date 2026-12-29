@@ -1,0 +1,1116 @@
+{
+  "formatVersion": 1,
+  "id": "lab2-4",
+  "title": "II-4: Junction transistor characteristics",
+  "objective": "Measure the output and input characteristics of a BC107.",
+  "source": "Lab II, Experiment 4",
+  "setups": [
+    {
+      "id": "output",
+      "title": "Output characteristics",
+      "steps": [
+        "Adjust VBB until AB reads the base current you want, set VCC to the VCE you want, and read IC on AC.",
+        "Where the manual offers BC108, BC109, BC147 or BC148 as an alternative, BC107 is used.",
+        "The manual gives no circuit values beyond RB = 100 kΩ. At 90 µA keep VCE under 12 V (300 mW limit)."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VBB",
+            "type": "vsource",
+            "value": 3.6
+          },
+          {
+            "id": "RB",
+            "type": "resistor",
+            "value": 100000.0
+          },
+          {
+            "id": "AB",
+            "type": "ammeter"
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "AC",
+            "type": "ammeter"
+          },
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "VCE",
+            "type": "voltmeter"
+          },
+          {
+            "id": "VBE",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VBB",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AB",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AB",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "AB",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VBE",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "AC",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AC",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "AC",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VCE",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VBB",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCE",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VBE",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VBB": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RB": {
+          "x": 100,
+          "y": 90
+        },
+        "AB": {
+          "x": 240,
+          "y": 90
+        },
+        "Q1": {
+          "x": 380,
+          "y": 180
+        },
+        "AC": {
+          "x": 390,
+          "y": 40,
+          "rotate": 270
+        },
+        "VCC": {
+          "x": 620,
+          "y": 180,
+          "rotate": 90
+        },
+        "VCE": {
+          "x": 500,
+          "y": 180,
+          "rotate": 90
+        },
+        "VBE": {
+          "x": 280,
+          "y": 200,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 300,
+          "y": 360
+        }
+      },
+      "expected": [
+        {
+          "label": "IC at IB = 0 µA, VCE = 1 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "VCC": 1,
+            "VBB": 0
+          }
+        },
+        {
+          "label": "IC at IB = 0 µA, VCE = 5 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "VCC": 5,
+            "VBB": 0
+          }
+        },
+        {
+          "label": "IC at IB = 0 µA, VCE = 10 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 0.0005,
+          "set": {
+            "VCC": 10,
+            "VBB": 0
+          }
+        },
+        {
+          "label": "IC at IB = 30 µA, VCE = 1 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0078,
+          "unit": "A",
+          "tolerance": 0.00078,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 2.9999999999999997e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 30 µA, VCE = 5 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0082,
+          "unit": "A",
+          "tolerance": 0.00082,
+          "set": {
+            "VCC": 5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 2.9999999999999997e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 30 µA, VCE = 10 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0087,
+          "unit": "A",
+          "tolerance": 0.00087,
+          "set": {
+            "VCC": 10
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 2.9999999999999997e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 60 µA, VCE = 1 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0157,
+          "unit": "A",
+          "tolerance": 0.00157,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 5.9999999999999995e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 60 µA, VCE = 5 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0164,
+          "unit": "A",
+          "tolerance": 0.00164,
+          "set": {
+            "VCC": 5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 5.9999999999999995e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 60 µA, VCE = 10 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0174,
+          "unit": "A",
+          "tolerance": 0.00174,
+          "set": {
+            "VCC": 10
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 5.9999999999999995e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 90 µA, VCE = 1 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0235,
+          "unit": "A",
+          "tolerance": 0.00235,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 8.999999999999999e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 90 µA, VCE = 5 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0246,
+          "unit": "A",
+          "tolerance": 0.00246,
+          "set": {
+            "VCC": 5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 8.999999999999999e-05
+            }
+          }
+        },
+        {
+          "label": "IC at IB = 90 µA, VCE = 10 V",
+          "measure": {
+            "part": "AC",
+            "quantity": "current"
+          },
+          "value": 0.0261,
+          "unit": "A",
+          "tolerance": 0.00261,
+          "set": {
+            "VCC": 10
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 8.999999999999999e-05
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "title": "Input characteristics",
+      "steps": [
+        "Set VCC to 0, 1 and 3.5 V. For each, vary VBB and record the base current and VBE."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VBB",
+            "type": "vsource",
+            "value": 3.6
+          },
+          {
+            "id": "RB",
+            "type": "resistor",
+            "value": 100000.0
+          },
+          {
+            "id": "AB",
+            "type": "ammeter"
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "AC",
+            "type": "ammeter"
+          },
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "VCE",
+            "type": "voltmeter"
+          },
+          {
+            "id": "VBE",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VBB",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AB",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AB",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "AB",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VBE",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "AC",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AC",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "AC",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VCE",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VBB",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCE",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VBE",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VBB": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RB": {
+          "x": 100,
+          "y": 90
+        },
+        "AB": {
+          "x": 240,
+          "y": 90
+        },
+        "Q1": {
+          "x": 380,
+          "y": 180
+        },
+        "AC": {
+          "x": 390,
+          "y": 40,
+          "rotate": 270
+        },
+        "VCC": {
+          "x": 620,
+          "y": 180,
+          "rotate": 90
+        },
+        "VCE": {
+          "x": 500,
+          "y": 180,
+          "rotate": 90
+        },
+        "VBE": {
+          "x": 280,
+          "y": 200,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 300,
+          "y": 360
+        }
+      },
+      "expected": [
+        {
+          "label": "VBE at IB = 5 µA, VCE = 0 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.5,
+          "unit": "V",
+          "tolerance": 0.05,
+          "set": {
+            "VCC": 0
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 4.9999999999999996e-06
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 5 µA, VCE = 1 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.65,
+          "unit": "V",
+          "tolerance": 0.065,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 4.9999999999999996e-06
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 5 µA, VCE = 3.5 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.65,
+          "unit": "V",
+          "tolerance": 0.065,
+          "set": {
+            "VCC": 3.5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 4.9999999999999996e-06
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 10 µA, VCE = 0 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.52,
+          "unit": "V",
+          "tolerance": 0.052,
+          "set": {
+            "VCC": 0
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 9.999999999999999e-06
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 10 µA, VCE = 1 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.67,
+          "unit": "V",
+          "tolerance": 0.067,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 9.999999999999999e-06
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 10 µA, VCE = 3.5 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.67,
+          "unit": "V",
+          "tolerance": 0.067,
+          "set": {
+            "VCC": 3.5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 9.999999999999999e-06
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 30 µA, VCE = 0 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.55,
+          "unit": "V",
+          "tolerance": 0.055,
+          "set": {
+            "VCC": 0
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 2.9999999999999997e-05
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 30 µA, VCE = 1 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.69,
+          "unit": "V",
+          "tolerance": 0.069,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 2.9999999999999997e-05
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 30 µA, VCE = 3.5 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.69,
+          "unit": "V",
+          "tolerance": 0.069,
+          "set": {
+            "VCC": 3.5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 2.9999999999999997e-05
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 60 µA, VCE = 0 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.57,
+          "unit": "V",
+          "tolerance": 0.057,
+          "set": {
+            "VCC": 0
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 5.9999999999999995e-05
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 60 µA, VCE = 1 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.71,
+          "unit": "V",
+          "tolerance": 0.071,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 5.9999999999999995e-05
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 60 µA, VCE = 3.5 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.71,
+          "unit": "V",
+          "tolerance": 0.071,
+          "set": {
+            "VCC": 3.5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 5.9999999999999995e-05
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 150 µA, VCE = 0 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.59,
+          "unit": "V",
+          "tolerance": 0.059,
+          "set": {
+            "VCC": 0
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 0.00015
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 150 µA, VCE = 1 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.74,
+          "unit": "V",
+          "tolerance": 0.074,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 0.00015
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 150 µA, VCE = 3.5 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.74,
+          "unit": "V",
+          "tolerance": 0.074,
+          "set": {
+            "VCC": 3.5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 0.00015
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 250 µA, VCE = 0 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.61,
+          "unit": "V",
+          "tolerance": 0.061,
+          "set": {
+            "VCC": 0
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 0.00025
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 250 µA, VCE = 1 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.75,
+          "unit": "V",
+          "tolerance": 0.075,
+          "set": {
+            "VCC": 1
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 0.00025
+            }
+          }
+        },
+        {
+          "label": "VBE at IB = 250 µA, VCE = 3.5 V",
+          "measure": {
+            "part": "VBE",
+            "quantity": "voltage"
+          },
+          "value": 0.75,
+          "unit": "V",
+          "tolerance": 0.075,
+          "set": {
+            "VCC": 3.5
+          },
+          "adjust": {
+            "part": "VBB",
+            "low": 0,
+            "high": 40,
+            "until": {
+              "part": "AB",
+              "quantity": "current",
+              "value": 0.00025
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

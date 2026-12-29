@@ -1,0 +1,1155 @@
+{
+  "formatVersion": 1,
+  "id": "lab2-7",
+  "title": "II-7: Frequency response of a transistor amplifier",
+  "objective": "Plot gain and phase from 10 Hz to 1 MHz with and without a capacitor from collector to base.",
+  "source": "Lab II, Experiment 7, figure 3(a)",
+  "coming": "The high-frequency response differs from the hand calculations.",
+  "setups": [
+    {
+      "id": "without",
+      "title": "Without C",
+      "steps": [
+        "CP is the 13 pF oscilloscope probe. Run the sweep and find the mid-band gain and cut-off frequencies.",
+        "The manual's Cπ = 9 pF does not match the transistor's fT of 170 MHz, which needs about 67 pF."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 56000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 0.00022
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 4.7e-06
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "CP",
+            "type": "capacitor",
+            "value": 1.3e-11
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CP",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CP",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 1,
+          "stop": 10000000.0,
+          "points": 1001,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 380,
+          "y": 60,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 380,
+          "y": 300,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 370,
+          "y": 180
+        },
+        "R1": {
+          "x": 270,
+          "y": 60,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 270,
+          "y": 300,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 160,
+          "y": 180
+        },
+        "RS": {
+          "x": 60,
+          "y": 120
+        },
+        "VS": {
+          "x": 0,
+          "y": 260,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 480,
+          "y": 300,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 120
+        },
+        "RL": {
+          "x": 580,
+          "y": 250,
+          "rotate": 90
+        },
+        "CP": {
+          "x": 680,
+          "y": 250,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 440
+        }
+      },
+      "expected": [
+        {
+          "label": "Mid-band gain eo/es",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000
+          },
+          "value": 58.6,
+          "unit": "",
+          "tolerance": 5.86
+        },
+        {
+          "label": "Mid-band gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 1000
+          },
+          "value": 35.4,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Lower cut-off",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "lowcut",
+            "at": 1000
+          },
+          "value": 30.0,
+          "unit": "Hz",
+          "tolerance": 3.0
+        },
+        {
+          "label": "Upper cut-off",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "highcut",
+            "at": 1000
+          },
+          "value": 164000.0,
+          "unit": "Hz",
+          "tolerance": 16400.0,
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 10
+          },
+          "value": 25.3,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 30
+          },
+          "value": 32.3,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 100
+          },
+          "value": 35.0,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 1000
+          },
+          "value": 35.4,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 10000
+          },
+          "value": 35.3,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 20000
+          },
+          "value": 35.3,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 100000
+          },
+          "value": 34.0,
+          "unit": "",
+          "tolerance": 0.9,
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 1000000
+          },
+          "value": 19.6,
+          "unit": "",
+          "tolerance": 0.9,
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 10
+          },
+          "value": 256.0,
+          "unit": "°",
+          "tolerance": 10.0
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 30
+          },
+          "value": 227.0,
+          "unit": "°",
+          "tolerance": 10.0
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 100
+          },
+          "value": 197.0,
+          "unit": "°",
+          "tolerance": 10.0
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 1000
+          },
+          "value": 181.0,
+          "unit": "°",
+          "tolerance": 10.0
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 10000
+          },
+          "value": 177.0,
+          "unit": "°",
+          "tolerance": 10.0
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 20000
+          },
+          "value": 173.0,
+          "unit": "°",
+          "tolerance": 10.0
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 100000
+          },
+          "value": 149.0,
+          "unit": "°",
+          "tolerance": 10.0,
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 1000000
+          },
+          "value": 99.0,
+          "unit": "°",
+          "tolerance": 10.0
+        }
+      ],
+      "plot": {
+        "ch1": "V(RL)"
+      }
+    },
+    {
+      "id": "with",
+      "title": "With C = 27 pF",
+      "steps": [
+        "C is added between collector and base."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 56000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 3900
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.005,
+            "frequency": 1000
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 0.00022
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 4.7e-06
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "CP",
+            "type": "capacitor",
+            "value": 1.3e-11
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "C",
+            "type": "capacitor",
+            "value": 2.7e-11
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CP",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CP",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS",
+          "start": 1,
+          "stop": 10000000.0,
+          "points": 1001,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 760,
+          "y": 200,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 380,
+          "y": 60,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 380,
+          "y": 300,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 370,
+          "y": 180
+        },
+        "R1": {
+          "x": 270,
+          "y": 60,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 270,
+          "y": 300,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 160,
+          "y": 180
+        },
+        "RS": {
+          "x": 60,
+          "y": 120
+        },
+        "VS": {
+          "x": 0,
+          "y": 260,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 480,
+          "y": 300,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 120
+        },
+        "RL": {
+          "x": 580,
+          "y": 250,
+          "rotate": 90
+        },
+        "CP": {
+          "x": 680,
+          "y": 250,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 440
+        },
+        "C": {
+          "x": 380,
+          "y": 120,
+          "rotate": 180
+        }
+      },
+      "expected": [
+        {
+          "label": "Mid-band gain eo/es",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000
+          },
+          "value": 58.6,
+          "unit": "",
+          "tolerance": 5.86
+        },
+        {
+          "label": "Mid-band gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 1000
+          },
+          "value": 35.4,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Lower cut-off",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "lowcut",
+            "at": 1000
+          },
+          "value": 30.0,
+          "unit": "Hz",
+          "tolerance": 3.0
+        },
+        {
+          "label": "Upper cut-off",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "highcut",
+            "at": 1000
+          },
+          "value": 21900.0,
+          "unit": "Hz",
+          "tolerance": 2190.0
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 10
+          },
+          "value": 25.3,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 30
+          },
+          "value": 32.3,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 100
+          },
+          "value": 35.0,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 1000
+          },
+          "value": 35.4,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 10000
+          },
+          "value": 34.5,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 20000
+          },
+          "value": 32.7,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 100000
+          },
+          "value": 22.0,
+          "unit": "",
+          "tolerance": 0.9
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 1000000
+          },
+          "value": 2.2,
+          "unit": "",
+          "tolerance": 0.9
+        }
+      ],
+      "plot": {
+        "ch1": "V(RL)"
+      }
+    }
+  ]
+}

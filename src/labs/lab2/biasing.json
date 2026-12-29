@@ -1,0 +1,1250 @@
+{
+  "formatVersion": 1,
+  "id": "lab2-5",
+  "title": "II-5: Transistor biasing and stability",
+  "objective": "Compare divider bias with base-resistor bias and measure the amplifier's swing.",
+  "source": "Lab II, Experiment 5, figures 4 and 5",
+  "coming": "Base-resistor bias differs from the hand calculations.",
+  "setups": [
+    {
+      "id": "divider",
+      "title": "Divider bias (figure 5)",
+      "steps": [
+        "Run the DC analysis and read the collector, base and emitter potentials.",
+        "Change RE to 900, 950, 1050 and 1100 Ω and record IC.",
+        "The manual also asks for other transistors (other gains). Only one gain is modelled here."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.01,
+            "frequency": 1000
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 0.0002
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 56000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 620,
+          "y": 200,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 300,
+          "y": 60,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 300,
+          "y": 300,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 290,
+          "y": 180
+        },
+        "C1": {
+          "x": 140,
+          "y": 180
+        },
+        "VS": {
+          "x": 0,
+          "y": 250,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 400,
+          "y": 300,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 400,
+          "y": 120
+        },
+        "RL": {
+          "x": 500,
+          "y": 250,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 440
+        },
+        "R1": {
+          "x": 190,
+          "y": 60,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 190,
+          "y": 300,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "IE",
+          "measure": {
+            "part": "RE",
+            "quantity": "current"
+          },
+          "value": 0.00193,
+          "unit": "A",
+          "tolerance": 0.000193
+        },
+        {
+          "label": "Collector voltage",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage"
+          },
+          "value": 5.54,
+          "unit": "V",
+          "tolerance": 0.554
+        },
+        {
+          "label": "VCE",
+          "measure": {
+            "part": "Q1",
+            "quantity": "voltage"
+          },
+          "value": 3.6,
+          "unit": "V",
+          "tolerance": 0.36
+        },
+        {
+          "label": "IC with RE = 900 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00211,
+          "unit": "A",
+          "tolerance": 0.000211,
+          "set": {
+            "RE": 900
+          }
+        },
+        {
+          "label": "IC with RE = 950 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00201,
+          "unit": "A",
+          "tolerance": 0.000201,
+          "set": {
+            "RE": 950
+          }
+        },
+        {
+          "label": "IC with RE = 1000 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00193,
+          "unit": "A",
+          "tolerance": 0.000193,
+          "set": {
+            "RE": 1000
+          }
+        },
+        {
+          "label": "IC with RE = 1050 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00185,
+          "unit": "A",
+          "tolerance": 0.000185,
+          "set": {
+            "RE": 1050
+          }
+        },
+        {
+          "label": "IC with RE = 1100 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00178,
+          "unit": "A",
+          "tolerance": 0.000178,
+          "set": {
+            "RE": 1100
+          }
+        }
+      ]
+    },
+    {
+      "id": "amplifier",
+      "title": "Gain and clipping",
+      "steps": [
+        "VS is a 1 kHz sine. Run with 10, 20 and 30 mV peak and watch the output across RL become distorted.",
+        "The 2 V peak target is reached only with visible distortion. For the gain, run an AC sweep at 1 kHz."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.01,
+            "frequency": 1000
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 0.0002
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 120000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 56000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.1,
+          "step": 5e-06,
+          "start": 0.095
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 620,
+          "y": 200,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 300,
+          "y": 60,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 300,
+          "y": 300,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 290,
+          "y": 180
+        },
+        "C1": {
+          "x": 140,
+          "y": 180
+        },
+        "VS": {
+          "x": 0,
+          "y": 250,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 400,
+          "y": 300,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 400,
+          "y": 120
+        },
+        "RL": {
+          "x": 500,
+          "y": 250,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 440
+        },
+        "R1": {
+          "x": 190,
+          "y": 60,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 190,
+          "y": 300,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Voltage gain at 1 kHz",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000
+          },
+          "value": 126.0,
+          "unit": "",
+          "tolerance": 12.6,
+          "analysis": {
+            "type": "ac",
+            "source": "VS",
+            "start": 1000,
+            "stop": 1000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "Output peak, 10 mV input",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "max"
+          },
+          "value": 1.09,
+          "unit": "V",
+          "tolerance": 0.109,
+          "set": {
+            "VS": 0.01
+          },
+          "analysis": {
+            "type": "tran",
+            "stop": 0.1,
+            "step": 5e-06,
+            "start": 0.095
+          }
+        },
+        {
+          "label": "Output trough, 10 mV input",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "min"
+          },
+          "value": -1.29,
+          "unit": "V",
+          "tolerance": 0.129,
+          "set": {
+            "VS": 0.01
+          },
+          "analysis": {
+            "type": "tran",
+            "stop": 0.1,
+            "step": 5e-06,
+            "start": 0.095
+          }
+        },
+        {
+          "label": "Output peak, 20 mV input",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "max"
+          },
+          "value": 1.9,
+          "unit": "V",
+          "tolerance": 0.19,
+          "set": {
+            "VS": 0.02
+          },
+          "analysis": {
+            "type": "tran",
+            "stop": 0.1,
+            "step": 5e-06,
+            "start": 0.095
+          }
+        },
+        {
+          "label": "Output trough, 20 mV input",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "min"
+          },
+          "value": -2.69,
+          "unit": "V",
+          "tolerance": 0.269,
+          "set": {
+            "VS": 0.02
+          },
+          "analysis": {
+            "type": "tran",
+            "stop": 0.1,
+            "step": 5e-06,
+            "start": 0.095
+          }
+        },
+        {
+          "label": "Output peak, 30 mV input",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "max"
+          },
+          "value": 2.36,
+          "unit": "V",
+          "tolerance": 0.236,
+          "set": {
+            "VS": 0.03
+          },
+          "analysis": {
+            "type": "tran",
+            "stop": 0.1,
+            "step": 5e-06,
+            "start": 0.095
+          }
+        },
+        {
+          "label": "Output trough, 30 mV input",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage",
+            "stat": "min"
+          },
+          "value": -3.71,
+          "unit": "V",
+          "tolerance": 0.371,
+          "set": {
+            "VS": 0.03
+          },
+          "analysis": {
+            "type": "tran",
+            "stop": 0.1,
+            "step": 5e-06,
+            "start": 0.095
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(VS)",
+        "ch2": "V(RL)"
+      }
+    },
+    {
+      "id": "base-resistor",
+      "title": "Base-resistor bias (figure 4)",
+      "steps": [
+        "R1 and R2 are replaced by RB = 1 MΩ. Repeat the measurements."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 1800
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "VS",
+            "type": "sine",
+            "value": 0.01,
+            "frequency": 1000
+          },
+          {
+            "id": "CE",
+            "type": "capacitor",
+            "value": 0.0002
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-05
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 27000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "RB",
+            "type": "resistor",
+            "value": 1000000.0
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "c"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RB",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 620,
+          "y": 200,
+          "rotate": 90
+        },
+        "RC": {
+          "x": 300,
+          "y": 60,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 300,
+          "y": 300,
+          "rotate": 90
+        },
+        "Q1": {
+          "x": 290,
+          "y": 180
+        },
+        "C1": {
+          "x": 140,
+          "y": 180
+        },
+        "VS": {
+          "x": 0,
+          "y": 250,
+          "rotate": 90
+        },
+        "CE": {
+          "x": 400,
+          "y": 300,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 400,
+          "y": 120
+        },
+        "RL": {
+          "x": 500,
+          "y": 250,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 160,
+          "y": 440
+        },
+        "RB": {
+          "x": 190,
+          "y": 60,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "IB",
+          "measure": {
+            "part": "RB",
+            "quantity": "current"
+          },
+          "value": 6.62e-06,
+          "unit": "A",
+          "tolerance": 6.62e-07
+        },
+        {
+          "label": "IC",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00172,
+          "unit": "A",
+          "tolerance": 0.000172,
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "Collector voltage",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage"
+          },
+          "value": 5.9,
+          "unit": "V",
+          "tolerance": 0.59
+        },
+        {
+          "label": "Emitter voltage",
+          "measure": {
+            "part": "RE",
+            "quantity": "voltage"
+          },
+          "value": 1.73,
+          "unit": "V",
+          "tolerance": 0.173,
+          "mismatch": "the simulation does not agree."
+        },
+        {
+          "label": "IC with RE = 900 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00182,
+          "unit": "A",
+          "tolerance": 0.000182,
+          "set": {
+            "RE": 900
+          }
+        },
+        {
+          "label": "IC with RE = 950 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.0018,
+          "unit": "A",
+          "tolerance": 0.00018,
+          "set": {
+            "RE": 950
+          }
+        },
+        {
+          "label": "IC with RE = 1000 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00178,
+          "unit": "A",
+          "tolerance": 0.000178,
+          "set": {
+            "RE": 1000
+          }
+        },
+        {
+          "label": "IC with RE = 1050 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00176,
+          "unit": "A",
+          "tolerance": 0.000176,
+          "set": {
+            "RE": 1050
+          }
+        },
+        {
+          "label": "IC with RE = 1100 Ω",
+          "measure": {
+            "part": "RC",
+            "quantity": "current"
+          },
+          "value": 0.00174,
+          "unit": "A",
+          "tolerance": 0.000174,
+          "set": {
+            "RE": 1100
+          }
+        }
+      ]
+    }
+  ]
+}

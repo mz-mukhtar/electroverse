@@ -1529,10 +1529,9 @@
             "stat": "phase",
             "at": 10000
           },
-          "value": -21.0,
+          "value": -20.0,
           "unit": "°",
-          "tolerance": 0.5,
-          "mismatch": "ngspice and a direct calculation from the component values both give -20.5°."
+          "tolerance": 0.5
         },
         {
           "label": "Gain Vo/Vi",

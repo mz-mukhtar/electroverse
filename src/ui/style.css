@@ -8,3 +8,9 @@ select { font: inherit; max-width: 100%; }
 table { border-collapse: collapse; margin: 1rem 0; }
 caption { text-align: left; font-weight: 700; }
 th, td { border: 1px solid #8886; padding: 0.2rem 0.6rem; text-align: left; }
+a { color: light-dark(#1a63c4, #6fb0ff); }
+.menu { list-style: none; padding: 0; }
+.menu li { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; padding: 0.2rem 0; }
+.menu small { opacity: 0.75; }
+.status { min-width: 5.5rem; font-size: 0.8rem; font-weight: 700; opacity: 0.6; }
+.status.ready { opacity: 1; color: light-dark(#05603a, #7ee2a8); }

@@ -3,8 +3,10 @@ import { TERMINALS } from "../src/core/circuit";
 import divider from "../src/labs/divider";
 import lab1 from "../src/labs/lab1";
 import lab2 from "../src/labs/lab2";
+import lab3 from "../src/labs/lab3";
+import { CATALOGUE } from "../src/ui/catalogue";
 
-describe.each([divider, lab1, lab2])("lab $id", (lab) => {
+describe.each([divider, lab1, lab2, lab3])("lab $id", (lab) => {
   it("exports id, title, experiments and a view", () => {
     expect(lab.id).toBeTruthy();
     expect(lab.title).toBeTruthy();
@@ -23,9 +25,36 @@ describe.each([divider, lab1, lab2])("lab $id", (lab) => {
         expect(Object.keys(setup.layout).sort()).toEqual([...parts.keys()].sort());
         expect(setup.steps.length).toBeGreaterThan(0);
         for (const e of setup.expected)
-          for (const id of [e.measure.part, e.measure.over ?? e.measure.part, ...Object.keys(e.set ?? {})])
+          for (const id of [e.measure.part, e.measure.over ?? e.measure.part, e.measure.against ?? e.measure.part,
+                            e.adjust?.part ?? e.measure.part, e.adjust?.until.part ?? e.measure.part,
+                            ...Object.keys(e.set ?? {})])
             expect(parts.has(id), id).toBe(true);
       }
     }
+  });
+});
+
+describe("lab menu", () => {
+  const entries = CATALOGUE.flatMap((group) => group.entries);
+
+  it("lists every experiment file once, with its status", () => {
+    for (const lab of [lab1, lab2, lab3])
+      for (const experiment of lab.experiments) {
+        const found = entries.filter((e) => e.id === experiment.id);
+        expect(found).toHaveLength(1);
+        expect(found[0].coming).toBe(experiment.coming);
+        expect(found[0].lab).toBe(lab.id);
+      }
+  });
+
+  it("never offers an experiment that has a known mismatch", () => {
+    for (const lab of [lab1, lab2, lab3])
+      for (const experiment of lab.experiments)
+        if (experiment.setups.some((s) => s.expected.some((e) => e.mismatch)))
+          expect(experiment.coming, experiment.id).toBeTruthy();
+  });
+
+  it("gives a reason for everything that is coming", () => {
+    for (const entry of entries) if (!entry.lab) expect(entry.coming, entry.title).toBeTruthy();
   });
 });
