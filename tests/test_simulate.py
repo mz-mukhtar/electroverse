@@ -78,7 +78,7 @@ def test_non_finite_values_are_rejected(value):
     lambda c: c["parts"].append(dict(c["parts"][1])),
     lambda c: c["wires"].pop(),
     lambda c: c["wires"].append(wire("R9.a", "R1.a")),
-    lambda c: c.update(analysis={"type": "tran"}),
+    lambda c: c.update(analysis={"type": "noise"}),
 ])
 def test_bad_circuits_are_rejected(change):
     circuit = divider()
@@ -145,7 +145,7 @@ def test_runs_are_limited(monkeypatch):
         return {}
 
     monkeypatch.setattr(spice, "_run", fake)
-    threads = [threading.Thread(target=spice.run_op, args=("",)) for _ in range(6)]
+    threads = [threading.Thread(target=spice.run, args=("",)) for _ in range(6)]
     for thread in threads:
         thread.start()
     for thread in threads:

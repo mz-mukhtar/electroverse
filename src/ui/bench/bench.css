@@ -1,12 +1,13 @@
 .toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; min-height: 2rem; margin-bottom: 0.4rem; }
 .toolbar .spacer { flex: 1; }
 .toolbar .run { font-weight: 700; }
-.toolbar input { font: inherit; width: 7rem; }
+.toolbar input:not([type="checkbox"]) { font: inherit; width: 6rem; }
+.toolbar select { font: inherit; }
 .error { color: light-dark(#a40000, #ff8a80); font-weight: 600; margin: 0.3rem 0; }
 .canvas { height: 32rem; border: 1px solid #8886; border-radius: 6px; }
 .part { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
 .part.selected svg { stroke: #2b7de9; }
-.part svg { width: 60px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
+.part svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
 .part svg text { fill: currentColor; stroke: none; text-anchor: middle; font-size: 16px; }
 .part .label, .part .reading { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; pointer-events: none; }
 .part .label { top: 100%; }

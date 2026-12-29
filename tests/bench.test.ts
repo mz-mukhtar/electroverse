@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { newPart, reading, toCircuit } from "../src/core/bench";
+import { reading, toCircuit } from "../src/core/bench";
+import { newPart } from "../src/core/parts";
+import { stats } from "../src/core/signals";
 import { format, parseValue } from "../src/core/units";
 
 describe("values", () => {
@@ -14,6 +16,8 @@ describe("values", () => {
     expect(format(1000, "Ω")).toBe("1 kΩ");
     expect(format(999.99999, "V")).toBe("1 kV");
     expect(format(1e-17, "V")).toBe("0 V");
+    expect(format(0.998, "")).toBe("0.998");
+    expect(format(-86.4, "°")).toBe("-86.4°");
   });
 });
 
@@ -29,8 +33,25 @@ describe("bench", () => {
   });
 
   it("shows meter readings", () => {
-    const result = { nodes: {}, terminals: { "M.+": 5, "M.-": 2 }, currents: { "M.+": 0.002 } };
+    const result = { type: "op" as const, nodes: {}, terminals: { "M.+": 5, "M.-": 2 }, currents: { "M.+": 0.002 } };
     expect(reading({ id: "M", type: "voltmeter" }, result)).toBe("3 V");
     expect(reading({ id: "M", type: "ammeter" }, result)).toBe("2 mA");
+  });
+});
+
+describe("waveform figures", () => {
+  const x = Array.from({ length: 2001 }, (_, i) => i / 2000);
+
+  it("measures a sine over a whole period", () => {
+    const s = stats(x, x.map((t) => 2 + 3 * Math.sin(2 * Math.PI * t)));
+    expect(s.mean).toBeCloseTo(2, 6);
+    expect(s.rms).toBeCloseTo(Math.sqrt(4 + 9 / 2), 4);
+    expect(s.pp).toBeCloseTo(6, 6);
+  });
+
+  it("measures a triangle exactly", () => {
+    const s = stats([0, 1, 3, 4], [0, 1, -1, 0]);
+    expect(s.mean).toBeCloseTo(0);
+    expect(s.rms).toBeCloseTo(1 / Math.sqrt(3));
   });
 });

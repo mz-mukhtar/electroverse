@@ -1,19 +1,6 @@
-import { TERMINALS, type Circuit, type Part, type PartType, type SimulationResult, type Terminal } from "./circuit";
+import { TERMINALS, type Analysis, type Circuit, type Part, type SimulationResult } from "./circuit";
+import { samples, stats } from "./signals";
 import { format } from "./units";
-
-const PREFIX: Record<PartType, string> = {
-  resistor: "R", vsource: "V", ammeter: "A", voltmeter: "VM", ground: "GND",
-};
-
-export function newPart(type: PartType, taken: Iterable<string>): Part {
-  const ids = new Set(taken);
-  let n = 1;
-  while (ids.has(`${PREFIX[type]}${n}`)) n++;
-  const id = `${PREFIX[type]}${n}`;
-  if (type === "resistor") return { id, type, value: 1000 };
-  if (type === "vsource") return { id, type, value: 5 };
-  return { id, type };
-}
 
 /** The parts of a React Flow edge that describe a wire. */
 export interface Link {
@@ -23,21 +10,29 @@ export interface Link {
   targetHandle?: string | null;
 }
 
-export function toCircuit(parts: Part[], links: Link[]): Circuit {
-  const end = (part: string, terminal: string) => ({ part, terminal }) as Terminal;
+export function toCircuit(parts: Part[], links: Link[], analysis: Analysis = { type: "op" }): Circuit {
   return {
     parts,
     wires: links.map((l) => ({
-      from: end(l.source, l.sourceHandle!),
-      to: end(l.target, l.targetHandle!),
+      from: { part: l.source, terminal: l.sourceHandle! },
+      to: { part: l.target, terminal: l.targetHandle! },
     })),
-    analysis: { type: "op" },
+    analysis,
   };
 }
 
-/** What a part shows after a run: meters their reading, resistors V and I. */
+/**
+ * What a part shows on the bench. DC: meter readings, and V and I elsewhere.
+ * Transient: meters show the rms and mean of the recording. AC: see the plot.
+ */
 export function reading(part: Part, result: SimulationResult): string | undefined {
-  if (part.type === "ground") return undefined;
+  if (part.type === "ground" || result.type === "ac") return undefined;
+  if (result.type === "tran") {
+    if (part.type !== "voltmeter" && part.type !== "ammeter") return undefined;
+    const unit = part.type === "voltmeter" ? "V" : "A";
+    const { rms, mean } = stats(result.x, samples(part, unit, result));
+    return `rms ${format(rms, unit)}, mean ${format(mean, unit)}`;
+  }
   const [a, b] = TERMINALS[part.type];
   const voltage = result.terminals[`${part.id}.${a}`] - result.terminals[`${part.id}.${b}`];
   const current = result.currents[`${part.id}.${a}`];

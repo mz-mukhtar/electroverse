@@ -9,6 +9,12 @@ TERMINALS = {
     "vsource": ("+", "-"),
     "ammeter": ("+", "-"),
     "voltmeter": ("+", "-"),
+    "capacitor": ("a", "b"),
+    "inductor": ("a", "b"),
+    "step": ("+", "-"),
+    "sine": ("+", "-"),
+    "square": ("+", "-"),
+    "triangle": ("+", "-"),
     "diode": ("a", "k"),
     "zener": ("a", "k"),
     "bjt": ("c", "b", "e"),
@@ -45,6 +51,56 @@ class Voltmeter(Model):
     type: Literal["voltmeter"]
 
 
+class Capacitor(Model):
+    id: PartId
+    type: Literal["capacitor"]
+    value: float = Field(ge=1e-15, le=10)  # farads
+
+
+class Inductor(Model):
+    id: PartId
+    type: Literal["inductor"]
+    value: float = Field(ge=1e-12, le=1e4)  # henries
+
+
+Volts = Annotated[float, Field(ge=-1e6, le=1e6)]
+Amplitude = Annotated[float, Field(ge=0, le=1e6)]  # peak volts
+Hertz = Annotated[float, Field(ge=1e-3, le=1e9)]
+
+
+class Step(Model):
+    id: PartId
+    type: Literal["step"]
+    value: Volts  # after the step
+    initial: Volts = 0
+    delay: float = Field(default=0, ge=0, le=1e5)
+
+
+class Sine(Model):
+    id: PartId
+    type: Literal["sine"]
+    value: Amplitude
+    frequency: Hertz
+    offset: Volts = 0
+    rectify: bool = False  # full-wave rectified: offset + |sine|
+
+
+class Square(Model):
+    id: PartId
+    type: Literal["square"]
+    value: Amplitude
+    frequency: Hertz
+    offset: Volts = 0
+
+
+class Triangle(Model):
+    id: PartId
+    type: Literal["triangle"]
+    value: Amplitude
+    frequency: Hertz
+    offset: Volts = 0
+
+
 # For semiconductors the browser picks a name from these lists. The model text
 # itself lives on the server, in api/models/.
 class Diode(Model):
@@ -76,7 +132,11 @@ class Ground(Model):
     type: Literal["ground"]
 
 
-Part = Annotated[Union[Resistor, VSource, Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Ground], Field(discriminator="type")]
+Part = Annotated[
+    Union[Resistor, Capacitor, Inductor, VSource, Step, Sine, Square, Triangle,
+          Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Ground],
+    Field(discriminator="type"),
+]
 
 
 class Terminal(Model):
@@ -89,8 +149,50 @@ class Wire(Model):
     to: Terminal
 
 
-class Analysis(Model):
+# Limits that keep one run small and quick.
+MAX_POINTS = 2000  # points returned by a transient or AC run
+MAX_STEPS = 20_000  # transient: simulated time / step, including before `start`
+MAX_CYCLES = 500  # transient: periods of the fastest source in the simulated time
+SOURCES = ("vsource", "step", "sine", "square", "triangle")
+
+
+class OperatingPoint(Model):
     type: Literal["op"]
+
+
+class Transient(Model):
+    type: Literal["tran"]
+    stop: float = Field(ge=1e-9, le=1e5)  # seconds
+    step: float = Field(ge=1e-12, le=1e4)  # spacing of the returned points
+    start: float = Field(default=0, ge=0, le=1e5)  # record from this time
+
+    @model_validator(mode="after")
+    def check_size(self):
+        if self.start >= self.stop:
+            raise ValueError("The recording must start before the stop time")
+        if (self.stop - self.start) / self.step > MAX_POINTS * (1 + 1e-9):
+            raise ValueError(f"Too many points: use a step of at least (stop - start) / {MAX_POINTS}")
+        if self.stop / self.step > MAX_STEPS * (1 + 1e-9):
+            raise ValueError(f"Too many steps: stop / step must be at most {MAX_STEPS}")
+        return self
+
+
+class AcSweep(Model):
+    type: Literal["ac"]
+    source: PartId  # the source that is swept; the others are silent
+    start: float = Field(ge=1e-3, le=1e12)  # hertz
+    stop: float = Field(ge=1e-3, le=1e12)
+    points: int = Field(ge=1, le=MAX_POINTS)
+    scale: Literal["log", "linear"] = "log"
+
+    @model_validator(mode="after")
+    def check_range(self):
+        if self.stop < self.start:
+            raise ValueError("The sweep must end at or above its start frequency")
+        return self
+
+
+Analysis = Annotated[Union[OperatingPoint, Transient, AcSweep], Field(discriminator="type")]
 
 
 class Circuit(Model):
@@ -118,4 +220,17 @@ class Circuit(Model):
                     raise ValueError(f"{part.id} is not fully connected: wire its {terminal} terminal")
         if not any(p.type == "ground" for p in self.parts):
             raise ValueError("There is no ground. Add one and wire it to the circuit.")
+        if self.analysis.type == "ac":
+            source = parts.get(self.analysis.source)
+            if source is None or source.type not in SOURCES:
+                raise ValueError("Choose a voltage source for the AC sweep")
+            if getattr(source, "rectify", False):
+                raise ValueError("A rectified source cannot drive an AC sweep")
+        if self.analysis.type == "tran":
+            for part in self.parts:
+                cycles = getattr(part, "frequency", 0) * self.analysis.stop
+                if cycles > MAX_CYCLES:
+                    raise ValueError(
+                        f"{part.id} would run {cycles:.0f} cycles; shorten the stop time "
+                        f"to at most {MAX_CYCLES} cycles")
         return self

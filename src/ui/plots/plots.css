@@ -1,0 +1,19 @@
+.scope, .xy { max-width: 100%; }
+.chart { margin: 0.6rem 0; --trace-0: light-dark(#2a78d6, #3987e5); --trace-1: light-dark(#eb6834, #d95926); }
+.chart figcaption { display: flex; gap: 1rem; flex-wrap: wrap; font-weight: 700; }
+.chart .key { font-weight: 400; display: inline-flex; align-items: center; gap: 0.3rem; }
+.chart .swatch { width: 14px; height: 3px; display: inline-block; }
+.chart .swatch.s0 { background: var(--trace-0); }
+.chart .swatch.s1 { background: var(--trace-1); }
+.chart svg { width: 100%; height: auto; touch-action: none; }
+.xy .chart { max-width: 36rem; }
+.chart text { fill: currentColor; opacity: 0.75; font-size: 11px; }
+.chart .grid { stroke: currentColor; opacity: 0.12; }
+.chart .axis { stroke: currentColor; opacity: 0.45; }
+.chart .cursor { stroke: currentColor; opacity: 0.5; stroke-dasharray: 3 3; }
+.chart .trace { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.chart .trace.s0 { stroke: var(--trace-0); }
+.chart .trace.s1 { stroke: var(--trace-1); }
+.chart .dot.s0 { fill: var(--trace-0); }
+.chart .dot.s1 { fill: var(--trace-1); }
+.chart .at { margin: 0; min-height: 1.3em; font-variant-numeric: tabular-nums; }

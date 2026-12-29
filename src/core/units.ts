@@ -7,8 +7,10 @@ export function format(value: number, unit: string): string {
   // Solver noise around zero is not a reading.
   if (Math.abs(value) < 1e-12) return `0 ${unit}`;
   const rounded = Number(value.toPrecision(4));
+  // Ratios and angles take no prefix.
+  if (unit === "") return `${rounded}`;
   const [scale, prefix] = PREFIXES.find(([s]) => Math.abs(rounded) >= s) ?? PREFIXES[PREFIXES.length - 1];
-  return `${Number((rounded / scale).toPrecision(4))} ${prefix}${unit}`;
+  return unit === "°" ? `${rounded}°` : `${Number((rounded / scale).toPrecision(4))} ${prefix}${unit}`;
 }
 
 const SUFFIXES: Record<string, number> = {

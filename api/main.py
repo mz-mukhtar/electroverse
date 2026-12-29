@@ -9,7 +9,7 @@ from .limits import BodyLimit
 from .schema import Circuit
 from .netlist import CircuitError, build_netlist
 from .results import results
-from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run_op
+from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run
 
 MAX_BODY_BYTES = 64 * 1024
 
@@ -34,7 +34,7 @@ async def health():
 def simulate(circuit: Circuit):
     try:
         netlist, nodes, elements = build_netlist(circuit)
-        vectors = run_op(netlist)
+        vectors = run(netlist)
         return results(circuit, nodes, elements, vectors)
     except SimulatorBusy as error:
         raise HTTPException(503, str(error), headers={"Retry-After": "5"})

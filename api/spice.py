@@ -7,6 +7,7 @@ import threading
 from pathlib import Path
 
 TIMEOUT_SECONDS = 10
+MAX_RAW_BYTES = 30_000_000
 # How many ngspice processes may run at once, and how long a request waits.
 MAX_RUNS = max(1, int(os.environ.get("MAX_SIMULATIONS", "2")))
 QUEUE_SECONDS = 5
@@ -26,20 +27,33 @@ class SimulatorBusy(SimulationError):
     pass
 
 
-def parse_raw(text: str) -> dict[str, float]:
-    """Read every vector from an ASCII rawfile holding one operating point."""
+def parse_raw(text: str) -> dict[str, list]:
+    """Read an ASCII rawfile into {vector name: values}. AC values are complex.
+
+    With `.options interp` ngspice may repeat the variable list, so the data is
+    what follows the last "Values:" line.
+    """
     lines = text.splitlines()
     start = lines.index("Variables:") + 1
-    end = lines.index("Values:")
-    names = [line.split()[1] for line in lines[start:end]]
-    # The first value line is "<point index> <value>"; the rest hold one value.
-    values = [float(line.split()[-1]) for line in lines[end + 1:] if line.strip()]
-    if len(values) != len(names):
+    first = lines.index("Values:")
+    names = []
+    for line in lines[start:first]:
+        names.append(line.split()[1])
+    data = len(lines) - lines[::-1].index("Values:")
+    tokens = " ".join(lines[data:]).split()
+    width = len(names) + 1  # each point starts with its index
+    if not tokens or len(tokens) % width:
         raise SimulationError("Unexpected ngspice output")
-    return dict(zip(names, values))
+
+    def value(token: str):
+        if "," in token:
+            return complex(*map(float, token.split(",")))
+        return float(token)
+
+    return {name: [value(t) for t in tokens[i + 1::width]] for i, name in enumerate(names)}
 
 
-def run_op(netlist: str) -> dict[str, float]:
+def run(netlist: str) -> dict[str, list]:
     """Vectors such as v(n1), i(v1) and i(@r1[i])."""
     if not _slots.acquire(timeout=QUEUE_SECONDS):
         raise SimulatorBusy("The simulator is busy. Try again in a moment.")
@@ -49,7 +63,7 @@ def run_op(netlist: str) -> dict[str, float]:
         _slots.release()
 
 
-def _run(netlist: str) -> dict[str, float]:
+def _run(netlist: str) -> dict[str, list]:
     with tempfile.TemporaryDirectory() as folder:
         Path(folder, "circuit.cir").write_text(netlist)
         try:
@@ -65,4 +79,6 @@ def _run(netlist: str) -> dict[str, float]:
         raw = Path(folder, "out.raw")
         if done.returncode != 0 or not raw.exists():
             raise SimulationError("ngspice could not solve this circuit")
+        if raw.stat().st_size > MAX_RAW_BYTES:
+            raise SimulationError("The result is too large; use fewer points")
         return parse_raw(raw.read_text())

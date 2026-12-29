@@ -4,23 +4,23 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useEffect, useRef, useState } from "react";
-import { newPart, toCircuit } from "../../core/bench";
-import { terminalKey, type PartType, type SimulationResult } from "../../core/circuit";
+import { toCircuit } from "../../core/bench";
+import { terminalKey, type Analysis, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import { simulate } from "../../core/simulate";
-import { parseValue } from "../../core/units";
+import { fieldValue, newPart, PARTS } from "../../core/parts";
+import { FrequencyResponse, Oscilloscope } from "../plots/Plots";
+import { AnalysisControls } from "./AnalysisControls";
 import "./bench.css";
 import { PartNode, ResultContext, type PartNodeType } from "./PartNode";
+import { ValueInput } from "./ValueInput";
 
 const NODE_TYPES = { part: PartNode };
 const FIT = { maxZoom: 1.1, padding: 0.2 };
 
-const PALETTE: [PartType, string][] = [
-  ["resistor", "Resistor"],
-  ["vsource", "DC source"],
-  ["ground", "Ground"],
-  ["voltmeter", "Voltmeter"],
-  ["ammeter", "Ammeter"],
+const PALETTE: PartType[] = [
+  "resistor", "capacitor", "inductor", "vsource", "step", "sine", "square", "triangle",
+  "ground", "voltmeter", "ammeter",
 ];
 
 const startNodes = ({ circuit, layout }: Setup): PartNodeType[] =>
@@ -42,6 +42,7 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
   const [nodes, setNodes, onNodesChange] = useNodesState(startNodes(setup));
   const [edges, setEdges, onEdgesChange] = useEdgesState(startEdges(setup));
   const [result, setResult] = useState<SimulationResult>();
+  const [analysis, setAnalysis] = useState<Analysis>(setup.circuit.analysis);
   const [error, setError] = useState<string>();
   const [running, setRunning] = useState(false);
   const { deleteElements, fitView } = useReactFlow<PartNodeType, Edge>();
@@ -72,7 +73,7 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
     setResult(undefined);
     setError(undefined);
     try {
-      const reply = await simulate(toCircuit(nodes.map((n) => n.data.part), edges));
+      const reply = await simulate(toCircuit(nodes.map((n) => n.data.part), edges, analysis));
       if (version.current === sent) setResult(reply);
     } catch (e) {
       if (version.current === sent) setError(e instanceof Error ? e.message : String(e));
@@ -96,18 +97,16 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
     setNodes((all) => all.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...data } } : n)));
   }
 
-  function setValue(text: string) {
-    const value = parseValue(text);
-    if (value === undefined || !part || !("value" in part) || value === part.value) return;
+  function edit(edited: Part) {
     changed();
-    update(part.id, { part: { ...part, value } });
+    update(edited.id, { part: edited });
   }
 
   return (
     <div className="bench">
       <div className="toolbar">
-        {PALETTE.map(([type, label]) => (
-          <button key={type} onClick={() => add(type)}>+ {label}</button>
+        {PALETTE.map((type) => (
+          <button key={type} onClick={() => add(type)}>+ {PARTS[type].name}</button>
         ))}
         <span className="spacer" />
         <button className="run" onClick={run} disabled={running}>
@@ -116,15 +115,19 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
         <button onClick={onReset}>Reset</button>
       </div>
       <div className="toolbar">
-        {part && "value" in part && (
+        {part && PARTS[part.type].fields.map((field) => (
+          <ValueInput
+            key={`${part.id}.${field.key}`}
+            label={`${part.id} ${field.label} (${field.unit})`}
+            value={fieldValue(part, field.key)}
+            onChange={(value) => edit({ ...part, [field.key]: value } as Part)}
+          />
+        ))}
+        {part?.type === "sine" && (
           <label>
-            {part.id} {part.type === "resistor" ? "resistance (Ω)" : "voltage (V)"}{" "}
-            <input
-              key={part.id}
-              defaultValue={String(part.value)}
-              onChange={(e) => setValue(e.target.value)}
-              onBlur={(e) => (e.target.value = String(part.value))}
-            />
+            <input type="checkbox" checked={part.rectify ?? false}
+                   onChange={(e) => edit({ ...part, rectify: e.target.checked })} />{" "}
+            full-wave rectified
           </label>
         )}
         {part && (
@@ -143,6 +146,15 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
           <small>Drag from one terminal to another to wire. Select a part or wire to edit or delete it.</small>
         )}
       </div>
+      <AnalysisControls
+        key={analysis.type}
+        analysis={analysis}
+        parts={nodes.map((n) => n.data.part)}
+        onChange={(next) => {
+          changed();
+          setAnalysis(next);
+        }}
+      />
       {error && <p className="error" role="alert">{error}</p>}
       <div className="canvas">
         <ResultContext.Provider value={result}>
@@ -169,6 +181,12 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
           </ReactFlow>
         </ResultContext.Provider>
       </div>
+      {result?.type === "tran" && (
+        <Oscilloscope result={result} parts={nodes.map((n) => n.data.part)} plot={setup.plot} />
+      )}
+      {result?.type === "ac" && analysis.type === "ac" && (
+        <FrequencyResponse result={result} parts={nodes.map((n) => n.data.part)} plot={setup.plot} source={analysis.source} />
+      )}
     </div>
   );
 }

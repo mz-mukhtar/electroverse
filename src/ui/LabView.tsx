@@ -1,16 +1,22 @@
 import { useState } from "react";
-import type { Experiment, Setup } from "../core/experiment";
+import type { Expected, Experiment, Setup } from "../core/experiment";
+import { PARTS } from "../core/parts";
 import { format } from "../core/units";
 import { Bench } from "./bench/Bench";
 
 function ExpectedTable({ setup }: { setup: Setup }) {
-  const settings = (set: Record<string, number> = {}) =>
-    Object.entries(set)
-      .map(([id, value]) => {
-        const source = setup.circuit.parts.find((p) => p.id === id)?.type === "vsource";
-        return `${id} = ${format(value, source ? "V" : "Ω")}`;
-      })
-      .join(", ");
+  if (!setup.expected.length) return null;
+  const setting = ({ set = {}, analysis, measure }: Expected) => {
+    const values = Object.entries(set).map(([id, value]) => {
+      const part = setup.circuit.parts.find((p) => p.id === id);
+      return `${id} = ${format(value, part ? PARTS[part.type].fields[0].unit : "")}`;
+    });
+    if (measure.at !== undefined) {
+      const sweep = (analysis ?? setup.circuit.analysis).type === "ac";
+      values.push(sweep ? `f = ${format(measure.at, "Hz")}` : `t = ${format(measure.at, "s")}`);
+    }
+    return values.join(", ");
+  };
   return (
     <table>
       <caption>Expected readings (hand calculations)</caption>
@@ -19,10 +25,10 @@ function ExpectedTable({ setup }: { setup: Setup }) {
       </thead>
       <tbody>
         {setup.expected.map((e) => (
-          <tr key={e.label + settings(e.set)}>
+          <tr key={e.label + setting(e)}>
             <td>{e.label}</td>
-            <td>{settings(e.set) || "as opened"}</td>
-            <td>{format(e.value, e.measure.quantity === "voltage" ? "V" : "A")}</td>
+            <td>{setting(e) || "as opened"}</td>
+            <td>{format(e.value, e.unit ?? (e.measure.quantity === "voltage" ? "V" : "A"))}</td>
           </tr>
         ))}
       </tbody>
