@@ -67,6 +67,16 @@ def average(x, y, power=1):
     return total / (x[-1] - x[0])
 
 
+def trip_level(y, given, rising):
+    """What the input is when y rises, or falls, through the middle of its swing."""
+    assert max(y) - min(y) > 0.1, "The output does not switch"
+    middle, levels = (max(y) + min(y)) / 2, []
+    for i in range(1, len(y)):
+        if (y[i - 1] < middle) != (y[i] < middle) and (y[i] >= middle) == rising:
+            levels.append(given[i - 1] + (middle - y[i - 1]) / (y[i] - y[i - 1]) * (given[i] - given[i - 1]))
+    return sum(levels) / len(levels)
+
+
 def pulse_widths(x, y):
     """How long y stays above the middle of its swing, for each complete pulse."""
     middle, start, widths = (max(y) + min(y)) / 2, None, []
@@ -202,7 +212,7 @@ class Result:
             if stat == "emitter":
                 return self.voltage(pins[2])
             return self.voltage(pins[0], pins[2])
-        if type_ == "timer555":
+        if type_ in ("timer555", "nand"):
             return self.voltage(f"{part_id}.out")
         return self.voltage(pins[0], pins[1])
 
@@ -219,6 +229,8 @@ def measure(circuit: dict, result: dict, spec: dict) -> float:
             return interpolate(x, y, spec["at"])
         if stat in ("rise", "fall"):
             return edge_time(x, y, data.signal(spec["over"], "voltage"), stat == "rise")
+        if stat in ("triprise", "tripfall"):
+            return trip_level(y, data.signal(spec["over"], "voltage"), stat == "triprise")
         return {
             "peak": lambda: max(map(abs, y)),
             "max": lambda: max(y),

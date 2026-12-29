@@ -14,7 +14,7 @@ AC_CURRENTS = ("vsource", "step", "sine", "square", "triangle", "ammeter", "indu
 
 def current_vectors(part, name: str, analysis: str) -> dict[str, tuple[str, int]]:
     """{terminal: (vector, sign)} for the current flowing into the part there."""
-    if part.type in ("opamp", "timer555"):
+    if part.type in ("opamp", "timer555", "nand"):
         return {}  # not reported; put an ammeter in series to measure one
     if analysis == "ac" and part.type not in AC_CURRENTS:
         return {}

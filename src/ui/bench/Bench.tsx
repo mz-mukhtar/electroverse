@@ -27,7 +27,7 @@ const FIT = { maxZoom: 1.1, padding: { x: "72px", top: "24px", bottom: "64px" } 
 const PALETTE: [string, PartType[]][] = [
   ["Passive", ["resistor", "capacitor", "inductor"]],
   ["Sources", ["vsource", "step", "sine", "square", "triangle", "ground"]],
-  ["Semiconductors", ["diode", "zener", "bjt", "opamp", "timer555"]],
+  ["Semiconductors", ["diode", "zener", "bjt", "opamp", "timer555", "nand"]],
   ["Meters", ["voltmeter", "ammeter"]],
 ];
 
@@ -311,6 +311,7 @@ function Workbench({
           {part?.type === "timer555" && (
             <small>A simplified 555 with no delays of its own. Pin 5 may stay open. Wire reset (4) to the supply when it is not used.</small>
           )}
+          {part?.type === "nand" && <small>A simplified 7400 gate with its 5 V supply inside. It draws no input current.</small>}
           {part?.type === "opamp" && <small>Connect both supply pins, for example to +12 V and −12 V.</small>}
         </>
       ) : (

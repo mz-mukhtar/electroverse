@@ -20,6 +20,7 @@ TERMINALS = {
     "bjt": ("c", "b", "e"),
     "opamp": ("+", "-", "vcc", "vee", "out"),
     "timer555": ("gnd", "trig", "out", "reset", "ctrl", "thr", "dis", "vcc"),  # pins 1 to 8
+    "nand": ("a", "b", "out"),
     "ground": ("gnd",),
 }
 # Terminals that may stay open, as the control pin of a 555 usually does.
@@ -137,6 +138,12 @@ class Timer(Model):
     model: Literal["NE555"]
 
 
+class Nand(Model):
+    id: PartId
+    type: Literal["nand"]
+    model: Literal["SN7400"]
+
+
 class Ground(Model):
     id: PartId
     type: Literal["ground"]
@@ -144,7 +151,7 @@ class Ground(Model):
 
 Part = Annotated[
     Union[Resistor, Capacitor, Inductor, VSource, Step, Sine, Square, Triangle,
-          Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Timer, Ground],
+          Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Timer, Nand, Ground],
     Field(discriminator="type"),
 ]
 

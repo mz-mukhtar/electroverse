@@ -40,6 +40,7 @@ export const PARTS: Record<PartType, Info> = {
   bjt: { name: "Transistor", prefix: "Q", fields: [], defaults: { model: "BC107" } },
   opamp: { name: "Op-amp", prefix: "U", fields: [], defaults: { model: "LM741" } },
   timer555: { name: "555 timer", prefix: "U", fields: [], defaults: { model: "NE555" } },
+  nand: { name: "NAND gate", prefix: "U", fields: [], defaults: { model: "SN7400" } },
   ground: { name: "Ground", prefix: "GND", fields: [], defaults: {} },
 };
 

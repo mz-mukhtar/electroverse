@@ -82,7 +82,7 @@ CONDUCTS = {
 }
 LETTERS = {"resistor": "R", "capacitor": "C", "inductor": "L", "ammeter": "V",
            **{t: "V" for t in SOURCES}, "diode": "D", "zener": "D", "bjt": "Q", "opamp": "X",
-           "timer555": "X"}
+           "timer555": "X", "nand": "X"}
 # Most node voltages times points that one response may hold.
 MAX_VALUES = 200_000
 
@@ -90,8 +90,8 @@ MAX_VALUES = 200_000
 def reachable(circuit: Circuit, nodes: dict[Terminal, str], skip: str | None = None) -> set[str]:
     links = [(nodes[p.id, a], nodes[p.id, b]) for p in circuit.parts if p.type != skip
              for a, b in CONDUCTS.get(p.type, [])]
-    # An op-amp and a timer drive their output, so that node is defined by itself.
-    reached = {"0"} | {nodes[p.id, "out"] for p in circuit.parts if p.type in ("opamp", "timer555")}
+    # Op-amps, timers and gates drive their output, so that node is defined by itself.
+    reached = {"0"} | {nodes[p.id, "out"] for p in circuit.parts if p.type in ("opamp", "timer555", "nand")}
     while True:
         new = {n for link in links if set(link) & reached for n in link} - reached
         if not new:

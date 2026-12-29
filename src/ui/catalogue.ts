@@ -49,7 +49,7 @@ export const CATALOGUE: Group[] = [
   built("Meters, Kirchhoff's laws, bridges, the oscilloscope, transients and resonance.", lab1, divider),
   built("Diodes, rectifiers, transistors, biasing and frequency response.", lab2),
   built("Push-pull, feedback and differential amplifiers, op-amps and oscillators.", lab3),
-  built("Transistor switching, gates, flip-flops, the 555 timer and a digital to analog converter.", digital),
+  built("Transistor switching, gates, flip-flops, a Schmitt trigger, the 555 timer and a digital to analog converter.", digital),
   built("Switching lamps from one, two, three and four places.", wiring),
   built("Bits sent through a noisy channel.", comms),
   planned("Electrical Machines", "M", "Machine and transformer models are not built yet.", [

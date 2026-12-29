@@ -16,6 +16,7 @@ export const TERMINALS = {
   bjt: ["c", "b", "e"],
   opamp: ["+", "-", "vcc", "vee", "out"],
   timer555: ["gnd", "trig", "out", "reset", "ctrl", "thr", "dis", "vcc"], // pins 1 to 8
+  nand: ["a", "b", "out"],
   ground: ["gnd"],
 } as const;
 
@@ -31,6 +32,7 @@ export const MODELS = {
   bjt: ["BC107", "BC107-160", "BC107-300", "BC107-450", "BD237", "BD234"],
   opamp: ["LM741"],
   timer555: ["NE555"],
+  nand: ["SN7400"],
 } as const;
 
 export const PNP = ["BD234"];

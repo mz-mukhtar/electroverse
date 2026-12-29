@@ -18,6 +18,16 @@ for them has been established.
 | BD237 | `Q2` | `transistors.lib` | |
 | BD234 | `Q3` | `transistors.lib` | PNP |
 
+## Gate
+
+| Name in the app | File | Source |
+|---|---|---|
+| SN7400 | `gates.lib` | Written for this project from the typical levels of TTL. Simplified. |
+
+The SN7400 is one of the chip's four NAND gates, with its 5 V supply inside. It switches at exactly
+1.4 V, gives 3.4 V or 0.2 V about 10 ns later and draws no input current. A real TTL input held low
+sends out up to 1.6 mA, and a real high level falls under load; neither is in the model.
+
 ## Timer
 
 | Name in the app | File | Source |

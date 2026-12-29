@@ -35,15 +35,16 @@ const MOST = 3;
 const FLIPS: PartType[] = ["resistor", "capacitor", "inductor"];
 const isSource = (part: Part) => SOURCES.includes(part.type);
 
-/** Every way to read a part's pins; the first is as they are. Free ones make no difference. */
-function turnsOf(type: PartType): { free: boolean; turns: number[][] } {
+/** Every way to read a part's pins. The first is as they are, and the first `same` make no difference. */
+function turnsOf(type: PartType): { same: number; turns: number[][] } {
   const pins = TERMINALS[type].map((_, i) => i);
-  if (pins.length < 2) return { free: true, turns: [pins] };
-  if (pins.length === 2) return { free: FLIPS.includes(type), turns: [[0, 1], [1, 0]] };
-  if (pins.length === 3) return { free: false, turns: [[0, 1, 2], [2, 1, 0], [1, 0, 2], [0, 2, 1], [1, 2, 0], [2, 0, 1]] };
+  if (pins.length < 2) return { same: 1, turns: [pins] };
+  if (pins.length === 2) return { same: FLIPS.includes(type) ? 2 : 1, turns: [[0, 1], [1, 0]] };
+  if (type === "nand") return { same: 2, turns: [[0, 1, 2], [1, 0, 2], [2, 1, 0], [0, 2, 1]] }; // its inputs are alike
+  if (pins.length === 3) return { same: 1, turns: [[0, 1, 2], [2, 1, 0], [1, 0, 2], [0, 2, 1], [1, 2, 0], [2, 0, 1]] };
   // Two pins exchanged; more than that is a new start for the student.
   const swaps = pins.flatMap((a) => pins.slice(a + 1).map((b) => pins.map((p) => (p === a ? b : p === b ? a : p))));
-  return { free: false, turns: [pins, ...swaps] };
+  return { same: 1, turns: [pins, ...swaps] };
 }
 
 // ---- Nets ----
@@ -103,10 +104,10 @@ function exact(parts: Part[], wanted: number[][], built: number[][], group: numb
     if (!left) return true;
     if (!budget--) return false;
     const i = next();
-    const { free, turns } = turnsOf(parts[i].type);
+    const { same, turns } = turnsOf(parts[i].type);
     const slots = [i, ...parts.keys()].filter((j, at, all) => group[j] === group[i] && !taken.has(j) && all.indexOf(j) === at);
     for (const j of slots)
-      for (const [t, turn] of (free ? turns : turns.slice(0, 1)).entries()) {
+      for (const [t, turn] of turns.slice(0, same).entries()) {
         const added: [number, number][] = [];
         const fits = built[i].every((b, k) => {
           const w = wanted[j][turn[k]];
@@ -145,7 +146,7 @@ function closest(parts: Part[], wanted: number[][], built: number[][], group: nu
     let wrong = 0;
     parts.forEach((_, i) => {
       if (!here[i]) return;
-      if (!turns[i].free && turn[i]) wrong++;
+      if (turn[i] >= turns[i].same) wrong++;
       built[i].forEach((b, k) => {
         const w = wanted[as[i]][turns[i].turns[turn[i]][k]];
         pairs.add(b * 1000 + w);
@@ -172,7 +173,7 @@ function closest(parts: Part[], wanted: number[][], built: number[][], group: nu
         if (here[i]) turns[i].turns.forEach((_, t) => attempt((m) => { m.turn[i] = t; }));
         for (let j = i + 1; j < parts.length; j++) {
           if (group[i] !== group[j] || !(here[i] || here[j])) continue;
-          const ways = turns[i].free ? turns[i].turns.length : 1;
+          const ways = turns[i].same;
           for (let a = 0; a < ways; a++)
             for (let b = 0; b < ways; b++)
               attempt((m) => {
@@ -200,7 +201,7 @@ function closest(parts: Part[], wanted: number[][], built: number[][], group: nu
       let [slot, way, most] = [-1, 0, -Infinity];
       for (const j of parts.keys()) {
         if (group[j] !== group[next] || taken.has(j)) continue;
-        turns[next].turns.slice(0, turns[next].free ? undefined : 1).forEach((turn, t) => {
+        turns[next].turns.slice(0, turns[next].same).forEach((turn, t) => {
           const agree = built[next].reduce((sum, b, k) => {
             const w = wanted[j][turn[k]];
             return sum + (to.get(b) === w ? 4 : to.has(b) || from.has(w) ? -4 : 0);
@@ -232,13 +233,13 @@ function closest(parts: Part[], wanted: number[][], built: number[][], group: nu
   for (let round = 0; round < 60 && least > 1; round++) {
     let start = grown();
     if (round % 2) {
-      start = { as: [...best.as], turn: best.turn.map((t, i) => (turns[i].free ? t : 0)) };
+      start = { as: [...best.as], turn: best.turn.map((t, i) => (t < turns[i].same ? t : 0)) };
       for (let k = 0; k < 2 + (round % 4); k++) {
         const i = random(parts.length);
         const same = parts.flatMap((_, j) => (group[j] === group[i] ? [j] : []));
         const j = same[random(same.length)];
         [start.as[i], start.as[j]] = [start.as[j], start.as[i]];
-        if (turns[i].free) start.turn[i] = random(turns[i].turns.length);
+        if (turns[i].same > 1) start.turn[i] = random(turns[i].same);
       }
     }
     const [other, c] = improve(start);
@@ -258,6 +259,7 @@ const PINS: Partial<Record<PartType, Record<string, string>>> = {
   opamp: { "+": "+ input", "-": "− input", vcc: "positive supply pin", vee: "negative supply pin", out: "output" },
   timer555: { gnd: "ground pin (1)", trig: "trigger pin (2)", out: "output (3)", reset: "reset pin (4)", ctrl: "control pin (5)",
               thr: "threshold pin (6)", dis: "discharge pin (7)", vcc: "supply pin (8)" },
+  nand: { a: "first input", b: "second input", out: "output" },
 };
 
 /** "left end", "anode", "+ end": what the student sees at a terminal. */
@@ -407,8 +409,8 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
 
   // 5. Parts the wrong way round.
   parts.forEach((part, i) => {
-    const { free, turns } = turnsOf(part.type);
-    if (here[i] && !free && match.turn[i]) problems.push({ text: reversed(on.get(part.id)!, turns[match.turn[i]]), parts: [part.id] });
+    const { same, turns } = turnsOf(part.type);
+    if (here[i] && match.turn[i] >= same) problems.push({ text: reversed(on.get(part.id)!, turns[match.turn[i]]), parts: [part.id] });
   });
 
   // 6. Missing connections, between places that do have wires.

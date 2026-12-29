@@ -14,7 +14,7 @@ export interface Measure {
   quantity: "voltage" | "current";
   /**
    * Absent: the DC value. Transient: at, peak, pp, mean, rms, acrms, rectmean,
-   * rise, fall, oscfreq, oscperiod, pulse. AC: gain, phase, lead, delay, pp, peakgain, peakfreq,
+   * rise, fall, oscfreq, oscperiod, pulse, triprise, tripfall. AC: gain, phase, lead, delay, pp, peakgain, peakfreq,
    * bandwidth, impedance. See tests/test_experiments.py for each definition.
    */
   stat?: string;
@@ -22,7 +22,7 @@ export interface Measure {
   at?: number;
   /** Peak-to-peak volts of the generator, for stat "pp" on an AC sweep. */
   input?: number;
-  /** A second part: the current for "ratio", the input for "rise" and "fall", the reference for "gain". */
+  /** A second part: the current for "ratio", the input for "rise", "fall", "triprise" and "tripfall", the reference for "gain". */
   over?: string;
   overQuantity?: "voltage" | "current";
   /** For "cmrr": the source of the differential gain. */

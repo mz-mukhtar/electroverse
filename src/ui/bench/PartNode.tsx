@@ -29,6 +29,7 @@ function pinsOf(type: PartType): Pins {
   if (type === "timer555")
     return { reset: [30, 0, TOP], vcc: [70, 0, TOP], dis: [0, 20, LEFT], thr: [0, 50, LEFT], trig: [0, 80, LEFT],
              out: [100, 50, RIGHT], gnd: [50, 100, BOTTOM], ctrl: [100, 80, RIGHT] };
+  if (type === "nand") return { a: [0, 20, LEFT], b: [0, 40, LEFT], out: [60, 30, RIGHT] };
   if (type === "resistor" || type === "capacitor" || type === "inductor") return ACROSS("a", "b");
   return ACROSS("+", "-");
 }
@@ -93,6 +94,13 @@ function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: numbe
         {TIMER.map(([x, y, name]) => <Mark key={name} x={x} y={y} turn={turn}>{name}</Mark>)}
       </>
     );
+  if (type === "nand")
+    return (
+      <>
+        <path d="M0 20H12M0 40H12M52 30H60M12 12H28a18 18 0 0 1 0 36H12Z" />
+        <circle cx="49" cy="30" r="3" />
+      </>
+    );
   if (type === "ground") return <path d="M30 0V30M12 30H48M19 37H41M26 44H34" />;
   if (type === "capacitor") return <path d="M0 30H25M35 30H60M25 16V44M35 16V44" />;
   if (type === "inductor")
@@ -138,7 +146,8 @@ export function description(part: Part): string {
     case "zener":
     case "bjt":
     case "opamp":
-    case "timer555": return part.model;
+    case "timer555":
+    case "nand": return part.model;
     default: return "";
   }
 }

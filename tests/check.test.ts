@@ -115,7 +115,7 @@ describe.each(SETUPS)("%s", (_, setup) => {
     for (const part of setup.circuit.parts) {
       const pins: readonly string[] = TERMINALS[part.type];
       if (pins.length < 2 || ["resistor", "capacitor", "inductor"].includes(part.type)) continue;
-      const [a, b] = part.type === "bjt" ? ["c", "e"] : pins;
+      const [a, b] = part.type === "bjt" ? ["c", "e"] : part.type === "nand" ? ["a", "out"] : pins;
       const report = words(setup, exchanged(links, [[`${part.id}.${a}`, `${part.id}.${b}`]]));
       if (report.ok) {
         // In a bridge of equal arms, a meter turned round is the same circuit seen from the other side.
@@ -207,6 +207,17 @@ describe("the words", () => {
     expect(say(oneShot, links.filter((l) => l.targetHandle !== "reset"))).toEqual(["U1’s reset pin (4) has no wire."]);
     expect(say(oneShot, exchanged(links, [["U1.trig", "U1.out"]]))).toEqual([
       "U1’s trigger pin (2) and output (3) are exchanged. It could not work like this."]);
+  });
+
+  it("lets a NAND gate's inputs change places, but not its output", () => {
+    const schmitt = find("nand-schmitt");
+    // One input of the second gate is held by the source here, so its two inputs differ.
+    const apart = { ...schmitt.circuit, wires: schmitt.circuit.wires.map((w) =>
+      (w.to.part === "U2" && w.to.terminal === "b" ? { ...w, from: { part: "VIN", terminal: "+" } } : w)) };
+    const links = linksOf(apart);
+    expect(checkCircuit(apart, boardOf(schmitt), exchanged(links, [["U2.a", "U2.b"]])).ok).toBe(true);
+    expect(checkCircuit(apart, boardOf(schmitt), exchanged(links, [["U2.a", "U2.out"]])).problems.map((p) => p.text)).toEqual([
+      "U2’s first input and output are exchanged. It could not work like this."]);
   });
 
   it("points at the wire that should not be there", () => {

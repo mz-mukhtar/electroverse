@@ -1,0 +1,229 @@
+{
+  "formatVersion": 1,
+  "id": "V-2-schmitt",
+  "title": "Schmitt trigger with NAND gates",
+  "objective": "Find the two input voltages at which a trigger made of gates switches.",
+  "source": "Lab V, Experiment 2, figures 2 and 11",
+  "note": "The gates here are simplified: they switch at exactly 1.4 V, give 3.4 V or 0.2 V, and draw no input current. A real 7400 does draw some, so its switching voltages differ.",
+  "setups": [
+    {
+      "id": "nand-schmitt",
+      "title": "Schmitt trigger",
+      "steps": [
+        "R1 = 470 Ω is the value the manual has on this board. RD = 1 kΩ is our choice, because the manual gives none.",
+        "Run it. Read the input voltage at which the output goes high, and the one at which it goes low.",
+        "Tick X-Y above the plot to see the hysteresis as a loop.",
+        "Set RD to 2.2 kΩ and run again. Then find the smallest RD at which the output still switches."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 2.5,
+            "frequency": 1000,
+            "offset": 2.5
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 470
+          },
+          {
+            "id": "RD",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "U1",
+            "type": "nand",
+            "model": "SN7400"
+          },
+          {
+            "id": "U2",
+            "type": "nand",
+            "model": "SN7400"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "U2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "U2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "U2",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.002,
+          "step": 1e-06
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 190,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 110,
+          "y": 130
+        },
+        "U1": {
+          "x": 280,
+          "y": 130
+        },
+        "U2": {
+          "x": 430,
+          "y": 130
+        },
+        "RD": {
+          "x": 355,
+          "y": 20
+        },
+        "GND": {
+          "x": 0,
+          "y": 320
+        }
+      },
+      "expected": [
+        {
+          "label": "Input when the output goes high",
+          "measure": {
+            "part": "U2",
+            "quantity": "voltage",
+            "stat": "triprise",
+            "over": "VIN"
+          },
+          "value": 1.96,
+          "unit": "V",
+          "tolerance": 0.02
+        },
+        {
+          "label": "Input when the output goes low",
+          "measure": {
+            "part": "U2",
+            "quantity": "voltage",
+            "stat": "tripfall",
+            "over": "VIN"
+          },
+          "value": 0.46,
+          "unit": "V",
+          "tolerance": 0.01
+        },
+        {
+          "label": "Input when the output goes high",
+          "measure": {
+            "part": "U2",
+            "quantity": "voltage",
+            "stat": "triprise",
+            "over": "VIN"
+          },
+          "value": 1.66,
+          "unit": "V",
+          "tolerance": 0.02,
+          "set": {
+            "RD": 2200
+          }
+        },
+        {
+          "label": "Input when the output goes low",
+          "measure": {
+            "part": "U2",
+            "quantity": "voltage",
+            "stat": "tripfall",
+            "over": "VIN"
+          },
+          "value": 0.97,
+          "unit": "V",
+          "tolerance": 0.01,
+          "set": {
+            "RD": 2200
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(VIN)",
+        "ch2": "V(U2 out)"
+      }
+    }
+  ]
+}

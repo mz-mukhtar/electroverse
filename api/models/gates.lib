@@ -1,0 +1,12 @@
+* A simplified TTL gate written for ElectroVerse: one of the four NAND gates of a 7400,
+* with its 5 V supply inside. An input counts as 1 above 1.4 V and draws no current.
+* The output is 3.4 V or 0.2 V, about 10 ns later. It is held between those
+* two, because a solver step longer than 10 ns makes v(q) overshoot.
+* Not a manufacturer model. See SOURCES.md for what it leaves out.
+.subckt SN7400 a b y
+Bx x 0 V = v(a) > 1.4 ? (v(b) > 1.4 ? 0.2 : 3.4) : 3.4
+Rx x q 1k
+Cq q 0 10p
+Bo o 0 V = max(0.2, min(3.4, v(q)))
+Ro o y 1
+.ends SN7400

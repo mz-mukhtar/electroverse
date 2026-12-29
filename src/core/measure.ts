@@ -103,6 +103,20 @@ function pulseWidth(x: number[], y: number[]): number {
   return widths.reduce((a, b) => a + b) / widths.length;
 }
 
+/** What the input is when y rises, or falls, through the middle of its swing: the mean over the recording. */
+function tripLevel(y: number[], input: number[], rising: boolean): number {
+  const [low, high] = [min(y), max(y)];
+  if (!(high - low > 0.1)) throw new Error("The output does not switch");
+  const middle = (low + high) / 2;
+  const levels: number[] = [];
+  for (let i = 1; i < y.length; i++) {
+    if (y[i - 1] < middle === y[i] < middle || y[i] >= middle !== rising) continue;
+    levels.push(input[i - 1] + ((middle - y[i - 1]) / (y[i] - y[i - 1])) * (input[i] - input[i - 1]));
+  }
+  if (!levels.length) throw new Error("The output does not switch");
+  return levels.reduce((a, b) => a + b) / levels.length;
+}
+
 /** The times at which y rises through the middle of its swing. */
 function crossings(x: number[], y: number[]): number[] {
   const [low, high] = [min(y), max(y)];
@@ -157,7 +171,7 @@ function signal(circuit: Circuit, result: SimulationResult, partId: string, quan
     return result.currents[pins[0]];
   }
   let [high, low]: (string | undefined)[] = pins;
-  if (type === "timer555") [high, low] = [`${partId}.out`, undefined];
+  if (type === "timer555" || type === "nand") [high, low] = [`${partId}.out`, undefined];
   if (type === "bjt") {
     // Terminals are c, b, e.
     if (stat === "toground" || stat === "colgain") low = undefined;
@@ -187,6 +201,8 @@ export function measure(circuit: Circuit, result: SimulationResult, spec: Measur
     if (stat === "at") return interpolate(x, v, at);
     if (stat === "rise" || stat === "fall")
       return edgeTime(x, v, signal(circuit, result, spec.over!, "voltage") as number[], stat === "rise");
+    if (stat === "triprise" || stat === "tripfall")
+      return tripLevel(v, signal(circuit, result, spec.over!, "voltage") as number[], stat === "triprise");
     const reading: Record<string, () => number> = {
       peak: () => max(v.map(Math.abs)),
       max: () => max(v),

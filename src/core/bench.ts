@@ -38,7 +38,7 @@ export function reading(part: Part, result: SimulationResult): string | undefine
   const amps = (s: Signal) => format(result.currents[s.high], "A");
   if (part.type === "voltmeter") return volts(probes[0]);
   if (part.type === "ammeter") return amps(probes[1]);
-  if (part.type === "opamp" || part.type === "timer555") return `out ${volts(probes[0])}`;
+  if (part.type === "opamp" || part.type === "timer555" || part.type === "nand") return `out ${volts(probes[0])}`;
   if (part.type === "bjt") return `CE ${volts(probes[0])}, C ${amps(probes[2])}`;
   return `${volts(probes[0])}, ${amps(probes[1])}`;
 }

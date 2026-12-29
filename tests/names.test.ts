@@ -7,6 +7,7 @@ import components from "../src/labs/components";
 import comms from "../src/labs/comms";
 import dac from "../src/labs/digital/dac.json";
 import discrete from "../src/labs/digital/discrete.json";
+import schmitt from "../src/labs/digital/schmitt.json";
 import timer from "../src/labs/digital/timer.json";
 import { V2 } from "../src/labs/digital/circuits";
 import { About } from "../src/ui/about/About";
@@ -33,7 +34,7 @@ it("finds a code when there is one", () => {
 });
 
 it("shows no course code in any title, manual, solution, step, note or guide", () => {
-  const all = [CATALOGUE, LABS.map((l) => [l.title, l.experiments]), components, comms, dac, discrete, timer, V2, CONTENT, SOLUTIONS,
+  const all = [CATALOGUE, LABS.map((l) => [l.title, l.experiments]), components, comms, dac, discrete, schmitt, timer, V2, CONTENT, SOLUTIONS,
                STOPS.map((s) => s.words(document_()))];
   const found = texts(all);
   expect(found.length).toBeGreaterThan(1000);
