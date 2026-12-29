@@ -15,6 +15,7 @@ const PartText = lazy(() => import("./PartText"));
 // Each instrument is its own download.
 const INSTRUMENTS: Record<string, ComponentType> = {
   oscilloscope: lazy(() => import("./instruments/Oscilloscope")),
+  multimeter: lazy(() => import("./instruments/Multimeter")),
 };
 
 export const partHref = (id?: string, bench?: boolean) =>

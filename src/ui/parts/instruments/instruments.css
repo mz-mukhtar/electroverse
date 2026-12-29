@@ -71,3 +71,39 @@
 .film .dot-cool { fill: var(--action); }
 .film .glass { fill: var(--ink); }
 .film .glow { fill: none; stroke: var(--focus); stroke-width: 3; stroke-linejoin: round; }
+.film .charge { fill: var(--lead); }
+.film .letter { font-size: 22px; font-weight: 600; }
+
+/* Multimeter. */
+.wide-drawing { overflow-x: auto; }
+.wide-drawing > svg { display: block; width: 100%; min-width: 40rem; height: auto; }
+.meter { touch-action: pan-x pan-y; user-select: none; }
+.meter text { fill: var(--ink); font-size: 15px; }
+.meter .case { fill: var(--pad); stroke: var(--ink); stroke-width: 3; }
+.meter .lcd { fill: var(--ink); }
+.meter .digits { fill: var(--surface); font-size: 46px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter .unit { fill: var(--surface); font-size: 17px; }
+.meter .dial { cursor: pointer; }
+.meter .dial circle { fill: var(--ink); }
+.meter .dial .pointer { stroke: var(--surface); stroke-width: 7; stroke-linecap: round; }
+.meter .dial:focus-visible { outline: none; }
+.meter .dial:focus-visible circle { stroke: var(--focus); stroke-width: 5; }
+.meter .dial-name { cursor: pointer; font-weight: 500; }
+.meter .dial-name.on { fill: var(--action); font-weight: 700; }
+.meter .socket { fill: var(--surface); stroke: var(--ink); stroke-width: 4; }
+.meter .board { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.meter .wire { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.meter .wire.hot, .meter .wire.link { stroke: var(--lead); }
+.meter .wire.gap { stroke: var(--control); stroke-width: 2; stroke-dasharray: 4 6; }
+.meter .piece { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.meter .spot-pad { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.meter .cable { fill: none; stroke-width: 5; opacity: 0.85; pointer-events: none; }
+.meter .grab { cursor: grab; touch-action: none; }
+.meter .needle { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
+.lead-red .cable { stroke: var(--lead); } .lead-red .plug { fill: var(--lead); stroke: var(--surface); stroke-width: 1.5; }
+.lead-black .cable { stroke: var(--ink); } .lead-black .plug { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+.meter-controls { align-items: flex-start; gap: 0.6rem 1.25rem; margin-top: 0.5rem; }
+.lead-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem; font-size: 0.9375rem; }
+.lead-row + .lead-row { margin-top: 0.3rem; }
+.lead-row strong { min-width: 5rem; }
+.meter-note { min-height: 2.6rem; margin: 0.4rem 0 0; font-size: 0.9375rem; line-height: 1.4; }
