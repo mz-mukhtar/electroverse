@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
-from api.models import TERMINALS
+from api.schema import TERMINALS
 
 client = TestClient(app)
 needs_ngspice = pytest.mark.skipif(shutil.which("ngspice") is None, reason="ngspice not installed")

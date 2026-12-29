@@ -4,7 +4,8 @@ No browser-supplied string reaches the netlist: element and node names are
 generated here, and the only values written are validated floats.
 """
 
-from .models import TERMINALS, Circuit
+from .library import MODELS
+from .schema import TERMINALS, Circuit
 
 Terminal = tuple[str, str]  # (part id, terminal name)
 
@@ -65,16 +66,33 @@ def check_shorts(circuit: Circuit, nodes: dict[Terminal, str]) -> None:
         parent[find(a)] = find(b)
 
 
+# Terminal pairs with a DC path through the part.
+CONDUCTS = {
+    "resistor": [("a", "b")],
+    "vsource": [("+", "-")],
+    "ammeter": [("+", "-")],
+    "diode": [("a", "k")],
+    "zener": [("a", "k")],
+    "bjt": [("c", "b"), ("b", "e")],
+    "opamp": [("+", "-")],  # input resistance
+}
+LETTERS = {"resistor": "R", "vsource": "V", "ammeter": "V", "diode": "D",
+           "zener": "D", "bjt": "Q", "opamp": "X"}
+
+
 def check_grounded(circuit: Circuit, nodes: dict[Terminal, str]) -> None:
     """Every node needs a path to ground, or its voltage is undefined."""
-    conducting = list(two_terminal(circuit, nodes, "resistor", "vsource", "ammeter"))
-    reached = {"0"}
+    links = [(nodes[p.id, a], nodes[p.id, b])
+             for p in circuit.parts for a, b in CONDUCTS.get(p.type, [])]
+    # An op-amp drives its output, so that node is defined by itself.
+    reached = {"0"} | {nodes[p.id, "out"] for p in circuit.parts if p.type == "opamp"}
     while True:
-        new = {n for _, a, b in conducting if {a, b} & reached for n in (a, b)} - reached
+        new = {n for link in links if set(link) & reached for n in link} - reached
         if not new:
             break
         reached |= new
-    floating = [part.id for part, a, _ in conducting if a not in reached]
+    floating = [p.id for p in circuit.parts if p.type in LETTERS
+                and any(nodes[p.id, t] not in reached for t in TERMINALS[p.type])]
     if floating:
         raise CircuitError(f"Floating: {', '.join(floating)} has no path to ground.")
     for part, a, b in two_terminal(circuit, nodes, "voltmeter"):
@@ -90,22 +108,27 @@ def build_netlist(circuit: Circuit) -> tuple[str, dict[Terminal, str], dict[str,
 
     lines = ["ElectroVerse circuit"]
     elements: dict[str, str] = {}
-    counts = {"R": 0, "V": 0}
+    counts: dict[str, int] = {}
+    models: set[str] = set()
     for part in circuit.parts:
         # A voltmeter is ideal (draws no current), so it is not in the netlist.
-        if part.type in ("ground", "voltmeter"):
+        if part.type not in LETTERS:
             continue
-        letter = "R" if part.type == "resistor" else "V"
-        counts[letter] += 1
+        letter = LETTERS[part.type]
+        counts[letter] = counts.get(letter, 0) + 1
         elements[part.id] = name = f"{letter}{counts[letter]}"
-        a, b = (nodes[part.id, t] for t in TERMINALS[part.type])
+        pins = [nodes[part.id, t] for t in TERMINALS[part.type]]
         if part.type == "resistor":
             value = repr(float(part.value))
-        else:
+        elif part.type in ("vsource", "ammeter"):
             # An ammeter is a 0 V source: ngspice reports the current through it.
             value = f"DC {float(part.value) if part.type == 'vsource' else 0.0!r}"
-        lines.append(f"{name} {a} {b} {value}")
+        else:
+            value = part.model
+            models.add(part.model)
+        lines.append(" ".join([name, *pins, value]))
     if not elements:
         raise CircuitError("The circuit has nothing to simulate")
+    lines += [MODELS[m] for m in sorted(models)]
     lines += [".options savecurrents", ".op", ".end", ""]
     return "\n".join(lines), nodes, elements

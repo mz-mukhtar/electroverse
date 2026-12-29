@@ -1,0 +1,22 @@
+* Approximate op-amp macromodel written for ElectroVerse from datasheet values.
+* Not a manufacturer model. See SOURCES.md for what it leaves out.
+* Pins: non-inverting, inverting, positive supply, negative supply, output.
+.subckt LM741 inp inn vcc vee out
+Rin inp inn 2meg
+Ibp inp 0 DC 80n
+Ibn inn 0 DC 80n
+Isupply vcc vee DC 1.7m
+* One pole: DC gain 200000, gain-bandwidth 1 MHz, slew rate 0.5 V/us.
+Bgm 0 x I = 15u * tanh(188.5u * V(inp,inn) / 15u)
+Bmid mid 0 V = (V(vcc) + V(vee)) / 2
+Rpole x mid 1.061g
+Cpole x 0 30p
+* The output stops 1 V short of each supply.
+Bhigh high 0 V = V(vcc) - 1
+Blow low 0 V = V(vee) + 1
+Dhigh x high DCLAMP
+Dlow low x DCLAMP
+Bout y 0 V = V(x)
+Rout y out 75
+.model DCLAMP D(IS=1e-14 N=0.05)
+.ends LM741

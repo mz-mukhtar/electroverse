@@ -9,6 +9,10 @@ TERMINALS = {
     "vsource": ("+", "-"),
     "ammeter": ("+", "-"),
     "voltmeter": ("+", "-"),
+    "diode": ("a", "k"),
+    "zener": ("a", "k"),
+    "bjt": ("c", "b", "e"),
+    "opamp": ("+", "-", "vcc", "vee", "out"),
     "ground": ("gnd",),
 }
 
@@ -41,17 +45,43 @@ class Voltmeter(Model):
     type: Literal["voltmeter"]
 
 
+# For semiconductors the browser picks a name from these lists. The model text
+# itself lives on the server, in api/models/.
+class Diode(Model):
+    id: PartId
+    type: Literal["diode"]
+    model: Literal["1N4001"]
+
+
+class Zener(Model):
+    id: PartId
+    type: Literal["zener"]
+    model: Literal["ZENER6V2"]
+
+
+class Bjt(Model):
+    id: PartId
+    type: Literal["bjt"]
+    model: Literal["BC107", "BD237", "BD234"]
+
+
+class OpAmp(Model):
+    id: PartId
+    type: Literal["opamp"]
+    model: Literal["LM741"]
+
+
 class Ground(Model):
     id: PartId
     type: Literal["ground"]
 
 
-Part = Annotated[Union[Resistor, VSource, Ammeter, Voltmeter, Ground], Field(discriminator="type")]
+Part = Annotated[Union[Resistor, VSource, Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Ground], Field(discriminator="type")]
 
 
 class Terminal(Model):
     part: PartId
-    terminal: Literal["a", "b", "+", "-", "gnd"]
+    terminal: Literal["a", "b", "k", "c", "e", "+", "-", "out", "vcc", "vee", "gnd"]
 
 
 class Wire(Model):

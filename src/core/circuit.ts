@@ -1,4 +1,5 @@
-// Mirrors the Pydantic models in api/models.py.
+// Mirrors the Pydantic models in api/schema.py. The semiconductor parts that
+// /api/simulate accepts are not on the bench yet, so they are not listed here.
 
 export const TERMINALS = {
   resistor: ["a", "b"],

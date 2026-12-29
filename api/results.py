@@ -1,6 +1,6 @@
 """Turns ngspice vectors into the response sent to the browser."""
 
-from .models import TERMINALS, Circuit
+from .schema import TERMINALS, Circuit
 from .spice import SimulationError
 
 
@@ -14,10 +14,17 @@ def results(circuit: Circuit, nodes: dict, elements: dict[str, str], vectors: di
             if part.id not in elements:
                 continue
             name = elements[part.id].lower()
+            if part.type == "bjt":
+                for t in TERMINALS["bjt"]:
+                    currents[f"{part.id}.{t}"] = vectors[f"i(@{name}[i{t}])"]
+                continue
+            if part.type == "opamp":
+                continue  # not reported; put an ammeter in series to measure one
             a, b = TERMINALS[part.type]
-            current = vectors[f"i(@{name}[i])" if part.type == "resistor" else f"i({name})"]
-            currents[f"{part.id}.{a}"] = current
-            currents[f"{part.id}.{b}"] = -current
+            vector = {"resistor": f"i(@{name}[i])", "diode": f"i(@{name}[id])",
+                      "zener": f"i(@{name}[id])"}.get(part.type, f"i({name})")
+            currents[f"{part.id}.{a}"] = vectors[vector]
+            currents[f"{part.id}.{b}"] = -vectors[vector]
     except KeyError as error:
         raise SimulationError("Unexpected ngspice output") from error
     return {

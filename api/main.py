@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .limits import BodyLimit
-from .models import Circuit
+from .schema import Circuit
 from .netlist import CircuitError, build_netlist
 from .results import results
 from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run_op

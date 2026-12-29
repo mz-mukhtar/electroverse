@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from api import spice
 from api.main import app
-from api.models import Circuit
+from api.schema import Circuit
 from api.netlist import build_netlist
 
 client = TestClient(app)
