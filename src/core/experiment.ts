@@ -61,22 +61,26 @@ export interface Setup {
   plot?: { ch1: string; ch2?: string; mode?: "time" | "xy" };
 }
 
-/** Contents of an experiment *.json file. */
-export interface Experiment {
-  formatVersion: 1;
+/** What the lab menu needs to know about any experiment. */
+export interface LabExperiment {
   id: string;
   title: string;
-  objective: string;
-  source: string;
   /** Why the experiment is not yet available to students. */
   coming?: string;
+}
+
+/** Contents of a circuit experiment *.json file. */
+export interface Experiment extends LabExperiment {
+  formatVersion: 1;
+  objective: string;
+  source: string;
   setups: Setup[];
 }
 
 export interface Lab {
   id: string;
   title: string;
-  experiments: Experiment[];
+  experiments: LabExperiment[];
   /** Shows one of this lab's experiments. */
   View: ComponentType<{ selected?: string }>;
 }
