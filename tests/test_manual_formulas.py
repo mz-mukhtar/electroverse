@@ -338,3 +338,96 @@ def test_mid_band_and_cut_offs():
     assert 0.06 < ic_over_vb < 0.09  # gm = q Ic / kT, about 0.078 S at 2 mA
     _, with_c = ac("lab2/frequency-response", "with", 2000, "VS")
     assert abs(with_c("RL")) == near(abs(mid), 0.01)
+
+
+def sweep(file, setup_id, hz, source, **values):
+    analysis = {"type": "ac", "source": source, "start": hz, "stop": hz, "points": 1, "scale": "log"}
+    p, _, data = bench(file, setup_id, analysis, **values)
+    return p, data
+
+
+# --- III-1 push-pull ------------------------------------------------------------
+@needs_ngspice
+def test_push_pull_bias_drop_and_phase():
+    p, _, data = bench("lab3/push-pull", "dc")
+    drop = volts(data, "Rcd")
+    assert drop == near(data.voltage("T2.b") - data.voltage("T3.b"))
+    assert 0 < drop < 1.0  # 70 ohms is not enough for two base-emitter drops
+    _, _, signal = bench("lab3/push-pull", "signal", Rcd=390)
+    t, v = waveform(signal, "R6")
+    _, vin = waveform(signal, "VS", "+", "-")
+    peak = vin.index(max(vin))
+    assert v[peak] < 0  # the output is inverted
+
+
+# --- III-2 feedback ---------------------------------------------------------------
+@needs_ngspice
+def test_series_feedback_gain():
+    p, data = sweep("lab3/feedback", "none", 1000, "VS")
+    gain = phasor(data, "VMO.+", "VMO.-") / phasor(data, "VMI.+", "VMI.-")
+    _, _, dc = bench("lab3/feedback", "dc")
+    re = 0.025865 / amps(dc, "R7")
+    assert abs(degrees(gain)) > 170
+    assert abs(gain) == near(p["R5"] / (re + p["R6"] + p["R7"]), 0.05)
+
+
+# --- III-3 differential -----------------------------------------------------------
+@needs_ngspice
+def test_differential_gain_signs():
+    p, data = sweep("lab3/differential", "gain", 1000, "VA")
+    drive = phasor(data, "VA.+", "VA.-")
+    o1, o2 = (data.voltage(pin)[0] / drive for pin in ("T1.c", "T2.c"))
+    od = phasor(data, "VOD.+", "VOD.-") / drive
+    assert abs(degrees(o1)) > 160 and abs(degrees(o2)) < 20 and abs(degrees(od)) > 160
+    assert abs(o1) == near(abs(od) / 2, 0.02) and abs(o2) == near(abs(od) / 2, 0.02)
+
+
+# --- III-4 op-amps ----------------------------------------------------------------
+@needs_ngspice
+def test_op_amp_formulas():
+    p, _, data = bench("lab3/op-amp", "inverting")
+    assert volts(data, "RL") == near(-p["Rf"] / p["R1"] * p["V1"], 0.01)
+    p, _, data = bench("lab3/op-amp", "summer")
+    assert volts(data, "RL") == near(-p["Rf"] * (p["V1"] / p["R1"] + p["V2"] / p["R2"]), 0.01)
+    p, _, data = bench("lab3/op-amp", "noninverting")
+    assert volts(data, "RL") == near((1 + p["Rf"] / p["R1"]) * p["V1"], 0.01)
+
+
+@needs_ngspice
+@pytest.mark.parametrize("hz", [100, 1000, 10000])
+def test_open_loop_gain_formula(hz):
+    _, data = sweep("lab3/op-amp", "open-loop", hz, "V1")
+    v1, vo = phasor(data, "V1.+", "V1.-"), phasor(data, "VMO.+", "VMO.-")
+    vn = phasor(data, "VMN.+", "VMN.-")
+    assert -300 * vo / (v1 + vo) == pytest.approx(-vo / vn, rel=0.02)
+
+
+# --- III-5 RC oscillators ----------------------------------------------------------
+@needs_ngspice
+@pytest.mark.parametrize("x", [0.1, 1 / math.sqrt(6), 1, 10])
+def test_rc_network_formulas(x):
+    hz = x / (2 * math.pi * 3900 * 1e-8)
+    _, data = sweep("lab3/rc-oscillators", "shift", hz, "VS")
+    got = phasor(data, "R3.a", "R3.b") / phasor(data, "VS.+", "VS.-")
+    assert got == pytest.approx(1 / complex(1 - 5 / x**2, -(6 / x - 1 / x**3)), rel=2e-3)
+    assert abs(got) == near(1 / math.sqrt(1 + 26 / x**2 + 13 / x**4 + 1 / x**6))
+
+    _, data = sweep("lab3/rc-oscillators", "wien-net", hz, "VS")
+    got = phasor(data, "C2.a", "C2.b") / phasor(data, "VS.+", "VS.-")
+    assert abs(got) == near(1 / math.sqrt(9 + (1 / x - x) ** 2))
+    assert degrees(got) == pytest.approx(math.degrees(math.atan((1 / x - x) / 3)), abs=0.1)
+
+
+# --- III-6 LC oscillators ------------------------------------------------------------
+@needs_ngspice
+def test_lc_feedback_is_inverted_and_in_the_stated_ratio():
+    """In the running Colpitts circuit the two tank ends are opposite, and CA/CB apart."""
+    _, _, data = bench("lab3/lc-oscillators", "colpitts", R1=120000, R2=39000)
+    t, out = waveform(data, "CA")
+    _, back = waveform(data, "CB2", "b", "a")
+    mean_out, mean_back = average(t, out), average(t, back)
+    product = [(a - mean_out) * (b - mean_back) for a, b in zip(out, back)]
+    assert average(t, product) < 0
+    ratio = math.sqrt((average(t, back, 2) - mean_back**2) / (average(t, out, 2) - mean_out**2))
+    # The base loads the tank, so the running circuit feeds back less than CA/CB, as the page says.
+    assert 0.6 * 680e-12 / 10e-9 < ratio < 680e-12 / 10e-9
