@@ -5,12 +5,13 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useEffect, useRef, useState } from "react";
 import { toCircuit } from "../../core/bench";
-import { MODELS, terminalKey, type Analysis, type Part, type PartType, type SimulationResult } from "../../core/circuit";
+import { MODELS, terminalKey, type Analysis, type Circuit, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import { simulate } from "../../core/simulate";
 import { fieldValue, newPart, PARTS } from "../../core/parts";
 import { FrequencyResponse, Oscilloscope } from "../plots/Plots";
 import { AnalysisControls } from "./AnalysisControls";
+import { Explain } from "./Explain";
 import "./bench.css";
 import { PartNode, ResultContext, type PartNodeType } from "./PartNode";
 import { ValueInput } from "./ValueInput";
@@ -57,6 +58,9 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
   // Bumped on every edit so that a late reply cannot label a changed circuit.
   const version = useRef(0);
 
+  // The circuit of the result on screen; only that one can be explained.
+  const [solved, setSolved] = useState<Circuit>();
+
   function changed() {
     version.current++;
     setResult(undefined);
@@ -73,8 +77,12 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
     setResult(undefined);
     setError(undefined);
     try {
-      const reply = await simulate(toCircuit(nodes.map((n) => n.data.part), edges, analysis));
-      if (version.current === sent) setResult(reply);
+      const circuit = toCircuit(nodes.map((n) => n.data.part), edges, analysis);
+      const reply = await simulate(circuit);
+      if (version.current === sent) {
+        setSolved(circuit);
+        setResult(reply);
+      }
     } catch (e) {
       if (version.current === sent) setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -193,6 +201,7 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
           </ReactFlow>
         </ResultContext.Provider>
       </div>
+      {result && solved && <Explain key={version.current} circuit={solved} />}
       {result?.type === "tran" && (
         <Oscilloscope result={result} parts={nodes.map((n) => n.data.part)} plot={setup.plot} />
       )}

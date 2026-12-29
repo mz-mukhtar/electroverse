@@ -22,3 +22,6 @@
 /* Wires pass under parts, so that a wire never covers a terminal. */
 /* React Flow lifts the wires of a selected part to z-index 1000 and more. */
 .canvas .react-flow__node { z-index: 3000 !important; }
+.explain { margin: 0.6rem 0; }
+.explain .answer { border-left: 4px solid #2a78d6; padding: 0.2rem 0.8rem; white-space: pre-wrap; }
+.explain small { display: block; opacity: 0.8; }

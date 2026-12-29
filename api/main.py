@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .explain import router as explain_router
 from .limits import BodyLimit
 from .schema import Circuit
 from .netlist import CircuitError, build_netlist
@@ -15,6 +16,7 @@ MAX_BODY_BYTES = 64 * 1024
 
 app = FastAPI(title="ElectroVerse")
 app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
+app.include_router(explain_router)
 
 
 @app.exception_handler(RequestValidationError)
