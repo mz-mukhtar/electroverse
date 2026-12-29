@@ -20,3 +20,8 @@ it("says the models are generic and nothing was measured", () => {
 it("credits what draws the manual pages", () => {
   for (const text of ["react-markdown", "remark-math", "rehype-katex", "KaTeX"]) expect(page).toContain(text);
 });
+
+it("credits both fonts with their licence", () => {
+  for (const text of ["Barlow", "Source Serif 4", "SIL Open Font License 1.1", "The Barlow Project Authors"])
+    expect(page).toContain(text);
+});

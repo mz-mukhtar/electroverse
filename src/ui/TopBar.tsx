@@ -1,3 +1,4 @@
+import { Mark } from "./Logo";
 import type { Route } from "./route";
 
 export function TopBar({ page }: { page: Route["page"] }) {
@@ -6,7 +7,7 @@ export function TopBar({ page }: { page: Route["page"] }) {
   );
   return (
     <header className="topbar">
-      <a className="brand" href="#/">ElectroVerse</a>
+      <a className="brand" href="#/"><Mark />ElectroVerse</a>
       <nav aria-label="Main">
         {link("#/", "Home", page === "home")}
         {link("#/labs", "Labs", page === "labs" || page === "lab" || page === "experiment")}

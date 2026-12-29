@@ -10,7 +10,7 @@
 .palette button:not(.react-flow__controls-button) { padding: 0.25rem 0.5rem; text-align: left; font-size: 0.9rem; }
 .tablist { display: flex; gap: 0.2rem; border-bottom: 1px solid var(--border); margin-bottom: 0.6rem; }
 .tablist button:not(.react-flow__controls-button) { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; }
-.tablist button[aria-selected="true"]:not(.react-flow__controls-button) { border-bottom-color: var(--accent); font-weight: 700; }
+.tablist button[aria-selected="true"]:not(.react-flow__controls-button) { border-bottom-color: var(--action); font-weight: 700; }
 .tabpanel ol, .tabpanel ul { padding-left: 1.2rem; }
 .tabpanel table { display: block; overflow-x: auto; font-size: 0.85rem; box-shadow: none; }
 .settings { border-bottom: 1px solid var(--border); margin-bottom: 0.6rem; padding-bottom: 0.6rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }

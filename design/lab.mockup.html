@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fbfcfa}
+a{color:#1747b8;text-decoration:none}a:hover{color:#0d2f82;text-decoration:underline}
+.row:hover{background:#eef4e8}
+</style>
+</helmet>
+<div style="font-family: Barlow, sans-serif; color: #14213d; background: #fbfcfa; min-height: 100%">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding: 14px 48px; border-bottom: 1px solid #d9e1d4; background: #ffffff">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; color: #14213d; font-size: 22px; font-weight: 700"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M0 11h6l3-8 5 16 5-16 5 16 3-8h7" fill="none" stroke="#c7361b" stroke-width="2.4" stroke-linejoin="round"/></svg>ElectroVerse</a>
+  <nav aria-label="Main" style="display: flex; gap: 28px; font-size: 17px; font-weight: 500">
+    <a href="Main.dc.html" style="color: #52607a; padding: 8px 0">Home</a>
+    <a href="Lab.dc.html" aria-current="page" style="color: #14213d; border-bottom: 3px solid #1747b8; padding: 8px 0">Labs</a>
+  </nav>
+</header>
+
+<div style="padding: 40px 48px 56px; max-width: 1000px; margin: 0 auto">
+  <a href="Main.dc.html" style="font-weight: 600">All labs</a>
+  <h1 style="margin: 12px 0 6px; font-size: 44px; font-weight: 700">Lab I: circuits and measurements</h1>
+  <p style="margin: 0 0 28px; font-size: 19px; color: #52607a">Seven experiments. Start at I-1 if meters are new to you.</p>
+  <ol style="list-style: none; margin: 0; padding: 0; border-top: 2px solid #14213d">
+    <sc-for list="{{ items }}" as="x" hint-placeholder-count="7">
+      <li style="border-bottom: 1px solid #d9e1d4">
+        <a class="row" href="Manual.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 18px 10px; color: #14213d">
+          <span style="width: 56px; font-size: 24px; font-weight: 700; color: #c7361b">{{ x.code }}</span>
+          <span style="flex: 1 1 320px"><strong style="display: block; font-size: 21px; font-weight: 600">{{ x.title }}</strong><span style="color: #52607a; font-size: 16px">{{ x.text }}</span></span>
+          <span style="font-weight: 600; color: #1747b8">Open</span>
+        </a>
+      </li>
+    </sc-for>
+  </ol>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { items: [
+      ['I-1', 'DC measurements and resistor colour code', 'Use meters to measure current and voltage.'],
+      ['I-2', 'KVL, KCL, Thevenin and Norton', "Verify Kirchhoff's laws and find equivalent circuits."],
+      ['I-3', 'Wheatstone bridge', 'Balance a DC bridge and find how sensitive it is.'],
+      ['I-4', 'The cathode ray oscilloscope', 'Measure voltage, time, phase and frequency.'],
+      ['I-5', 'Transients in RC and RL circuits', 'Watch a capacitor charge and an inductor respond.'],
+      ['I-6', 'Series and parallel resonance', 'Find resonant frequency, bandwidth and Q.'],
+      ['I-7', 'Periodic waveforms', 'Measure peak, RMS and average values.']
+    ].map((r) => ({ code: r[0], title: r[1], text: r[2] })) };
+  }
+}
+</script>
+</body>
+</html>

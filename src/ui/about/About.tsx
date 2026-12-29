@@ -1,4 +1,5 @@
 import digitaljs from "./digitaljs.txt?raw";
+import fonts from "./fonts.txt?raw";
 import reactFlow from "./react-flow.txt?raw";
 
 export function About() {
@@ -35,6 +36,12 @@ export function About() {
       <h4><a href="https://github.com/tilk/digitaljs">DigitalJS</a></h4>
       <p>The logic simulator and gate drawings. 2-clause BSD licence.</p>
       <details><summary>Licence text</summary><pre>{digitaljs}</pre></details>
+      <h4>
+        <a href="https://github.com/jpt/barlow">Barlow</a> and{" "}
+        <a href="https://github.com/adobe-fonts/source-serif">Source Serif 4</a>
+      </h4>
+      <p>The fonts, served by this app. SIL Open Font License 1.1.</p>
+      <details><summary>Licence text</summary><pre>{fonts}</pre></details>
       <p>
         DigitalJS brings with it <a href="https://github.com/clientIO/joint">JointJS</a> (MPL-2.0),{" "}
         <a href="https://github.com/kieler/elkjs">elkjs</a> (EPL-2.0) and jQuery with jQuery UI (MIT). The app also

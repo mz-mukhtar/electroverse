@@ -1,4 +1,4 @@
-.comms-plot { margin: 0.8rem 0; --c0: #2a78d6; --c1: #eb6834; }
+.comms-plot { margin: 0.8rem 0; --c0: var(--action); --c1: var(--lead); }
 .comms-plot figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-weight: 700; }
 .comms-plot .key { font-weight: 400; display: inline-flex; align-items: center; gap: 0.3rem; }
 .comms-plot .key i { display: inline-block; }

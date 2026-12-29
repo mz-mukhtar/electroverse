@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Experiment bench with first-visit guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1747b8;text-decoration:none}a:hover{color:#0d2f82}
+button{font-family:Barlow,sans-serif;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.part:hover{background:#eef4e8;border-color:#1747b8}
+</style>
+</helmet>
+<div style="width: 1366px; height: 768px; position: relative; overflow: hidden; font-family: Barlow, sans-serif; color: #14213d; background: #ffffff">
+
+<header style="position: absolute; left: 0; top: 0; width: 1366px; height: 64px; box-sizing: border-box; border-bottom: 1px solid #cdd8c7">
+  <a href="Main.dc.html" aria-label="ElectroVerse home" style="position: absolute; left: 20px; top: 21px"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M0 11h6l3-8 5 16 5-16 5 16 3-8h7" fill="none" stroke="#c7361b" stroke-width="2.4" stroke-linejoin="round"/></svg></a>
+  <a href="Lab.dc.html" style="position: absolute; left: 74px; top: 22px; font-size: 16px; font-weight: 600">Lab I</a>
+  <h1 style="position: absolute; left: 140px; top: 18px; margin: 0; font-size: 22px; font-weight: 600">I-3: Wheatstone bridge</h1>
+  <nav aria-label="Experiment views" style="position: absolute; left: 860px; top: 12px; width: 240px; height: 40px; display: flex; border: 1.5px solid #14213d; border-radius: 4px; overflow: hidden">
+    <a href="Manual.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; color: #14213d; font-weight: 600">Manual</a>
+    <span aria-current="page" style="flex: 1; display: flex; align-items: center; justify-content: center; background: #14213d; color: #ffffff; font-weight: 600">Experiment</span>
+  </nav>
+  <button onClick="{{ startTour }}" style="position: absolute; right: 20px; top: 12px; height: 40px; padding: 0 16px; background: #ffffff; border: 1.5px solid #14213d; border-radius: 4px; color: #14213d; font-size: 15px; font-weight: 600">Show me around</button>
+</header>
+
+<aside aria-label="Parts" style="position: absolute; left: 0; top: 64px; width: 220px; height: 704px; box-sizing: border-box; border-right: 1px solid #cdd8c7; padding: 14px 14px 0">
+  <h2 style="margin: 0 0 10px; font-size: 18px; font-weight: 600">Parts</h2>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ parts }}" as="p" hint-placeholder-count="12">
+      <button class="part" style="height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #ffffff; border: 1px solid #cdd8c7; border-radius: 4px; color: #14213d; font-size: 14px">
+        <svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true" fill="none" stroke="#14213d" stroke-width="2"><path d="{{ p.d }}"/></svg>
+        {{ p.name }}
+      </button>
+    </sc-for>
+  </div>
+</aside>
+
+<div style="position: absolute; left: 220px; top: 64px; width: 786px; height: 64px; box-sizing: border-box; border-bottom: 1px solid #cdd8c7">
+  <span style="position: absolute; left: 16px; top: 22px; font-size: 16px">With the galvanometer, DC analysis</span>
+  <button onClick="{{ reset }}" style="position: absolute; left: 508px; top: 12px; width: 90px; height: 40px; background: #ffffff; border: 1px solid #9aa6b8; border-radius: 4px; color: #14213d; font-size: 15px">Reset</button>
+  <button onClick="{{ run }}" style="position: absolute; left: 610px; top: 10px; width: 160px; height: 44px; background: #1747b8; border: 0; border-radius: 4px; color: #ffffff; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="#ffffff"/></svg>Run circuit</button>
+</div>
+
+<main style="position: absolute; left: 220px; top: 128px; width: 786px; height: 640px; background-color: #eef4e8; background-image: linear-gradient(#d6e4cd 1px, transparent 1px), linear-gradient(90deg, #d6e4cd 1px, transparent 1px); background-size: 20px 20px">
+  <svg width="786" height="640" viewBox="0 0 786 640" role="img" aria-label="Wheatstone bridge: four resistors, a 5 volt source, and a galvanometer between the two midpoints">
+    <g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M120 272V100H580V150M320 100V150" stroke="#c7361b"/>
+      <path d="M120 332V500H580V450M320 500V450" stroke="#14213d"/>
+      <path d="M320 230V370M580 230V370" stroke="#14213d"/>
+      <path d="M320 300H350M430 300H470M530 300H580" stroke="#14213d"/>
+      <circle cx="120" cy="302" r="30" fill="#ffffff" stroke="#14213d"/>
+      <circle cx="500" cy="300" r="30" fill="#ffffff" stroke="#14213d"/>
+      <rect x="306" y="150" width="28" height="80" fill="#ffffff" stroke="#14213d"/>
+      <rect x="566" y="150" width="28" height="80" fill="#ffffff" stroke="#14213d"/>
+      <rect x="306" y="370" width="28" height="80" fill="#ffffff" stroke="#14213d"/>
+      <rect x="566" y="370" width="28" height="80" fill="#ffffff" stroke="#1747b8" stroke-width="4"/>
+      <rect x="350" y="286" width="80" height="28" fill="#ffffff" stroke="#14213d"/>
+      <path d="M120 500v14M100 514h40M108 524h24M115 534h10" stroke="#14213d"/>
+    </g>
+    <g fill="#14213d"><circle cx="320" cy="100" r="5"/><circle cx="320" cy="300" r="5"/><circle cx="580" cy="300" r="5"/><circle cx="320" cy="500" r="5"/></g>
+    <g font-family="Barlow, sans-serif" font-size="18" fill="#14213d">
+      <text x="120" y="297" text-anchor="middle">+</text><text x="120" y="320" text-anchor="middle">&#8722;</text>
+      <text x="80" y="308" text-anchor="end">V1 5 V</text>
+      <text x="350" y="196">R1 100 &#937;</text><text x="610" y="196">R2 100 &#937;</text>
+      <text x="350" y="416">R3 200 &#937;</text><text x="610" y="416" fill="#1747b8" font-weight="600">R4 {{ r4 }} &#937;</text>
+      <text x="390" y="342" text-anchor="middle">RG 100 &#937;</text>
+      <text x="500" y="307" text-anchor="middle" font-size="22" font-weight="600">A</text>
+    </g>
+    <sc-if value="{{ ran }}" hint-placeholder-val="{{ false }}">
+      <rect x="452" y="232" width="96" height="30" rx="4" fill="#14213d"/>
+      <text x="500" y="253" text-anchor="middle" font-family="Barlow, sans-serif" font-size="17" font-weight="600" fill="#ffffff">{{ current }}</text>
+    </sc-if>
+  </svg>
+  <div style="position: absolute; left: 16px; bottom: 14px; display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #cdd8c7; border-radius: 4px; padding: 8px 10px">
+    <span style="font-size: 15px; font-weight: 600; color: #1747b8">R4 selected</span>
+    <sc-for list="{{ values }}" as="v" hint-placeholder-count="3">
+      <button onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="{{ v.style }}">{{ v.label }}</button>
+    </sc-for>
+  </div>
+</main>
+
+<aside aria-label="Guidance and results" style="position: absolute; left: 1006px; top: 64px; width: 360px; height: 704px; box-sizing: border-box; border-left: 1px solid #cdd8c7">
+  <div style="display: flex; border-bottom: 1px solid #cdd8c7">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+      <button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+  <div style="padding: 18px 20px; font-size: 16px; line-height: 1.45">
+    <sc-if value="{{ isSteps }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <label style="display: flex; gap: 12px"><input type="checkbox" style="width: 20px; height: 20px; flex: none">Run the balanced bridge, with R4 = 200 &#937;.</label>
+        <label style="display: flex; gap: 12px"><input type="checkbox" style="width: 20px; height: 20px; flex: none">Change R4 to 201 &#937;, predict the direction of the current, then run.</label>
+        <label style="display: flex; gap: 12px"><input type="checkbox" style="width: 20px; height: 20px; flex: none">Change R4 to 210 &#937; and record the current.</label>
+        <label style="display: flex; gap: 12px"><input type="checkbox" style="width: 20px; height: 20px; flex: none">Plot current against the change in R4 to find the sensitivity.</label>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isReadings }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Your prediction for A1, in &#181;A
+          <input type="text" inputmode="decimal" style="font-family: Barlow, sans-serif; font-size: 18px; padding: 10px; border: 1px solid #9aa6b8; border-radius: 4px">
+        </label>
+        <div style="border-top: 2px solid #14213d; border-bottom: 1px solid #cdd8c7; display: flex; justify-content: space-between; padding: 12px 0; font-size: 18px"><span>A1 simulated</span><strong>{{ reading }}</strong></div>
+        <div style="color: #52607a">{{ note }}</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isExplain }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <span>Ask why the meters read what they do. AI explanations can be wrong.</span>
+        <button style="height: 44px; background: #ffffff; border: 1.5px solid #1747b8; border-radius: 4px; color: #1747b8; font-size: 16px; font-weight: 600">Explain this result</button>
+      </div>
+    </sc-if>
+  </div>
+</aside>
+
+<sc-if value="{{ touring }}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; inset: 0">
+    <div aria-hidden="true" style="{{ spot }}"></div>
+    <div role="dialog" aria-label="Guide" style="{{ card }}">
+      <strong style="font-size: 20px">{{ tourTitle }}</strong>
+      <p style="margin: 8px 0 16px; font-size: 16px; line-height: 1.45">{{ tourText }}</p>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="font-size: 14px; color: #52607a; margin-right: auto">{{ count }}</span>
+        <button onClick="{{ skip }}" style="height: 44px; padding: 0 10px; background: none; border: 0; color: #52607a; font-size: 15px">Skip</button>
+        <button onClick="{{ back }}" style="height: 44px; padding: 0 14px; background: #ffffff; border: 1px solid #9aa6b8; border-radius: 4px; color: #14213d; font-size: 15px">Back</button>
+        <button onClick="{{ next }}" style="height: 44px; padding: 0 18px; background: #1747b8; border: 0; border-radius: 4px; color: #ffffff; font-size: 15px; font-weight: 600">{{ nextLabel }}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tour: 1, ran: false, r4: 200, tab: 'Steps' }; }
+  renderVals() {
+    const s = this.state;
+    const vd = 5 * s.r4 / (100 + s.r4);
+    const rth = 200 / 3 + 100 * s.r4 / (100 + s.r4);
+    const ua = (vd - 10 / 3) / (rth + 100) * 1e6;
+    const current = (Math.abs(ua) < 0.05 ? '0.0' : ua.toFixed(1)) + ' \u00b5A';
+    const parts = [
+      ['Resistor', 'M0 12h9l3-7 5 14 5-14 5 14 5-14 3 7h9'],
+      ['Capacitor', 'M0 12h19M19 3v18M25 3v18M25 12h19'],
+      ['Inductor', 'M0 12h7c0-9 10-9 10 0c0-9 10-9 10 0c0-9 10-9 10 0h7'],
+      ['DC source', 'M0 12h13M31 12h13M13 12a9 9 0 1018 0a9 9 0 10-18 0M19 12h6M22 9v6'],
+      ['Sine source', 'M0 12h13M31 12h13M13 12a9 9 0 1018 0a9 9 0 10-18 0M17 12q2.5-6 5 0t5 0'],
+      ['Ground', 'M22 2v10M12 12h20M16 17h12M20 22h4'],
+      ['Diode', 'M0 12h16M16 4v16l13-8zM29 4v16M29 12h15'],
+      ['Transistor', 'M0 12h16M16 3v18M16 9l14-7M16 15l14 7'],
+      ['Op-amp', 'M12 2v20l20-10zM0 7h12M0 17h12M32 12h12'],
+      ['Voltmeter', 'M0 12h13M31 12h13M13 12a9 9 0 1018 0a9 9 0 10-18 0M18 8l4 8 4-8'],
+      ['Ammeter', 'M0 12h13M31 12h13M13 12a9 9 0 1018 0a9 9 0 10-18 0M18 16l4-8 4 8M20 13h4']
+    ].map((p) => ({ name: p[0], d: p[1] }));
+    const values = [200, 201, 210].map((n) => ({
+      label: n + ' \u03a9', on: s.r4 === n,
+      pick: () => this.setState({ r4: n, ran: false }),
+      style: 'height:36px;padding:0 12px;border-radius:4px;font-size:15px;border:1px solid ' + (s.r4 === n ? '#1747b8;background:#1747b8;color:#ffffff' : '#9aa6b8;background:#ffffff;color:#14213d')
+    }));
+    const tabs = ['Steps', 'Readings', 'Explain'].map((t) => ({
+      label: t, on: s.tab === t, pick: () => this.setState({ tab: t }),
+      style: 'flex:1;height:52px;border:0;border-bottom:3px solid ' + (s.tab === t ? '#1747b8' : 'transparent') + ';background:none;color:#14213d;font-size:16px;font-weight:' + (s.tab === t ? '700' : '500')
+    }));
+    const T = [
+      ['Add parts from here', 'Click a part to put it on the pad. Then drag from one terminal to another to wire it.', [0, 64, 220, 704], [236, 150], 'Steps'],
+      ['Change a value', 'Select a part to set its value. Try changing R4, the unknown arm of the bridge.', [770, 483, 190, 110], [420, 430], 'Steps'],
+      ['Run the circuit', 'The simulator solves the circuit and puts the result on the meters.', [824, 68, 172, 56], [656, 140], 'Steps'],
+      ['Predict, then compare', 'Write down what you expect before you run. The simulated reading appears underneath.', [1006, 64, 360, 704], [660, 190], 'Readings'],
+      ['Stuck? Read the manual', 'It has the theory and the procedure, and your wiring stays as you left it.', [856, 8, 248, 48], [800, 76], 'Steps']
+    ];
+    const on = s.tour > 0;
+    const step = T[(on ? s.tour : 1) - 1];
+    const go = (n) => this.setState(n > 0 && n <= T.length ? { tour: n, tab: T[n - 1][4] } : { tour: 0, tab: 'Steps' });
+    return {
+      parts, values, tabs, r4: s.r4, ran: s.ran, current,
+      reading: s.ran ? current : 'not run yet',
+      note: s.ran ? (s.r4 === 200 ? 'Zero current: the bridge is balanced.' : 'R4 is above balance, so current flows through the galvanometer.') : 'Press Run circuit to fill this in.',
+      isSteps: s.tab === 'Steps', isReadings: s.tab === 'Readings', isExplain: s.tab === 'Explain',
+      run: () => this.setState({ ran: true, tab: 'Readings' }),
+      reset: () => this.setState({ ran: false, r4: 200, tab: 'Steps' }),
+      touring: on, tourTitle: step[0], tourText: step[1], count: 'Step ' + (on ? s.tour : 1) + ' of ' + T.length,
+      nextLabel: s.tour === T.length ? 'Start experimenting' : 'Next',
+      spot: 'position:absolute;left:' + step[2][0] + 'px;top:' + step[2][1] + 'px;width:' + step[2][2] + 'px;height:' + step[2][3] + 'px;border:3px solid #e0a100;border-radius:6px;box-sizing:border-box;box-shadow:0 0 0 2000px rgba(20,33,61,0.55)',
+      card: 'position:absolute;left:' + step[3][0] + 'px;top:' + step[3][1] + 'px;width:320px;box-sizing:border-box;padding:20px;background:#ffffff;border-radius:6px;box-shadow:0 14px 40px rgba(20,33,61,0.35)',
+      startTour: () => go(1), next: () => go(s.tour + 1), back: () => go(Math.max(1, s.tour - 1)), skip: () => go(0)
+    };
+  }
+}
+</script>
+</body>
+</html>
