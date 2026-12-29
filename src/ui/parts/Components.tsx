@@ -3,6 +3,7 @@ import components from "../../labs/components";
 import { PartIcon } from "../bench/PartNode";
 import { hrefOf } from "../links";
 import { Mark } from "../Logo";
+import { startTour } from "../tour";
 import { ColourCode } from "./ColourCode";
 import { PAGES } from "./content";
 import { ITEMS, usedIn, type Item } from "./list";
@@ -63,7 +64,7 @@ function Page({ item }: { item: Item }) {
     <article className="part-page">
       <h1>{item.name}</h1>
       {!content.reviewed && <p className="draft" role="note">Draft, not yet checked</p>}
-      <div className="pictures">
+      <div className="pictures" data-tour="part">
         <Photo item={item} />
         {item.symbol && (
           <figure className="symbol">
@@ -73,7 +74,7 @@ function Page({ item }: { item: Item }) {
         )}
       </div>
       {item.id === "resistor" && <ColourCode />}
-      <div className="text" data-tour="part">
+      <div className="text">
         <Suspense fallback={<p>Loading the page…</p>}>
           <PartText content={content} />
         </Suspense>
@@ -125,6 +126,7 @@ export function TryBench({ item }: { item: string }) {
           <a href={partHref(item)} title="Back to the component">{chosen.name}</a>
         </nav>
         <h1>Try the {chosen.name.toLowerCase()} on the bench</h1>
+        <button className="outline" onClick={startTour}>Show me around</button>
       </header>
       <main className="bench">
         <View key={item} selected={item} />

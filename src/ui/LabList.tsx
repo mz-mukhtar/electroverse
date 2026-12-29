@@ -17,7 +17,7 @@ const SYMBOLS: Record<string, ReactNode> = {
 export function LabList() {
   const groups = CATALOGUE.filter((g) => g.id && available(g).length);
   return (
-    <ul className="lablist">
+    <ul className="lablist" data-tour="labs">
       {groups.map((group) => {
         const count = available(group).length;
         return (

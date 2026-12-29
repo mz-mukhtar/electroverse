@@ -41,3 +41,5 @@ main.home > section + section { padding-bottom: 3.5rem; }
   .hero { padding: 2rem 0; }
   .demo { flex-basis: 100%; padding: 0.8rem; }
 }
+/* Room inside the guide's frame. */
+.pitch { padding: 0.75rem; margin: -0.75rem; }

@@ -50,6 +50,7 @@ it("has Home, Labs and About in the top bar", () => {
   expect(html.indexOf(">Home<")).toBeLessThan(html.indexOf(">Components<"));
   expect(html.indexOf(">Components<")).toBeLessThan(html.indexOf(">Labs<"));
   expect(html).toContain('<a href="#/labs" aria-current="page">Labs</a>');
+  expect(html).toContain("Show me around</button>");
 });
 
 describe("home page", () => {

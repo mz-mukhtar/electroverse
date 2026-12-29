@@ -8,6 +8,7 @@ import { LabsPage } from "./LabsPage";
 import { Components, TryBench } from "./parts/Components";
 import { parseRoute } from "./route";
 import { TopBar } from "./TopBar";
+import { openTour } from "./tour";
 
 function useHash() {
   const [hash, setHash] = useState(window.location.hash);
@@ -28,6 +29,12 @@ function useHash() {
 export function App() {
   const preview = new URLSearchParams(window.location.search).has("preview");
   const route = parseRoute(useHash(), preview);
+
+  // The guide, on a first visit to any page, once that page is drawn.
+  useEffect(() => {
+    const timer = setTimeout(openTour, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   function content() {
     if (route.page === "about") return <About />;

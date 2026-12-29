@@ -9,7 +9,7 @@ export function LabPage({ lab, preview }: { lab: string; preview: boolean }) {
       <a className="back" href="#/labs">All labs</a>
       <h1>{group.title}</h1>
       <p className="lede">{entries.length} {entries.length === 1 ? "experiment" : "experiments"}. {group.about}</p>
-      <ol className="rows">
+      <ol className="rows" data-tour="lab">
         {entries.map((entry, i) => {
           // "I-3: Wheatstone bridge" is numbered I-3; a title without one is counted.
           const [code, ...rest] = entry.title.split(": ");
