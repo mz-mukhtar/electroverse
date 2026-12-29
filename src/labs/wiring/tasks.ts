@@ -27,7 +27,7 @@ const lamps = (from: string): Wire[] => [[from, "L1.p"], ["L1.p", "L2.p"], ["S.N
 export const TASKS: WiringTask[] = [
   {
     id: "wiring-10",
-    title: "Task 10: One lamp, one switch",
+    title: "One lamp, one switch",
     objective: "Control one lamp with a single pole single throw (one-way) switch.",
     steps: [
       "Put the switch in the live wire, so that the lamp holder is dead when the switch is off.",
@@ -38,7 +38,7 @@ export const TASKS: WiringTask[] = [
   },
   {
     id: "wiring-11",
-    title: "Task 11: Two lamps from two places",
+    title: "Two lamps from two places",
     objective: "Control two lamps together from two places with two two-way switches.",
     steps: [
       "System I: neutral to the lamp shells, live to the common terminal of SW1, the two travellers between the switches, and the common terminal of SW2 to the lamp bases.",
@@ -62,7 +62,7 @@ export const TASKS: WiringTask[] = [
   },
   {
     id: "wiring-12",
-    title: "Task 12: Two lamps from three places",
+    title: "Two lamps from three places",
     objective: "Control two lamps from three places with two two-way switches and one intermediate switch.",
     steps: [
       "Live goes to the common terminal of SW1 and neutral to the lamps.",
@@ -85,7 +85,7 @@ export const TASKS: WiringTask[] = [
   },
   {
     id: "wiring-13",
-    title: "Task 13: Two lamps from four places",
+    title: "Two lamps from four places",
     objective: "Control two lamps from four places with two two-way and two intermediate switches.",
     steps: [
       "Wire it as for three places, with a second intermediate switch between SW2 and SW4.",

@@ -6,8 +6,8 @@ export interface Section {
 }
 
 /** What to read before starting: the aim and the steps. No expected readings. */
-export function Manual({ aim, source, about, sections, start }: {
-  aim?: string; source?: string; about?: string; sections: Section[]; start: string;
+export function Manual({ aim, about, sections, start }: {
+  aim?: string; about?: string; sections: Section[]; start: string;
 }) {
   return (
     <Reading sections={[]}>
@@ -17,7 +17,6 @@ export function Manual({ aim, source, about, sections, start }: {
           <p>{aim}</p>
         </>
       )}
-      {source && <p><small>From: {source}</small></p>}
       {about && <p><small>{about}</small></p>}
       {sections.length > 0 && <h2>Steps</h2>}
       {sections.map((section, i) => (

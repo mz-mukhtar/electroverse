@@ -8,7 +8,7 @@ import "./comms.css";
 import { BerPlot, Constellation, short } from "./Plots";
 
 export const id = "comms";
-export const title = "Communications";
+export const title = "Communication Systems";
 export const experiments: LabExperiment[] = [
   { id: "comms-bpsk", title: "BPSK bit error rate", objective: "Compare the simulated bit error rate of BPSK with theory." },
 ];

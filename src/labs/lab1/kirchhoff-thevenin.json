@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab1-2",
-  "title": "I-2: KVL, KCL, Thevenin and Norton",
+  "title": "KVL, KCL, Thevenin and Norton",
   "objective": "Verify Kirchhoff's laws and find the Thevenin and Norton equivalents of a network.",
   "source": "Lab I, Exercise II, figures 3 and 4",
   "setups": [

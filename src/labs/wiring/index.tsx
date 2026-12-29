@@ -5,7 +5,7 @@ import { WiringBoard, WiringDrawing } from "./Board";
 import { TASKS } from "./tasks";
 
 export const id = "wiring";
-export const title = "Workshop I: lamp wiring";
+export const title = "Building Wiring";
 export const experiments = TASKS;
 
 export const View = ({ selected, tab = "manual" }: { selected?: string; tab?: ViewTab }) => {

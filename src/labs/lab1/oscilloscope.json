@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab1-4",
-  "title": "I-4: The cathode ray oscilloscope",
+  "title": "The cathode ray oscilloscope",
   "objective": "Measure voltage, time, phase and frequency with an oscilloscope.",
   "source": "Lab I, Exercise IV",
   "setups": [

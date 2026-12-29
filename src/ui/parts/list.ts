@@ -39,4 +39,4 @@ export const ITEMS: Item[] = [
 
 export const usedIn = (item: Item) => circuits()
   .filter((e) => e.setups.some(item.uses))
-  .map(({ lab, id, title }) => ({ lab, id, code: title.split(":")[0] }));
+  .map(({ lab, id, title }) => ({ lab, id, title }));

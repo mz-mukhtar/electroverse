@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import type { Lab, LabView, PageTab } from "../../core/experiment";
-import { CATALOGUE } from "../catalogue";
+import { groupOf } from "../catalogue";
 import { hrefOf } from "../links";
 import { Mark } from "../Logo";
 import { startTour } from "../tour";
@@ -17,7 +17,7 @@ const TABS: [PageTab, string][] = [["manual", "Manual"], ["experiment", "Experim
 export function ExperimentPage({ lab, experiment, tab, preview }: {
   lab: Lab; experiment: string; tab: PageTab; preview: boolean;
 }) {
-  const group = CATALOGUE.find((g) => g.id === lab.id)!;
+  const group = groupOf(lab.id)!;
   const open = group.entries.filter((e) => preview || !e.coming);
   const at = open.findIndex((e) => e.id === experiment);
   const entry = open[at];
@@ -28,25 +28,22 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
   if (tab === "experiment" && !visited) setVisited(true);
   const View: LabView = lab.View;
 
-  // Each arrow says where it goes: "‹ I-2", with the whole title in its tooltip.
+  // Each arrow has the title of where it goes in its tooltip.
   const beside = (other: typeof previous, word: "Previous" | "Next") => {
     if (!other) return null;
-    const code = other.title.includes(":") ? other.title.split(":")[0] : word;
     return (
-      <a className="step" href={hrefOf(lab.id, other.id, tab)} aria-label={`${word}: ${other.title}`} title={`${word}: ${other.title}`}>
-        {word === "Previous" ? `‹ ${code}` : `${code} ›`}
+      <a className="step" href={hrefOf(other.lab!, other.id, tab)} aria-label={`${word}: ${other.title}`} title={`${word}: ${other.title}`}>
+        {word === "Previous" ? "‹" : "›"}
       </a>
     );
   };
-  // "Lab I: circuits and measurements" is just "Lab I" here.
-  const short = group.title.split(":")[0];
 
   return (
     <>
       <header className="exbar">
         <nav className="trail" aria-label="Breadcrumb">
           <a href="#/" aria-label="ElectroVerse home"><Mark /></a>
-          <a href={hrefOf(lab.id)} title="Back to the lab">{short}</a>
+          <a href={hrefOf(group.id!)} title="Back to the lab">{group.title}</a>
         </nav>
         {beside(previous, "Previous")}
         <h1 title={entry.title}>{entry.title}</h1>
@@ -71,8 +68,8 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
             </Suspense>
           )}
           <nav className="pager" aria-label="Previous and next experiment">
-            {previous ? <a href={hrefOf(lab.id, previous.id)}>← Previous: {previous.title}</a> : <span />}
-            {next && <a href={hrefOf(lab.id, next.id)}>Next: {next.title} →</a>}
+            {previous ? <a href={hrefOf(previous.lab!, previous.id)}>← Previous: {previous.title}</a> : <span />}
+            {next && <a href={hrefOf(next.lab!, next.id)}>Next: {next.title} →</a>}
           </nav>
           <footer>Device models are generic and nothing was measured on hardware.</footer>
         </main>

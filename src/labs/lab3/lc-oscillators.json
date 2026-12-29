@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab3-6",
-  "title": "III-6: LC oscillators",
+  "title": "LC oscillators",
   "objective": "Study Colpitts and Hartley oscillators.",
   "source": "Lab III, Experiment 6, figures 2 to 4",
   "setups": [

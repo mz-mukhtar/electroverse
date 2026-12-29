@@ -96,12 +96,12 @@ function Page({ item }: { item: Item }) {
       </div>
       <div className="next">
         {tried && <a className="button" href={partHref(item.id, true)}>Try it on the bench</a>}
-        <p className="used">
-          {used.length ? "Used in " : "Not used in an experiment yet."}
-          {used.map((e, i) => (
-            <span key={e.id}>{i > 0 && ", "}<a href={hrefOf(e.lab, e.id)}>{e.code}</a></span>
-          ))}
-        </p>
+        {used.length ? (
+          <details className="used" open={used.length <= 4}>
+            <summary>Used in {used.length} {used.length === 1 ? "experiment" : "experiments"}</summary>
+            <ul>{used.map((e) => <li key={e.id}><a href={hrefOf(e.lab, e.id)}>{e.title}</a></li>)}</ul>
+          </details>
+        ) : <p className="used">Not used in an experiment yet.</p>}
       </div>
     </article>
   );

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab3-2",
-  "title": "III-2: Feedback amplifiers",
+  "title": "Feedback amplifiers",
   "objective": "Measure how negative feedback changes gain, resistance and bandwidth.",
   "source": "Lab III, Experiment 2, figures 9 and 10",
   "setups": [

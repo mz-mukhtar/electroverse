@@ -53,10 +53,8 @@ table { border-collapse: collapse; margin: 1rem 0; background: var(--surface); }
 caption { text-align: left; font-weight: 700; }
 th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
 .list { list-style: none; padding: 0; }
-.list li { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
-.list small { flex-basis: 100%; padding-left: 6.1rem; }
-.status { min-width: 5.5rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
-.status.ready { color: var(--ink); }
+.list li { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); }
+.list small { flex-basis: 100%; }
 .note { border-left: 4px solid var(--warning); background: var(--surface); padding: 0.3rem 0.8rem; }
 footer { margin-top: 2rem; font-size: 0.85rem; color: var(--muted); }
 pre { white-space: pre-wrap; font-size: 0.8rem; }
@@ -88,7 +86,6 @@ main.lab h1, main.labs h1 { margin: 0.75rem 0 0.4rem; font-size: 2.75rem; font-w
 .rows { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
 .rows li { border-bottom: 1px solid var(--rule); }
 .rows a { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.1rem 0.6rem; color: var(--ink); }
-.rows .code { min-width: 3.5rem; font-size: 1.5rem; font-weight: 700; color: var(--lead); white-space: nowrap; }
 .rows .what { flex: 1 1 20rem; }
 .rows strong { display: block; font-size: 1.3125rem; font-weight: 600; }
 .rows .what span { color: var(--muted); }
@@ -97,10 +94,11 @@ main.home { max-width: 73rem; margin: 0 auto; padding: 0 3rem; }
 main.home footer, main.lab footer, main.labs footer { border-top: 1px solid var(--rule); padding: 1.4rem 0; }
 @media (max-width: 40rem) { main.home, main.lab, main.labs { padding-left: 1rem; padding-right: 1rem; } }
 .planned { margin-top: 2rem; }
+.planned h2 { margin: 1.1rem 0 0.2rem; font-size: 1.125rem; }
+.planned p { margin: 0; color: var(--muted); }
 .planned summary { cursor: pointer; font-weight: 700; }
 /* React Flow declares "light dark" for itself, which would follow the computer's theme. */
 .react-flow { color-scheme: light; --xy-background-color: var(--surface); }
-@media (max-width: 32rem) { .list small { padding-left: 0; } }
 /* The experiment pages' own slim header. */
 .exbar { display: flex; align-items: center; gap: 1rem; box-sizing: border-box; height: 4rem; padding: 0 1.25rem; background: var(--surface); border-bottom: 1px solid var(--line); }
 .exbar .trail { display: flex; align-items: center; gap: 1.25rem; margin: 0; flex-wrap: nowrap; white-space: nowrap; font-weight: 600; }

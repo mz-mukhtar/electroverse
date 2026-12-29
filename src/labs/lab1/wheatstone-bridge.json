@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab1-3",
-  "title": "I-3: Resistance measurement with a Wheatstone bridge",
+  "title": "Resistance measurement with a Wheatstone bridge",
   "objective": "Balance a DC bridge and find how sensitive it is to a small change in one arm.",
   "source": "Lab I, Exercise III, figure 2",
   "setups": [

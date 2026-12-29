@@ -1,6 +1,6 @@
 import type { PageTab } from "../core/experiment";
 import components from "../labs/components";
-import { CATALOGUE } from "./catalogue";
+import { groupOf } from "./catalogue";
 import { ITEMS } from "./parts/list";
 
 const TRIED = new Set(components.experiments.map((e) => e.id));
@@ -31,9 +31,9 @@ export function parseRoute(hash: string, preview: boolean): Route {
 
   const [lab, experiment, tab] = parts[0] === "labs" ? parts.slice(1) : parts;
   if (!lab) return { page: "labs" };
-  const group = CATALOGUE.find((g) => g.id === lab);
+  const group = groupOf(lab);
   if (!group) return { page: "labs" };
-  const entry = group.entries.find((e) => e.id === experiment);
+  const entry = group.entries.find((e) => e.id === experiment && e.lab === lab);
   if (!entry || (entry.coming && !preview)) return { page: "lab", lab };
   return { page: "experiment", lab, experiment: entry.id, tab: tab === "experiment" || tab === "solution" ? tab : "manual" };
 }

@@ -9,7 +9,7 @@ import { HEADINGS, PAGES } from "../src/ui/parts/content";
 import { ITEMS, usedIn } from "../src/ui/parts/list";
 import { parseRoute } from "../src/ui/route";
 
-const codes = (id: string) => usedIn(ITEMS.find((i) => i.id === id)!).map((e) => e.code);
+const users = (id: string) => usedIn(ITEMS.find((i) => i.id === id)!).map((e) => e.id);
 
 describe("components and equipment", () => {
   it("lists seven components and five pieces of equipment", () => {
@@ -26,13 +26,13 @@ describe("components and equipment", () => {
   });
 
   it("works out which experiments use each from their circuits", () => {
-    expect(codes("resistor")).toEqual(expect.arrayContaining(["I-1", "I-2", "I-3"]));
-    expect(codes("inductor")).toEqual(expect.arrayContaining(["I-5", "I-6", "III-6"]));
-    expect(codes("inductor")).not.toContain("I-1");
-    expect(codes("op-amp")).toEqual(expect.arrayContaining(["III-4", "III-5", "V-3"]));
-    expect(codes("transistor")).toContain("V-1");
-    expect(codes("oscilloscope")).toContain("I-4");
-    for (const item of ITEMS) expect(codes(item.id).length, item.id).toBeGreaterThan(0);
+    expect(users("resistor")).toEqual(expect.arrayContaining(["lab1-1", "lab1-2", "lab1-3"]));
+    expect(users("inductor")).toEqual(expect.arrayContaining(["lab1-5", "lab1-6", "lab3-6"]));
+    expect(users("inductor")).not.toContain("lab1-1");
+    expect(users("op-amp")).toEqual(expect.arrayContaining(["lab3-4", "lab3-5", "V-3"]));
+    expect(users("transistor")).toContain("V-1");
+    expect(users("oscilloscope")).toContain("lab1-4");
+    for (const item of ITEMS) expect(users(item.id).length, item.id).toBeGreaterThan(0);
   });
 
   it("reads a resistor's colour code", () => {
@@ -68,7 +68,7 @@ describe("components and equipment", () => {
   it("shows a symbol, the draft label and the uses on a component's page", () => {
     const html = renderToStaticMarkup(createElement(Components, { item: "resistor" }));
     for (const text of ["Draft, not yet checked", "Its symbol in a circuit", "Read the colour code",
-                        'href="#/components/resistor/try">Try it on the bench</a>', 'href="#/labs/lab1/lab1-3">I-3</a>'])
+                        'href="#/components/resistor/try">Try it on the bench</a>', 'href="#/labs/lab1/lab1-3">Resistance measurement with a Wheatstone bridge</a>'])
       expect(html).toContain(text);
     expect(html).toContain('src="/photos/resistor.jpg"');
     const meter = renderToStaticMarkup(createElement(Components, { item: "multimeter" }));

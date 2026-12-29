@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab2-7",
-  "title": "II-7: Frequency response of a transistor amplifier",
+  "title": "Frequency response of a transistor amplifier",
   "objective": "Plot gain and phase from 10 Hz to 1 MHz with and without a capacitor from collector to base.",
   "source": "Lab II, Experiment 7, figure 3(a)",
   "setups": [

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "V-1",
-  "title": "V-1: Discrete digital circuits",
+  "title": "Discrete digital circuits",
   "objective": "Study a transistor inverter, a Schmitt trigger and monostable and astable multivibrators.",
   "source": "Lab V, Experiment 1, figures 5, 7, 9 and 10",
   "setups": [

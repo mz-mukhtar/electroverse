@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab2-3",
-  "title": "II-3: Rectifiers, filters and regulation",
+  "title": "Rectifiers, filters and regulation",
   "objective": "Build half-wave, full-wave and bridge rectifiers, filter them and regulate with a zener diode.",
   "source": "Lab II, Experiment 3, figures 1, 2, 3 and 10",
   "setups": [

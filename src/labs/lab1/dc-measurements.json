@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab1-1",
-  "title": "I-1: DC measurements and resistor colour code",
+  "title": "DC measurements and resistor colour code",
   "objective": "Use meters to measure current and voltage, and read resistor colour codes.",
   "source": "Lab I, Exercise I, figures 1 and 2",
   "setups": [

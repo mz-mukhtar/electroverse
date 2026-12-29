@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab1-5",
-  "title": "I-5: Transients in RC and RL circuits",
+  "title": "Transients in RC and RL circuits",
   "objective": "Study the charging of a capacitor and the response of an RL circuit.",
   "source": "Lab I, Exercise V",
   "setups": [

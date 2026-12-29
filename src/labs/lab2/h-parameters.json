@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab2-6",
-  "title": "II-6: Transistor as an amplifier (h-parameters)",
+  "title": "Transistor as an amplifier (h-parameters)",
   "objective": "Find h-parameters and the input and output resistance, voltage gain and current gain.",
   "source": "Lab II, Experiment 6, figures 2 and 6",
   "setups": [

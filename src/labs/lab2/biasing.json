@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab2-5",
-  "title": "II-5: Transistor biasing and stability",
+  "title": "Transistor biasing and stability",
   "objective": "Compare divider bias with base-resistor bias and measure the amplifier's swing.",
   "source": "Lab II, Experiment 5, figures 4 and 5",
   "setups": [

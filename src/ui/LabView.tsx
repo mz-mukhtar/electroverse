@@ -102,7 +102,7 @@ export function ExperimentContent({ lab, experiment, tab }: { lab: string; exper
         <WrittenManual lab={lab} id={experiment.id} note={experiment.note && <Note text={experiment.note} />}
                        circuit={drawn(experiment, CONTENT[experiment.id]).map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
       ) : (
-        <Manual aim={experiment.objective} source={experiment.source}
+        <Manual aim={experiment.objective}
                 sections={experiment.setups.map((s) => ({ title: s.title, steps: s.steps }))}
                 start={hrefOf(lab, experiment.id, "experiment")} />
       )}

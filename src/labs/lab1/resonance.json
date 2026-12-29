@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab1-6",
-  "title": "I-6: Series and parallel resonance",
+  "title": "Series and parallel resonance",
   "objective": "Find the resonant frequency, bandwidth and Q of series and parallel LC circuits.",
   "source": "Lab I, Exercise VI, figures 1 and 2",
   "setups": [

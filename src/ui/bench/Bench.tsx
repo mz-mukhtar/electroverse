@@ -40,7 +40,7 @@ export interface BenchProps {
   expected: ReactNode;
   /** Shown above the steps, where it cannot move the circuit. */
   note?: ReactNode;
-  /** A further view beside the circuit, such as V-3's counter. */
+  /** A further view beside the circuit, such as the converter's counter. */
   extra?: View;
 }
 

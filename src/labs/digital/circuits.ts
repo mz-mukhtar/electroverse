@@ -1,4 +1,4 @@
-// The logic of Lab V as DigitalJS circuits: data only, so that the lab's
+// The digital lab's logic as DigitalJS circuits: data only, so that the lab's
 // metadata can be loaded without loading DigitalJS.
 
 export interface LogicCircuit {

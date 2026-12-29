@@ -4,7 +4,6 @@ import { hrefOf } from "./links";
 
 /** A schematic symbol for each lab, drawn in a 56 by 36 box. */
 const SYMBOLS: Record<string, ReactNode> = {
-  divider: <path d="M28 0v5M22 5h12v10H22zM28 15v6M28 18h14M22 21h12v10H22zM28 31v5" />,
   lab1: <path d="M2 18h9l4-10 7 20 7-20 7 20 7-20 4 10h7" />,
   lab2: <path d="M2 18h18M20 7v22l18-11zM38 7v22M38 18h16" />,
   lab3: <path d="M16 3v30l26-15zM2 10h14M2 26h14M42 18h12" />,

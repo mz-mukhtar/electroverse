@@ -12,8 +12,8 @@ export function Home() {
         <div className="pitch" data-tour="home">
           <h1>Wire it, run it, and see why it reads that way.</h1>
           <p>
-            ElectroVerse is an electrical engineering lab in your browser. Its {count} experiments follow the course
-            lab manuals, so you can practise before the real bench or check your work after it.
+            ElectroVerse is an electrical engineering lab in your browser. With its {count} experiments you can
+            practise before the real bench, or check your work after it.
           </p>
           <div className="actions">
             <a className="button" href="#/components">Meet the components</a>

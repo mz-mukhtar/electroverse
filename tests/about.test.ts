@@ -37,6 +37,7 @@ it("says what it is, how it works, what is inside and who made it, in that order
     "What the results are, and are not", "Who made it",
   ]);
   expect(page).toContain("BSc thesis by Mahi and Dagim Getachew, Addis Ababa University.");
+  expect(page).toContain("follow the laboratory manuals of the School of Electrical and Computer Engineering, Addis Ababa");
 });
 
 it("keeps software and licences last, in one list that opens closed", () => {

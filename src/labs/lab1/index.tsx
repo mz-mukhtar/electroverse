@@ -9,7 +9,7 @@ import resonance from "./resonance.json";
 import bridge from "./wheatstone-bridge.json";
 
 export const id = "lab1";
-export const title = "Lab I: circuits and measurements";
+export const title = "Circuit Basics";
 export const experiments = [
   dc, kirchhoff, bridge, oscilloscope, transients, resonance, waveforms,
 ] as unknown as Experiment[] // checked by tests;

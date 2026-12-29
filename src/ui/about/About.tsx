@@ -35,9 +35,8 @@ export function About() {
 
       <h2>What it is, and who it is for</h2>
       <p>
-        ElectroVerse is a virtual laboratory for electrical engineering students. It follows the course lab manuals,
-        so that you can prepare for a session at the real bench, or check your work after one. It runs in a browser,
-        with no account.
+        ElectroVerse is a virtual laboratory for electrical engineering students. Use it to prepare for a session at
+        the real bench, or to check your work after one. It runs in a browser, with no account.
       </p>
 
       <h2>How an experiment works</h2>
@@ -91,6 +90,10 @@ export function About() {
 
       <h2>Who made it</h2>
       <p>BSc thesis by Mahi and Dagim Getachew, Addis Ababa University.</p>
+      <p>
+        The experiments follow the laboratory manuals of the School of Electrical and Computer Engineering, Addis Ababa
+        University.
+      </p>
 
       <details className="software">
         <summary>Software and licences</summary>

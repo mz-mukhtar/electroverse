@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab1-7",
-  "title": "I-7: Periodic waveforms",
+  "title": "Periodic waveforms",
   "objective": "Measure the peak, RMS and average values of common waveforms.",
   "source": "Lab I, Exercise VII, figure 8",
   "setups": [

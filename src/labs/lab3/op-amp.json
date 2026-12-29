@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab3-4",
-  "title": "III-4: Operational amplifiers",
+  "title": "Operational amplifiers",
   "objective": "Study inverting, summing, non-inverting and integrating amplifiers and the open-loop gain of an LM741.",
   "source": "Lab III, Experiment 4, figures 11 to 15",
   "setups": [

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab3-1",
-  "title": "III-1: Complementary push-pull amplifier",
+  "title": "Complementary push-pull amplifier",
   "objective": "Study the bias, gain and crossover distortion of a push-pull amplifier.",
   "source": "Lab III, Experiment 1, figure 3",
   "setups": [

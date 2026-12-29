@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab2-2",
-  "title": "II-2: Diode and zener characteristics",
+  "title": "Diode and zener characteristics",
   "objective": "Measure the characteristics of a 1N4001 and observe a zener diode on the oscilloscope.",
   "source": "Lab II, Experiment 2, figures 5 and 7",
   "setups": [

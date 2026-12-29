@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab2-1",
-  "title": "II-1: Basic measurements",
+  "title": "Basic measurements",
   "objective": "Measure DC and AC voltages, currents, frequency response and input and output resistance.",
   "source": "Lab II, Experiment 1, figure 6",
   "setups": [

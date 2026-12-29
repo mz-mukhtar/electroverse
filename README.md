@@ -12,9 +12,8 @@ students who want to prepare for a session at the real bench, or check their wor
 
 ## Features
 
-- **29 experiments in 7 groups.** Lab I: circuits and measurements (7). Lab II: devices and amplifiers (7). Lab III:
-  amplifiers, op-amps and oscillators (6). Lab V: digital circuits (3). Workshop I: lamp wiring (4). Communications:
-  bit error rate (1). A voltage divider to start with (1).
+- **29 experiments in 6 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
+  Digital Electronics (3), Building Wiring (4) and Communication Systems (1).
 - **Three tabs for each experiment.** *Manual* has the aim, theory and steps. *Experiment* is the bench, where you
   wire, change and run the circuit. *Solution* has the worked answer, hidden until you ask for it.
 - **12 component and equipment pages.** 7 components, from resistor to op-amp, and 5 pieces of equipment: oscilloscope,
@@ -112,10 +111,10 @@ allowed part types and numeric values only.
 
 These parts do not use ngspice:
 
-- **Logic circuits** in Lab V are simulated in the browser by DigitalJS, as ideal logic levels. The analogue circuits in
-  Lab V do use ngspice.
-- **Lamp wiring** follows what is connected to what, with its own check in the browser.
-- **Bit error rate** in Communications is computed in the browser in TypeScript.
+- **Logic circuits** in Digital Electronics are simulated in the browser by DigitalJS, as ideal logic levels. Its
+  analogue circuits do use ngspice.
+- **Building Wiring** follows what is connected to what, with its own check in the browser.
+- **Bit error rate** in Communication Systems is computed in the browser in TypeScript.
 - **The instruments on the equipment pages** are teaching illustrations, drawn from their settings.
 
 ## Project structure

@@ -9,7 +9,7 @@ import supply from "./power-supply.json";
 import transistors from "./transistor-characteristics.json";
 
 export const id = "lab2";
-export const title = "Lab II: devices and amplifiers";
+export const title = "Diodes and Transistors";
 export const experiments = [
   basic, diodes, supply, transistors, biasing, hparameters, response,
 ] as unknown as Experiment[]; // checked by tests

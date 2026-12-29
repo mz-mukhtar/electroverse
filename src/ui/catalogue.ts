@@ -29,34 +29,38 @@ export interface Group {
 
 export const LABS: Lab[] = [divider, lab1, lab2, lab3, digital, wiring, comms];
 
-const built = (lab: Lab, about: string): Group => ({
-  id: lab.id,
-  title: lab.title,
+/** A group named after its first lab. A second lab's experiments follow, under their own addresses. */
+const built = (about: string, ...labs: Lab[]): Group => ({
+  id: labs[0].id,
+  title: labs[0].title,
   about,
-  entries: lab.experiments.map((e) => ({ id: e.id, title: e.title, aim: e.objective, lab: lab.id, coming: e.coming })),
+  entries: labs.flatMap((lab) =>
+    lab.experiments.map((e) => ({ id: e.id, title: e.title, aim: e.objective, lab: lab.id, coming: e.coming }))),
 });
 
 const planned = (title: string, prefix: string, coming: string, names: string[]): Group => ({
   title,
   about: coming,
-  entries: names.map((name, i) => ({ id: `${prefix}-${i + 1}`, title: `${prefix}-${i + 1}: ${name}`, coming })),
+  entries: names.map((name, i) => ({ id: `${prefix}-${i + 1}`, title: name, coming })),
 });
 
-/** In the order the labs are shown; the voltage divider, an example, comes after them. */
+/** In the order the labs are shown. The voltage divider, an example, ends the first. */
 export const CATALOGUE: Group[] = [
-  built(lab1, "Meters, Kirchhoff's laws, bridges, the oscilloscope, transients and resonance."),
-  built(lab2, "Diodes, rectifiers, transistors, biasing and frequency response."),
-  built(lab3, "Push-pull, feedback and differential amplifiers, op-amps and oscillators."),
-  built(digital, "Transistor switching, gates, flip-flops and a digital to analog converter."),
-  built(wiring, "Switching lamps from one, two, three and four places."),
-  built(comms, "Bits sent through a noisy channel."),
-  built(divider, "A first circuit: two resistors and a source."),
-  planned("Electrical machines", "M", "Machine and transformer models are not built yet.", [
+  built("Meters, Kirchhoff's laws, bridges, the oscilloscope, transients and resonance.", lab1, divider),
+  built("Diodes, rectifiers, transistors, biasing and frequency response.", lab2),
+  built("Push-pull, feedback and differential amplifiers, op-amps and oscillators.", lab3),
+  built("Transistor switching, gates, flip-flops and a digital to analog converter.", digital),
+  built("Switching lamps from one, two, three and four places.", wiring),
+  built("Bits sent through a noisy channel.", comms),
+  planned("Electrical Machines", "M", "Machine and transformer models are not built yet.", [
     "Single-phase transformer tests", "Three-phase transformer tests", "Transformer connection groups",
     "Parallel operation of transformers", "Three-phase induction motor", "Induction motor tests",
     "Induction motor starting", "Induction motor no-load, short-circuit and load tests",
     "DC generator tests", "Parallel operation of DC generators", "DC motor tests",
   ]),
 ];
+
+/** The group a lab's experiments are shown in. */
+export const groupOf = (lab: string) => CATALOGUE.find((g) => g.id === lab || g.entries.some((e) => e.lab === lab));
 
 export const available = (group: Group) => group.entries.filter((e) => !e.coming);

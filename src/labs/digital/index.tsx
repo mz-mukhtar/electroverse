@@ -15,19 +15,19 @@ const discreteCircuits = discrete as unknown as Experiment; // checked by tests
 const ladders = dac as unknown as Experiment;
 
 export const id = "digital";
-export const title = "Lab V: digital circuits";
+export const title = "Digital Electronics";
 export const experiments: LabExperiment[] = [
   { id: "V-1", title: discrete.title, objective: discrete.objective },
-  { id: "V-2", title: "V-2: NAND gates and flip-flops", objective: "Try the logic of the 7400 and 7474 circuits." },
-  { id: "V-3", title: "V-3: 4-bit digital to analog converter", objective: dac.objective },
+  { id: "V-2", title: "NAND gates and flip-flops", objective: "Try the logic of the 7400 and 7474 circuits." },
+  { id: "V-3", title: "4-bit digital to analog converter", objective: dac.objective },
   {
     id: "V-1-slow",
-    title: "V-1: Astable with 470 µF and 150 µF",
+    title: "Astable with 470 µF and 150 µF",
     coming: "The simulated periods are irregular, and there is no calculation or board reading to check them against.",
   },
   {
     id: "V-2-timing",
-    title: "V-2: Schmitt trigger and astable with gates, 74121/74122 and 555 circuits",
+    title: "Schmitt trigger and astable with gates, 74121/74122 and 555 circuits",
     coming: "They depend on the chips' voltage thresholds and timing. There are no 7400, 4011, 74122 or 555 " +
       "models for ngspice here, and DigitalJS has no voltages or capacitors.",
   },

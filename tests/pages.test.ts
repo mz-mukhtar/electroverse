@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { available, CATALOGUE, LABS } from "../src/ui/catalogue";
+import { available, CATALOGUE, groupOf, LABS } from "../src/ui/catalogue";
 import { CONTENT } from "../src/ui/experiment/content";
 import { ExperimentPage } from "../src/ui/experiment/ExperimentPage";
 import { Home } from "../src/ui/Home";
@@ -56,16 +56,15 @@ it("has Home, Labs and About in the top bar", () => {
 describe("home page", () => {
   const html = renderToStaticMarkup(createElement(Home));
 
-  it("has the steps, both ways in and every lab, the divider after them", () => {
+  it("has the steps, both ways in and every group of experiments", () => {
     for (const step of ["Read", "Predict", "Experiment", "Check"]) expect(html).toContain(`<h3>${step}</h3>`);
     expect(html).toContain('href="#/components">Meet the components</a>');
     expect(html).toContain('href="#/labs">Browse all labs</a>');
-    for (const lab of LABS) expect(html).toContain(`class="labrow" href="#/labs/${lab.id}"`);
-    expect(html.indexOf('href="#/labs/comms"')).toBeLessThan(html.indexOf('href="#/labs/divider"'));
+    for (const group of CATALOGUE.filter((g) => g.id)) expect(html).toContain(`class="labrow" href="#/labs/${group.id}"`);
   });
 
   it("counts the experiments from the catalogue", () => {
-    expect(html).toContain(`Its ${CATALOGUE.reduce((n, g) => n + available(g).length, 0)} experiments`);
+    expect(html).toContain(`With its ${CATALOGUE.reduce((n, g) => n + available(g).length, 0)} experiments`);
   });
 
   it("shows the divider with no reading of its own before the simulator answers", () => {
@@ -78,9 +77,19 @@ describe("home page", () => {
 describe("labs page", () => {
   const html = renderToStaticMarkup(createElement(LabsPage, { preview: false }));
 
-  it("lists the voltage divider after the labs, not as the place to start", () => {
-    expect(html.indexOf('href="#/labs/lab1"')).toBeLessThan(html.indexOf('href="#/labs/divider"'));
-    expect(html).not.toContain("Start here");
+  it("names the groups by subject, in order", () => {
+    expect(CATALOGUE.map((g) => g.title)).toEqual([
+      "Circuit Basics", "Diodes and Transistors", "Amplifiers and Oscillators", "Digital Electronics", "Building Wiring",
+      "Communication Systems", "Electrical Machines",
+    ]);
+  });
+
+  it("lists the voltage divider last in Circuit Basics, at its old address", () => {
+    expect(CATALOGUE[0].entries.at(-1)).toMatchObject({ id: "voltage-divider", lab: "divider", title: "Resistive voltage divider" });
+    expect(html).not.toContain("#/labs/divider");
+    const page = (lab: string) => renderToStaticMarkup(createElement(LabPage, { lab, preview: false }));
+    expect(page("lab1")).toContain('href="#/labs/divider/voltage-divider"');
+    expect(page("divider")).toBe(page("lab1"));
   });
 
   it("counts each lab's available experiments", () => {
@@ -91,9 +100,11 @@ describe("labs page", () => {
     const [before, planned] = html.split('<details class="planned">');
     expect(planned).toBeDefined();
     expect(html).not.toContain("<details class=\"planned\" open");
-    expect(before).not.toContain("Coming");
+    expect(before).not.toContain("Coming soon");
     const coming = entries.filter((e) => e.coming);
-    expect(count(planned, ">Coming<")).toBe(coming.length);
+    expect(planned).toContain(`Coming soon (${coming.length})`);
+    expect(planned).toContain("<h2>Electrical Machines</h2>");
+    for (const e of coming) expect(count(planned, `<span>${e.title}</span>`), e.title).toBe(1);
     expect(planned).not.toContain("<a ");
   });
 
@@ -108,9 +119,9 @@ it.each(CATALOGUE.filter((g) => g.id))("lists $title with a one-line aim each", 
   for (const entry of available(group)) {
     expect(entry.aim, entry.id).toBeTruthy();
     expect(entry.aim).not.toContain("\n");
-    expect(html).toContain(`href="#/labs/${group.id}/${entry.id}"`);
+    expect(html).toContain(`href="#/labs/${entry.lab}/${entry.id}"`);
   }
-  expect(html).not.toContain(">Coming<");
+  expect(html).not.toContain(">Coming soon<");
 });
 
 describe("experiment pages", () => {
@@ -126,7 +137,7 @@ describe("experiment pages", () => {
     expect(html).toContain(`href="#/labs/${lab}/${id}/solution" data-tour="solution">Solution</a>`);
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toContain('href="#/" aria-label="ElectroVerse home"');
-    expect(html).toContain(`href="#/labs/${lab}" title="Back to the lab"`);
+    expect(html).toContain(`href="#/labs/${groupOf(lab)!.id}" title="Back to the lab"`);
     // A written page loads on demand; the others show their aim and steps at once.
     expect(html).toContain(CONTENT[id] ? "Loading the manual" : "Go to the experiment");
     expect(html).not.toContain("Expected readings");
@@ -138,12 +149,12 @@ describe("experiment pages", () => {
     expect(middle).toContain('href="#/labs/lab1/lab1-3">Next');
     // The bench has no foot to the page: the header carries them too.
     const bench = show("lab1", "lab1-2", "experiment");
-    expect(bench).toContain(">‹ I-1</a>");
-    expect(bench).toContain(">I-3 ›</a>");
-    expect(bench).toContain('href="#/labs/lab1/lab1-1/experiment" aria-label="Previous: I-1');
-    expect(bench).toContain('href="#/labs/lab1/lab1-3/experiment" aria-label="Next: I-3');
+    expect(bench).toContain(">‹</a>");
+    expect(bench).toContain(">›</a>");
+    expect(bench).toContain('href="#/labs/lab1/lab1-1/experiment" aria-label="Previous: DC measurements');
+    expect(bench).toContain('href="#/labs/lab1/lab1-3/experiment" aria-label="Next: Resistance measurement');
     expect(show("lab1", "lab1-1", "manual")).not.toContain("Previous:");
-    // The planned Lab V entries are not steps on the way.
+    // The planned digital entries are not steps on the way.
     expect(show("digital", "V-3", "manual")).not.toContain("Next:");
   });
 

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab2-4",
-  "title": "II-4: Junction transistor characteristics",
+  "title": "Junction transistor characteristics",
   "objective": "Measure the output and input characteristics of a BC107.",
   "source": "Lab II, Experiment 4",
   "setups": [

@@ -8,7 +8,7 @@ import pushpull from "./push-pull.json";
 import rc from "./rc-oscillators.json";
 
 export const id = "lab3";
-export const title = "Lab III: amplifiers, op-amps and oscillators";
+export const title = "Amplifiers and Oscillators";
 export const experiments = [
   pushpull, feedback, differential, opamp, rc, lc,
 ] as unknown as Experiment[]; // checked by tests

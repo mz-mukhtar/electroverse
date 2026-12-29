@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab3-3",
-  "title": "III-3: The differential amplifier",
+  "title": "The differential amplifier",
   "objective": "Measure the bias, differential gain and common-mode rejection of an emitter-coupled pair.",
   "source": "Lab III, Experiment 3, figure 5",
   "setups": [

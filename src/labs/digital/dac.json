@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "V-3-ladders",
-  "title": "V-3: the resistor ladders",
+  "title": "The resistor ladders",
   "objective": "Design and test a 4-bit D/A converter.",
   "source": "Lab V, Experiment 3, figures 1 and 2",
   "setups": [

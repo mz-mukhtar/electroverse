@@ -77,6 +77,7 @@ export interface LabExperiment {
 export interface Experiment extends LabExperiment {
   formatVersion: 1;
   objective: string;
+  /** Where the circuits come from, for whoever maintains this file. It is not shown. */
   source: string;
   /** Shown to students above the experiment. */
   note?: string;

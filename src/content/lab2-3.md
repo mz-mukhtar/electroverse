@@ -98,7 +98,7 @@ In order: half-wave, half-wave with a capacitor, centre-tapped full-wave, bridge
 6. Set Rx to 0 and to 1 kΩ, then five values between. Record the current and the direct values of $e_1$ and $e_2$ each time.
 7. See whether the circuit still regulates at 6 V RMS. If not, find a source voltage at which it does.
 
-The manual also asks for the zener's reverse characteristic from 0 to 200 mA. Do that with the II-2 bench or by changing this one.
+The manual also asks for the zener's reverse characteristic from 0 to 200 mA. Do that on the bench of *Diode and zener characteristics*, or by changing this one.
 
 **To discuss:** Compare the measured ripple factors and direct values with your calculations. Is doubling C1 better than adding C2? Find $r_z$ from the zener characteristic, and $R_{oz}$ from a plot of $E_{2dc}$ against $I_2$.
 

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "lab3-5",
-  "title": "III-5: RC oscillators",
+  "title": "RC oscillators",
   "objective": "Study phase-shift and Wien bridge oscillators and a square-wave generator.",
   "source": "Lab III, Experiment 5, figures 5 to 14",
   "setups": [
