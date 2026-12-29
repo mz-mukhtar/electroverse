@@ -11,7 +11,8 @@
       "title": "Phase-shift network",
       "steps": [
         "Run the sweep and read gain and phase lead at the frequencies listed (f = ωRC / (2πRC)).",
-        "The manual's text prints R = 3.9 Ω and C = 10 F; its figures give 3.9 kΩ and 10 nF, used here."
+        "The manual's text prints R = 3.9 Ω and C = 10 F; its figures give 3.9 kΩ and 10 nF, used here.",
+        "Compared with the formula: these passive networks agree with it."
       ],
       "circuit": {
         "parts": [
@@ -359,7 +360,8 @@
       "id": "wien-net",
       "title": "Wien network",
       "steps": [
-        "Read gain and phase at 0.1, 0.5, 1, 2 and 10 times f0 = 4081 Hz."
+        "Read gain and phase at 0.1, 0.5, 1, 2 and 10 times f0 = 4081 Hz.",
+        "Compared with the formula: these passive networks agree with it."
       ],
       "circuit": {
         "parts": [
@@ -634,7 +636,8 @@
       "id": "wien-amp",
       "title": "Wien amplifier alone",
       "steps": [
-        "4 V peak to peak in gives 12 V peak to peak out (gain 3)."
+        "4 V peak to peak in gives 12 V peak to peak out (gain 3).",
+        "Compared with the formula: the gain of 3 agrees."
       ],
       "circuit": {
         "parts": [
@@ -888,7 +891,8 @@
       "title": "Phase-shift oscillator",
       "steps": [
         "The supplies switch on at t = 0 to start the oscillation. Read the frequency from the waveform.",
-        "Rf is variable (0 to 200 kΩ). Oscillation needs at least 29R = 113 kΩ; it opens at 120 kΩ."
+        "Rf is variable (0 to 200 kΩ). Oscillation needs at least 29R = 113 kΩ; it opens at 120 kΩ.",
+        "Compared with the formula: the frequency is slightly lower. The formula takes the op-amp as ideal; a real 741 has limited bandwidth, which adds phase lag, and its output clips."
       ],
       "circuit": {
         "parts": [
@@ -1223,7 +1227,8 @@
       "title": "Wien bridge oscillator",
       "steps": [
         "The supplies switch on at t = 0 to start the oscillation. Read the frequency from the waveform.",
-        "Gain 3 needs Rf = 11.2 kΩ; it opens at 12 kΩ so that the oscillation grows."
+        "Gain 3 needs Rf = 11.2 kΩ; it opens at 12 kΩ so that the oscillation grows.",
+        "Compared with the formula: the frequency is slightly lower. The formula takes the op-amp as ideal; a real 741 has limited bandwidth, which adds phase lag, and its output clips."
       ],
       "circuit": {
         "parts": [
@@ -1538,7 +1543,8 @@
       "title": "Square-wave generator",
       "steps": [
         "The supplies switch on at t = 0 to start the oscillation. Read the frequency from the waveform.",
-        "Vary Rf and find the lowest and highest frequency. The 741's slew rate rounds the edges above a few kHz."
+        "Vary Rf and find the lowest and highest frequency. The 741's slew rate rounds the edges above a few kHz.",
+        "Compared with the formula: 1 / (2 RfC ln 3) assumes the output switches instantly between equal positive and negative levels. The 741 takes time to swing (slew rate), which matters little at large Rf and a lot at 10 kΩ."
       ],
       "circuit": {
         "parts": [

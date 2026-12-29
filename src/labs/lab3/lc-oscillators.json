@@ -11,7 +11,8 @@
       "title": "DC operating point",
       "steps": [
         "The tank is connected; run the DC analysis.",
-        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "Compared with the formula: the bias agrees once R1 and R2 are swapped."
       ],
       "circuit": {
         "parts": [
@@ -423,7 +424,8 @@
       "title": "Colpitts",
       "steps": [
         "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
-        "CB2 is the manual's CB in the tank (10 nF); CB couples the tank to the base."
+        "CB2 is the manual's CB in the tank (10 nF); CB couples the tank to the base.",
+        "Compared with the formula: the frequency is slightly higher, within tolerance. The formula treats the tank as unloaded; here the transistor drives it far harder than needed and clips, and RC and the base resistors load it a little."
       ],
       "circuit": {
         "parts": [
@@ -796,7 +798,8 @@
       "id": "colpitts-la",
       "title": "Colpitts, LA shorted",
       "steps": [
-        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "Compared with the formula: the frequency is slightly higher, within tolerance. The formula treats the tank as unloaded; here the transistor drives it far harder than needed and clips, and RC and the base resistors load it a little."
       ],
       "circuit": {
         "parts": [
@@ -1150,7 +1153,8 @@
       "id": "colpitts-lb",
       "title": "Colpitts, LB shorted",
       "steps": [
-        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "Compared with the formula: the frequency is slightly higher, within tolerance. The formula treats the tank as unloaded; here the transistor drives it far harder than needed and clips, and RC and the base resistors load it a little."
       ],
       "circuit": {
         "parts": [
@@ -1504,7 +1508,8 @@
       "id": "hartley",
       "title": "Hartley",
       "steps": [
-        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "Compared with the formula: RE is fully bypassed, so the loop has far more gain than it needs and the oscillation comes in bursts. The manual says to adjust RE for the best waveform. Even then the frequency stays below 1 / (2π√LC), because that formula leaves out the loading of the coils by RC and the base resistors."
       ],
       "circuit": {
         "parts": [
@@ -1878,7 +1883,8 @@
       "id": "hartley-ca",
       "title": "Hartley, CA shorted",
       "steps": [
-        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "Compared with the formula: the frequency agrees within tolerance: with CA shorted the tank capacitance is large and loading matters little."
       ],
       "circuit": {
         "parts": [
@@ -2232,7 +2238,8 @@
       "id": "hartley-cb",
       "title": "Hartley, CB shorted",
       "steps": [
-        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ."
+        "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "Compared with the formula: RE is fully bypassed, so the loop has far more gain than it needs and the oscillation comes in bursts. The manual says to adjust RE for the best waveform. Even then the frequency stays below 1 / (2π√LC), because that formula leaves out the loading of the coils by RC and the base resistors."
       ],
       "circuit": {
         "parts": [
