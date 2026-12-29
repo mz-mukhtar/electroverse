@@ -64,8 +64,18 @@ def test_monostable_gives_one_pulse_per_trigger():
 @needs_ngspice
 def test_astable_runs_with_both_half_periods():
     result, data = simulate("astable-fast")
-    found = switches(result["x"], data.voltage("T1.c"))[2:]  # after start-up
-    halves = {up: [b[0] - a[0] for a, b in zip(found, found[1:]) if a[1] == up] for up in (True, False)}
-    # T1 is off (collector high) while C2 recharges, and on while C1 does.
-    assert halves[True] == pytest.approx([0.7 * 10e3 * 10e-9] * len(halves[True]), rel=0.3)
-    assert halves[False] == pytest.approx([0.7 * 10e3 * 47e-9] * len(halves[False]), rel=0.3)
+    x = result["x"]
+
+    def off_times(base):
+        """How long a transistor is held off. Read on its base: the collector
+        rises slowly while its capacitor recharges, which would hide the edge."""
+        y = data.voltage(base)
+        off = [y[i] < 0.5 for i in range(len(y))]
+        starts = [i for i in range(1, len(y)) if off[i] and not off[i - 1]]
+        ends = [next((k for k in range(i, len(y)) if not off[k]), None) for i in starts]
+        return [x[k] - x[i] for i, k in zip(starts, ends) if k is not None and x[i] > 2e-4]  # after start-up
+
+    for base, capacitor in (("T1.b", 10e-9), ("T2.b", 47e-9)):
+        times = off_times(base)
+        assert len(times) >= 3
+        assert times == pytest.approx([0.7 * 10e3 * capacitor] * len(times), rel=0.3), base
