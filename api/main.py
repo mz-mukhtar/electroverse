@@ -20,7 +20,8 @@ app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
 @app.exception_handler(RequestValidationError)
 async def invalid_request(_: Request, error: RequestValidationError):
     # Leave out the rejected input: values such as NaN cannot be written as JSON.
-    detail = [{"loc": e["loc"], "msg": e["msg"]} for e in error.errors()]
+    detail = [{"loc": e["loc"], "msg": e["msg"].removeprefix("Value error, ")}
+              for e in error.errors()]
     return JSONResponse({"detail": detail}, status_code=422)
 
 

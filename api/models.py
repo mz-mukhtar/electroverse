@@ -8,6 +8,7 @@ TERMINALS = {
     "resistor": ("a", "b"),
     "vsource": ("+", "-"),
     "ammeter": ("+", "-"),
+    "voltmeter": ("+", "-"),
     "ground": ("gnd",),
 }
 
@@ -35,12 +36,17 @@ class Ammeter(Model):
     type: Literal["ammeter"]
 
 
+class Voltmeter(Model):
+    id: PartId
+    type: Literal["voltmeter"]
+
+
 class Ground(Model):
     id: PartId
     type: Literal["ground"]
 
 
-Part = Annotated[Union[Resistor, VSource, Ammeter, Ground], Field(discriminator="type")]
+Part = Annotated[Union[Resistor, VSource, Ammeter, Voltmeter, Ground], Field(discriminator="type")]
 
 
 class Terminal(Model):
@@ -79,7 +85,7 @@ class Circuit(Model):
         for part in self.parts:
             for terminal in TERMINALS[part.type]:
                 if (part.id, terminal) not in wired:
-                    raise ValueError(f"Terminal {part.id}.{terminal} is not connected")
+                    raise ValueError(f"{part.id} is not fully connected: wire its {terminal} terminal")
         if not any(p.type == "ground" for p in self.parts):
-            raise ValueError("The circuit needs a ground")
+            raise ValueError("There is no ground. Add one and wire it to the circuit.")
         return self

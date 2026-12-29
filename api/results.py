@@ -7,7 +7,8 @@ from .spice import SimulationError
 def results(circuit: Circuit, nodes: dict, elements: dict[str, str], vectors: dict[str, float]):
     try:
         voltages = {"0": 0.0}
-        voltages.update({n: vectors[f"v({n})"] for n in set(nodes.values()) - {"0"}})
+        used = {node for (part, _), node in nodes.items() if part in elements}
+        voltages.update({n: vectors[f"v({n})"] for n in used - {"0"}})
         currents = {}
         for part in circuit.parts:
             if part.id not in elements:

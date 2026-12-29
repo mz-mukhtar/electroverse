@@ -39,30 +39,61 @@ def assign_nodes(circuit: Circuit) -> dict[Terminal, str]:
     return {terminal: names[find(terminal)] for terminal in parent}
 
 
+def two_terminal(circuit: Circuit, nodes: dict[Terminal, str], *types: str):
+    """Yield (part, first node, second node) for parts of the given types."""
+    for part in circuit.parts:
+        if part.type in types:
+            a, b = TERMINALS[part.type]
+            yield part, nodes[part.id, a], nodes[part.id, b]
+
+
+def check_shorts(circuit: Circuit, nodes: dict[Terminal, str]) -> None:
+    """Sources and ammeters have no resistance, so they must not form a loop."""
+    parent: dict[str, str] = {}
+
+    def find(x: str) -> str:
+        while parent.setdefault(x, x) != x:
+            x = parent[x]
+        return x
+
+    for part, a, b in two_terminal(circuit, nodes, "vsource", "ammeter"):
+        if find(a) == find(b):
+            raise CircuitError(
+                f"Short circuit at {part.id}: there is a path around it with no resistance "
+                "(only wires, sources or ammeters)."
+            )
+        parent[find(a)] = find(b)
+
+
 def check_grounded(circuit: Circuit, nodes: dict[Terminal, str]) -> None:
     """Every node needs a path to ground, or its voltage is undefined."""
-    links = [(nodes[p.id, a], nodes[p.id, b]) for p in circuit.parts
-             if p.type != "ground" for a, b in [TERMINALS[p.type]]]
+    conducting = list(two_terminal(circuit, nodes, "resistor", "vsource", "ammeter"))
     reached = {"0"}
     while True:
-        new = {n for link in links if reached & set(link) for n in link} - reached
+        new = {n for _, a, b in conducting if {a, b} & reached for n in (a, b)} - reached
         if not new:
             break
         reached |= new
-    if set(nodes.values()) - reached:
-        raise CircuitError("Part of the circuit has no path to ground")
+    floating = [part.id for part, a, _ in conducting if a not in reached]
+    if floating:
+        raise CircuitError(f"Floating: {', '.join(floating)} has no path to ground.")
+    for part, a, b in two_terminal(circuit, nodes, "voltmeter"):
+        if a not in reached or b not in reached:
+            raise CircuitError(f"Floating: voltmeter {part.id} is not across the circuit.")
 
 
 def build_netlist(circuit: Circuit) -> tuple[str, dict[Terminal, str], dict[str, str]]:
     """Return the netlist, each terminal's node and each part's element name."""
     nodes = assign_nodes(circuit)
     check_grounded(circuit, nodes)
+    check_shorts(circuit, nodes)
 
     lines = ["ElectroVerse circuit"]
     elements: dict[str, str] = {}
     counts = {"R": 0, "V": 0}
     for part in circuit.parts:
-        if part.type == "ground":
+        # A voltmeter is ideal (draws no current), so it is not in the netlist.
+        if part.type in ("ground", "voltmeter"):
             continue
         letter = "R" if part.type == "resistor" else "V"
         counts[letter] += 1

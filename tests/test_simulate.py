@@ -92,7 +92,7 @@ def test_floating_section_is_rejected():
     circuit["wires"].append(wire("R3.a", "R3.b"))
     response = client.post("/api/simulate", json=circuit)
     assert response.status_code == 422
-    assert "ground" in response.json()["detail"]
+    assert "Floating: R3" in response.json()["detail"]
 
 
 def test_timeout_returns_504(monkeypatch):
@@ -151,3 +151,50 @@ def test_runs_are_limited(monkeypatch):
     for thread in threads:
         thread.join()
     assert peak[0] == spice.MAX_RUNS
+
+
+def message(circuit):
+    response = client.post("/api/simulate", json=circuit)
+    assert response.status_code == 422, response.text
+    detail = response.json()["detail"]
+    return detail if isinstance(detail, str) else detail[0]["msg"]
+
+
+def test_missing_ground_message():
+    circuit = divider()
+    circuit["parts"].pop()
+    circuit["wires"].pop()
+    assert message(circuit).startswith("There is no ground")
+
+
+@pytest.mark.parametrize("extra", [
+    [wire("V1.+", "V1.-")],
+    [wire("R1.a", "R2.b")],
+])
+def test_shorted_source_message(extra):
+    circuit = divider()
+    circuit["wires"] += extra
+    assert message(circuit).startswith("Short circuit at V1")
+
+
+def test_ammeter_across_source_is_a_short():
+    circuit = divider()
+    circuit["parts"].append({"id": "A1", "type": "ammeter"})
+    circuit["wires"] += [wire("A1.+", "V1.+"), wire("A1.-", "V1.-")]
+    assert message(circuit).startswith("Short circuit at A1")
+
+
+def test_dangling_voltmeter_message():
+    circuit = divider()
+    circuit["parts"].append({"id": "VM1", "type": "voltmeter"})
+    circuit["wires"].append(wire("VM1.+", "VM1.-"))
+    assert "voltmeter VM1" in message(circuit)
+
+
+@needs_ngspice
+def test_voltmeter_does_not_load_the_circuit():
+    circuit = divider()
+    circuit["parts"].append({"id": "VM1", "type": "voltmeter"})
+    circuit["wires"] += [wire("VM1.+", "R2.a"), wire("VM1.-", "R2.b")]
+    body = client.post("/api/simulate", json=circuit).json()
+    assert body["terminals"]["VM1.+"] - body["terminals"]["VM1.-"] == pytest.approx(2.5)

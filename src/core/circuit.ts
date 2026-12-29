@@ -4,6 +4,7 @@ export const TERMINALS = {
   resistor: ["a", "b"],
   vsource: ["+", "-"],
   ammeter: ["+", "-"],
+  voltmeter: ["+", "-"],
   ground: ["gnd"],
 } as const;
 
@@ -13,6 +14,7 @@ export type Part =
   | { id: string; type: "resistor"; value: number } // ohms
   | { id: string; type: "vsource"; value: number } // DC volts
   | { id: string; type: "ammeter" }
+  | { id: string; type: "voltmeter" }
   | { id: string; type: "ground" };
 
 export interface Terminal {

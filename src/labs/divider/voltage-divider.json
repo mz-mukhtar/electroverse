@@ -18,5 +18,11 @@
     ],
     "analysis": { "type": "op" }
   },
+  "layout": {
+    "V1": { "x": 40, "y": 100, "rotate": 90 },
+    "R1": { "x": 180, "y": 20 },
+    "R2": { "x": 340, "y": 100, "rotate": 90 },
+    "GND": { "x": 180, "y": 220 }
+  },
   "probes": [{ "label": "Output", "at": { "part": "R2", "terminal": "a" } }]
 }
