@@ -44,6 +44,8 @@ export interface Expected {
   analysis?: Analysis;
   /** Set when the simulation is known to disagree with the hand value. */
   mismatch?: string;
+  /** The simulated value the experiment's note quotes. Tests check it against ngspice. */
+  quoted?: number;
   /** Vary one value until a meter reads the target, then take the reading. */
   adjust?: { part: string; low: number; high: number; until: { part: string; quantity: "voltage" | "current"; value: number } };
 }
@@ -74,6 +76,8 @@ export interface Experiment extends LabExperiment {
   formatVersion: 1;
   objective: string;
   source: string;
+  /** Shown to students above the experiment. */
+  note?: string;
   setups: Setup[];
 }
 

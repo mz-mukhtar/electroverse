@@ -47,11 +47,11 @@ describe("lab menu", () => {
       }
   });
 
-  it("never offers an experiment that has a known mismatch", () => {
+  it("offers an experiment with a known mismatch only with a note about it", () => {
     for (const lab of [lab1, lab2, lab3])
       for (const experiment of lab.experiments)
         if (experiment.setups.some((s) => s.expected.some((e) => e.mismatch)))
-          expect(experiment.coming, experiment.id).toBeTruthy();
+          expect(experiment.coming ?? experiment.note, experiment.id).toBeTruthy();
   });
 
   it("gives a reason for everything that is coming", () => {

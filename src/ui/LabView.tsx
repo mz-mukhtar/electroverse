@@ -72,6 +72,9 @@ export function LabView({ experiments, selected }: { experiments: Experiment[]; 
       {experiment.coming && (
         <p className="error">Preview of an experiment that is not ready: {experiment.coming}</p>
       )}
+      {experiment.note && (
+        <p className="note" role="note"><strong>Note:</strong> {experiment.note}</p>
+      )}
       <ExperimentView key={experiment.id} experiment={experiment} />
     </section>
   );

@@ -4,7 +4,6 @@
   "title": "II-7: Frequency response of a transistor amplifier",
   "objective": "Plot gain and phase from 10 Hz to 1 MHz with and without a capacitor from collector to base.",
   "source": "Lab II, Experiment 7, figure 3(a)",
-  "coming": "The high-frequency response differs from the hand formula.",
   "setups": [
     {
       "id": "without",
@@ -412,7 +411,8 @@
           "value": 164000.0,
           "unit": "Hz",
           "tolerance": 16400.0,
-          "mismatch": "cause: calculation. The formula uses the manual's Cπ = 9 pF and 4 pF at the working voltage; the model's junction values are different."
+          "mismatch": "the model's Cμ at the working voltage is lower than the manual's 4 pF.",
+          "quoted": 228000
         },
         {
           "label": "Gain (dB)",
@@ -509,7 +509,8 @@
           "value": 19.6,
           "unit": "",
           "tolerance": 0.9,
-          "mismatch": "cause: calculation. The formula uses the manual's Cπ = 9 pF and 4 pF at the working voltage; the model's junction values are different."
+          "mismatch": "the model's Cμ at the working voltage is lower than the manual's 4 pF.",
+          "quoted": 22.5
         },
         {
           "label": "Phase",
@@ -1149,5 +1150,6 @@
         "ch1": "V(RL)"
       }
     }
-  ]
+  ],
+  "note": "Two readings differ from the hand calculations. Upper cut-off without C: 228 kHz simulated, 164 kHz calculated. Gain at 1 MHz without C: 22.5 dB simulated, 19.6 dB calculated. The reason: the model's Cμ at the working voltage is lower than the manual's 4 pF."
 }

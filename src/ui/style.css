@@ -14,3 +14,4 @@ a { color: light-dark(#1a63c4, #6fb0ff); }
 .menu small { opacity: 0.75; }
 .status { min-width: 5.5rem; font-size: 0.8rem; font-weight: 700; opacity: 0.6; }
 .status.ready { opacity: 1; color: light-dark(#05603a, #7ee2a8); }
+.note { border-left: 4px solid #d98e04; padding: 0.3rem 0.8rem; }

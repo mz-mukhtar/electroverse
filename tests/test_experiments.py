@@ -2,7 +2,8 @@
 
 A reading whose entry has a "mismatch" note is known to disagree; the test
 checks that it still does, so the note cannot outlive the difference. An
-experiment with any such reading must be marked "coming".
+experiment with any such reading is either marked "coming", or has a "note" for
+students that quotes what ngspice gives ("quoted"), which is checked too.
 
 Tolerances were fixed before comparing: passive circuits, half the last printed
 digit or 0.5%; readings a semiconductor sets, half the last digit or 10%;
@@ -309,14 +310,23 @@ def test_expected_readings(setup):
     wrong = []
     for expected in setup["expected"]:
         agrees, actual = compare(setup, expected)
-        if agrees == ("mismatch" in expected):
+        stale = "quoted" in expected and (
+            not isinstance(actual, float) or abs(actual - expected["quoted"]) > 5e-3 * abs(expected["quoted"]))
+        if agrees == ("mismatch" in expected) or stale:
             wrong.append((expected["label"], expected["measure"].get("at"), expected.get("set"),
                           "hand", expected["value"], "ngspice", actual))
     assert not wrong, "\n".join(map(str, wrong))
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
-def test_experiments_with_mismatches_are_coming(path):
+def test_experiments_with_mismatches_are_coming_or_explained(path):
     data = json.loads(path.read_text())
-    if any("mismatch" in e for s in data["setups"] for e in s["expected"]):
-        assert data.get("coming")
+    differing = [e for s in data["setups"] for e in s["expected"] if "mismatch" in e]
+    if differing and not data.get("coming"):
+        note = data.get("note", "")
+        for e in differing:
+            hand = f"{e['value'] / 1000:g} kHz" if e["unit"] == "Hz" else f"{e['value']:g} dB"
+            simulated = f"{e['quoted'] / 1000:g} kHz" if e["unit"] == "Hz" else f"{e['quoted']:g} dB"
+            if not e["unit"]:
+                assert e["measure"]["stat"] == "db"
+            assert hand in note and simulated in note, (e["label"], hand, simulated)
