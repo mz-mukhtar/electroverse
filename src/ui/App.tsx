@@ -42,10 +42,13 @@ export function App() {
     return <Home />;
   }
 
+  // An experiment has its own slim header and its own main.
+  if (route.page === "experiment") return content();
+
   return (
     <>
       <TopBar page={route.page} />
-      <main className={route.page === "experiment" ? "wide" : undefined}>
+      <main>
         {content()}
         <footer>Device models are generic and nothing was measured on hardware.</footer>
       </main>

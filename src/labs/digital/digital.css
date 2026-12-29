@@ -1,3 +1,5 @@
 /* DigitalJS draws black on white. */
 .djs-holder { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; overflow: auto; min-height: 8rem; margin: 0.6rem 0; }
 .djs-holder button { padding: 0; }
+/* On the pad the drawing sits in the middle. */
+.pad .djs-holder { display: flex; justify-content: safe center; padding: 2rem 1rem; }

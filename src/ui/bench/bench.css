@@ -1,23 +1,21 @@
-.toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; min-height: 2rem; margin-bottom: 0.4rem; }
-.toolbar .spacer { flex: 1; }
-.toolbar .run { font-weight: 700; }
-.toolbar input:not([type="checkbox"]) { font: inherit; width: 6rem; }
-.toolbar select { font: inherit; }
 .error { color: var(--lead); font-weight: 600; margin: 0.3rem 0; }
-.canvas { position: relative; height: clamp(20rem, calc(100vh - 15rem), 32rem); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.canvas { position: relative; height: 100%; }
+.canvas .react-flow { --xy-background-color: transparent; --xy-edge-stroke-default: var(--ink); --xy-edge-stroke-width: 2; }
 .part { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
 .part.selected svg { stroke: var(--action); }
 .part svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
 .part svg text { fill: currentColor; stroke: none; text-anchor: middle; font-size: 16px; }
 .part .label, .part .reading { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; pointer-events: none; }
 .part .label { top: 100%; }
-.part .reading { top: calc(100% + 13px); color: var(--ink); }
+.part .reading { top: calc(100% + 13px); background: var(--ink); color: var(--surface); border-radius: 4px; padding: 1px 6px; font-weight: 600; }
 .part .react-flow__handle { width: 10px; height: 10px; }
 /* Terminals are at the top and bottom, so the text goes beside the part. */
 .part.vertical .label, .part.vertical .reading { left: calc(50% + 24px); transform: none; }
 .part.vertical .label { top: 16px; }
 .part.vertical .reading { top: 30px; }
-.canvas .react-flow { --xy-edge-stroke-default: var(--muted); --xy-edge-stroke-selected-default: var(--action); }
+.canvas .react-flow { --xy-edge-stroke-selected-default: var(--action); }
+.canvas .react-flow__edge.lead .react-flow__edge-path { stroke: var(--lead); }
+.canvas .react-flow__edge.lead.selected .react-flow__edge-path { stroke: var(--action); }
 .part svg .solid { fill: currentColor; }
 /* Wires pass under parts, so that a wire never covers a terminal. */
 /* React Flow lifts the wires of a selected part to z-index 1000 and more. */
@@ -29,4 +27,20 @@
 .explain .hint { border-left: 4px solid var(--muted); padding: 0.2rem 0.8rem; }
 /* Errors sit on top of the circuit, so that they do not push it down. */
 .canvas > .overlay { position: absolute; z-index: 5000; left: 0.5rem; right: 0.5rem; top: 0.5rem; margin: 0; padding: 0.4rem 0.6rem; background: var(--surface); border: 1px solid var(--lead); border-radius: 4px; }
-.toolbar select.circuits { max-width: 15rem; }
+.icon { fill: none; stroke: currentColor; stroke-width: 2.8; overflow: visible; }
+.icon text { fill: currentColor; stroke: none; text-anchor: middle; font-size: 20px; }
+.icon .solid { fill: currentColor; }
+/* The selected part's settings, on the pad. */
+.editor { position: absolute; z-index: 4000; left: 1rem; bottom: 0.9rem; max-width: calc(100% - 2rem); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 0.65rem; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; font-size: 0.9375rem; }
+.editor strong { color: var(--action); }
+.editor label { display: flex; align-items: center; gap: 0.4rem; }
+.editor input:not([type="checkbox"]) { width: 6rem; }
+.editor button:not(.react-flow__controls-button) { min-height: 2.25rem; padding: 0.25rem 0.75rem; }
+.editor small { flex-basis: 100%; }
+.prediction { display: flex; flex-direction: column; gap: 0.4rem; font-weight: 600; }
+.prediction input { font-size: 1.125rem; padding: 0.6rem; }
+.meters { margin: 0.9rem 0; border-top: 2px solid var(--ink); }
+.meters div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+.meters dt, .meters dd { margin: 0; }
+.meters dd { font-weight: 700; text-align: right; }
+.explain button:not(.react-flow__controls-button) { border: 1.5px solid var(--action); color: var(--action); font-weight: 600; min-height: 2.75rem; }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { reading, toCircuit } from "../src/core/bench";
-import { MODELS } from "../src/core/circuit";
+import { MODELS, type Part } from "../src/core/circuit";
+import { leads } from "../src/ui/bench/flow";
 import { newPart } from "../src/core/parts";
 import { HINT, needsHint } from "../src/core/hint";
 import { probesOf, stats } from "../src/core/signals";
@@ -87,4 +88,31 @@ describe("explanation fallback", () => {
   });
 
   it("is fixed text with no numbers", () => expect(HINT).not.toMatch(/\d/));
+});
+
+describe("positive leads", () => {
+  const parts = [
+    { id: "V1", type: "vsource", value: 5 }, { id: "R1", type: "resistor", value: 1 },
+    { id: "R2", type: "resistor", value: 1 }, { id: "GND", type: "ground" },
+  ] as Part[];
+  const link = (from: string, to: string) => {
+    const [source, sourceHandle] = from.split("."), [target, targetHandle] = to.split(".");
+    return { source, sourceHandle, target, targetHandle };
+  };
+  const links = [link("V1.+", "R1.a"), link("R1.b", "R2.a"), link("R2.b", "V1.-"), link("V1.-", "GND.gnd")];
+
+  it("colours the positive end of a DC source, and nothing else", () => {
+    expect([...leads(parts, links)]).toEqual([links[0]]);
+  });
+
+  it("follows the sign of the source", () => {
+    const negative = parts.map((p) => (p.id === "V1" ? { ...p, value: -5 } : p)) as Part[];
+    // The negative terminal is now the positive one, but it is ground.
+    expect(leads(negative, links).size).toBe(0);
+  });
+
+  it("colours nothing for a source whose polarity alternates", () => {
+    const sine = parts.map((p) => (p.id === "V1" ? { ...p, type: "sine", frequency: 50 } : p)) as Part[];
+    expect(leads(sine, links).size).toBe(0);
+  });
 });

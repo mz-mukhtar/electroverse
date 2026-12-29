@@ -23,14 +23,11 @@ export function AnalysisSelect({ analysis, parts, onChange }: Props) {
   }
 
   return (
-    <label>
-      Analysis{" "}
-      <select value={analysis.type} onChange={(e) => select(e.target.value)}>
-        <option value="op">DC</option>
-        <option value="tran">Transient (time)</option>
-        <option value="ac">AC sweep (frequency)</option>
-      </select>
-    </label>
+    <select aria-label="Analysis" value={analysis.type} onChange={(e) => select(e.target.value)}>
+      <option value="op">DC analysis</option>
+      <option value="tran">Transient (time)</option>
+      <option value="ac">AC sweep (frequency)</option>
+    </select>
   );
 }
 

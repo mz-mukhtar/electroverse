@@ -5,6 +5,7 @@ import { format } from "../core/units";
 import { Bench } from "./bench/Bench";
 import { CircuitDrawing } from "./bench/CircuitDrawing";
 import { CONTENT, type Content } from "./experiment/content";
+import type { View } from "./experiment/Layout";
 import { Manual } from "./experiment/Manual";
 import { hrefOf } from "./links";
 
@@ -57,7 +58,7 @@ export function ExpectedTable({ setup }: { setup: Setup }) {
 }
 
 /** The bench for one circuit experiment, with its circuits in a drop-down. */
-export function ExperimentView({ experiment }: { experiment: Experiment }) {
+export function ExperimentView({ experiment, extra }: { experiment: Experiment; extra?: View }) {
   const [index, setIndex] = useState(0);
   // Circuits that have been run: only those show their expected readings.
   const [ran, setRan] = useState<Record<string, boolean>>({});
@@ -71,6 +72,7 @@ export function ExperimentView({ experiment }: { experiment: Experiment }) {
       onCircuit={setIndex}
       onRan={() => setRan((r) => ({ ...r, [setup.id]: true }))}
       note={experiment.note && <Note text={experiment.note} />}
+      extra={extra}
       expected={ran[setup.id] ? <ExpectedTable setup={setup} /> : <p>Expected readings appear after your first run.</p>}
     />
   );

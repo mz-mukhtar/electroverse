@@ -3,7 +3,7 @@ import "@xyflow/react/dist/style.css";
 import { useEffect } from "react";
 import type { Setup } from "../../core/experiment";
 import "./bench.css";
-import { startEdges, startNodes } from "./flow";
+import { leads, startEdges, startNodes } from "./flow";
 import { PartNode } from "./PartNode";
 
 const NODE_TYPES = { part: PartNode };
@@ -20,6 +20,8 @@ export function Fit() {
 
 /** A circuit to look at: nothing in it can be moved, wired or run. */
 export function CircuitDrawing({ setup }: { setup: Setup }) {
+  const edges = startEdges(setup);
+  const red = leads(setup.circuit.parts, edges);
   return (
     <figure className="drawing">
       <figcaption>{setup.title}</figcaption>
@@ -27,7 +29,7 @@ export function CircuitDrawing({ setup }: { setup: Setup }) {
         <ReactFlowProvider>
           <ReactFlow
             defaultNodes={startNodes(setup)}
-            defaultEdges={startEdges(setup)}
+            defaultEdges={edges.map((e) => (red.has(e) ? { ...e, className: "lead" } : e))}
             nodeTypes={NODE_TYPES}
             connectionMode={ConnectionMode.Loose}
             defaultEdgeOptions={{ type: "smoothstep" }}

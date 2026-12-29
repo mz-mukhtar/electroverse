@@ -82,6 +82,17 @@ function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: numbe
   );
 }
 
+/** A part's symbol on its own, for the palette. */
+export function PartIcon({ type }: { type: PartType }) {
+  const box = type === "ground" ? "6 0 48 48" : type === "bjt" || type === "opamp" ? "0 0 60 60" : "0 10 60 40";
+  return (
+    <svg className="icon" viewBox={box} width="40" height="24" aria-hidden="true">
+      <Symbol type={type} pnp={false} turn={0} />
+      {(type === "ammeter" || type === "voltmeter") && <text x="30" y="37">{type === "ammeter" ? "A" : "V"}</text>}
+    </svg>
+  );
+}
+
 /** The second line of a part's label. */
 function description(part: Part): string {
   switch (part.type) {

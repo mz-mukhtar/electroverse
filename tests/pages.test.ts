@@ -103,10 +103,11 @@ describe("experiment pages", () => {
 
   it.each(built.filter((e) => !e.coming).map((e) => [e.lab!, e.id]))("%s/%s has both tabs, breadcrumbs and a way back", (lab, id) => {
     const html = show(lab, id, "manual");
-    expect(html).toContain(`href="#/labs/${lab}/${id}/manual" aria-current="page">Manual</a>`);
-    expect(html).toContain(`href="#/labs/${lab}/${id}/experiment">Experiment</a>`);
+    expect(html).toContain(`href="#/labs/${lab}/${id}/manual" aria-current="page" data-tour="manual">Manual</a>`);
+    expect(html).toContain(`href="#/labs/${lab}/${id}/experiment" data-tour="experiment">Experiment</a>`);
     expect(html).toContain('aria-label="Breadcrumb"');
-    expect(html).toContain("Back to the lab");
+    expect(html).toContain('href="#/" aria-label="ElectroVerse home"');
+    expect(html).toContain(`href="#/labs/${lab}" title="Back to the lab"`);
     // A written page loads on demand; the others show their aim and steps at once.
     expect(html).toContain(CONTENT[id] ? "Loading the manual" : "Start the experiment");
     expect(html).not.toContain("Expected readings");
@@ -116,6 +117,10 @@ describe("experiment pages", () => {
     const middle = show("lab1", "lab1-2", "manual");
     expect(middle).toContain('href="#/labs/lab1/lab1-1">← Previous');
     expect(middle).toContain('href="#/labs/lab1/lab1-3">Next');
+    // The bench has no foot to the page: the header carries them too.
+    const bench = show("lab1", "lab1-2", "experiment");
+    expect(bench).toContain('href="#/labs/lab1/lab1-1/experiment" aria-label="Previous: I-1');
+    expect(bench).toContain('href="#/labs/lab1/lab1-3/experiment" aria-label="Next: I-3');
     expect(show("lab1", "lab1-1", "manual")).not.toContain("Previous:");
     // The planned Lab V entries are not steps on the way.
     expect(show("digital", "V-3", "manual")).not.toContain("Next:");
@@ -127,5 +132,6 @@ describe("experiment pages", () => {
     expect(html).not.toContain("<caption>Expected readings");
     for (const group of ["Passive", "Sources", "Semiconductors", "Meters"]) expect(html).toContain(`<h3>${group}</h3>`);
     for (const tab of ["Steps", "Readings", "Explain"]) expect(html).toContain(`>${tab}</button>`);
+    expect(html).toContain("Run circuit");
   });
 });

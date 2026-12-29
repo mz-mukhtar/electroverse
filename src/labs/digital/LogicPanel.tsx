@@ -5,6 +5,7 @@ import type { LogicSetup } from "./circuits";
 import "./digital.css";
 import { table } from "./logic";
 import { Layout, SidePanel } from "../../ui/experiment/Layout";
+import { Steps } from "../../ui/experiment/Steps";
 
 /** The circuit drawn by DigitalJS: click its inputs to drive it. */
 export function Drawing({ setup, onChange, onInput }: {
@@ -67,25 +68,22 @@ export function LogicSetups({ setups }: { setups: LogicSetup[] }) {
     <Layout
       toolbar={
         <>
-          <label>
-            Circuit{" "}
-            <select value={index} onChange={(e) => setIndex(Number(e.target.value))}>
-              {setups.map((s, i) => <option key={s.id} value={i}>{s.title}</option>)}
-            </select>
-          </label>
-          <button onClick={() => setResets((n) => n + 1)}>Reset</button>
+          <select className="circuits" aria-label="Circuit" value={index} onChange={(e) => setIndex(Number(e.target.value))}>
+            {setups.map((s, i) => <option key={s.id} value={i}>{s.title}</option>)}
+          </select>
         </>
       }
+      actions={<button onClick={() => setResets((n) => n + 1)}>Reset</button>}
       circuit={<Drawing key={`${setup.id}-${resets}`} setup={setup}
                         onInput={() => setTried((t) => (t[setup.id] ? t : { ...t, [setup.id]: true }))} />}
       panel={
         <SidePanel
           tabs={[
-            { id: "steps", label: "Steps", content: <ol>{setup.steps.map((s) => <li key={s}>{s}</li>)}</ol> },
+            { id: "steps", label: "Steps", content: <Steps key={setup.id} steps={setup.steps} /> },
             {
               id: "readings",
               label: "Readings",
-              content: !tried[setup.id] ? <p>The table appears after you first change an input.</p> : (
+              content: <div data-tour="predict">{!tried[setup.id] ? <p>The table appears after you first change an input.</p> : (
                 <table>
                   <caption>{truth.caption}</caption>
                   <thead><tr>{truth.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
@@ -93,7 +91,7 @@ export function LogicSetups({ setups }: { setups: LogicSetup[] }) {
                     {truth.rows.map((r, i) => <tr key={i}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}
                   </tbody>
                 </table>
-              ),
+              )}</div>,
             },
           ]}
         />

@@ -52,12 +52,15 @@ export const View = ({ selected, tab = "manual" }: { selected?: string; tab?: Vi
   return tab === "manual" ? (
     <WrittenManual lab={id} id="V-3" circuit={ladders.setups.map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
   ) : (
-    <>
-      <ExperimentView experiment={ladders} />
-      <Suspense fallback={<p>Loading DigitalJS…</p>}>
-        <DacCounter ladders={ladders.setups} />
-      </Suspense>
-    </>
+    <ExperimentView experiment={ladders} extra={{
+      id: "counter",
+      label: "Counter",
+      content: (
+        <Suspense fallback={<p>Loading DigitalJS…</p>}>
+          <DacCounter ladders={ladders.setups} />
+        </Suspense>
+      ),
+    }} />
   );
 };
 

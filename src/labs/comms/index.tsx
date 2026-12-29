@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Lab, LabExperiment, ViewTab } from "../../core/experiment";
 import { Layout, SidePanel } from "../../ui/experiment/Layout";
+import { Steps } from "../../ui/experiment/Steps";
 import { WrittenManual } from "../../ui/LabView";
 import { DEFAULTS, problem, simulateBpsk, type Point, type Settings } from "./bpsk";
 import "./comms.css";
@@ -46,6 +47,7 @@ function Simulator() {
   const [shown, setShown] = useState(0);
   const [error, setError] = useState<string>();
   const [running, setRunning] = useState(false);
+  const [tab, setTab] = useState("steps");
 
   function run() {
     const settings = Object.fromEntries(FIELDS.map(([k]) => [k, Number(text[k].trim() || NaN)])) as unknown as Settings;
@@ -59,6 +61,7 @@ function Simulator() {
       const result = simulateBpsk(settings);
       setPoints(result);
       setShown(Math.floor(result.length / 2));
+      setTab("readings");
       setRunning(false);
     }, 30);
   }
@@ -104,23 +107,28 @@ function Simulator() {
 
   return (
     <Layout
-      toolbar={<button className="run" type="submit" form="bpsk" disabled={running}>{running ? "Running…" : "Run"}</button>}
+      main="Error rate"
+      actions={
+        <button className="run" data-tour="run" type="submit" form="bpsk" disabled={running}>{running ? "Running…" : "Run"}</button>
+      }
+      views={points ? [{ id: "constellation", label: "Constellation", content: <Constellation point={points[shown]} /> }] : []}
       circuit={
-        <>
+        <div className="plot">
           {error && <p className="error" role="alert">{error}</p>}
           {points ? <BerPlot points={points} /> : <p>Press Run to plot the bit error rate.</p>}
-        </>
+        </div>
       }
       panel={
         <SidePanel
+          chosen={tab}
+          onChoose={setTab}
           settings={settings}
           tabs={[
-            { id: "steps", label: "Steps", content: <ol>{STEPS.map((s) => <li key={s}>{s}</li>)}</ol> },
-            { id: "readings", label: "Readings", content: results },
+            { id: "steps", label: "Steps", content: <Steps steps={STEPS} /> },
+            { id: "readings", label: "Readings", content: <div data-tour="predict">{results}</div> },
           ]}
         />
       }
-      below={points && <Constellation point={points[shown]} />}
     />
   );
 }

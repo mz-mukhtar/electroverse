@@ -2,8 +2,12 @@ import { useState } from "react";
 import type { Lab, LabView, ViewTab } from "../../core/experiment";
 import { CATALOGUE } from "../catalogue";
 import { hrefOf } from "../links";
+import { Mark } from "../Logo";
 
-/** Breadcrumbs, the two tabs and previous and next around one experiment. */
+/**
+ * One experiment under its slim header: the way back, the experiments before
+ * and after, and the switch between the manual and the bench.
+ */
 export function ExperimentPage({ lab, experiment, tab, preview }: {
   lab: Lab; experiment: string; tab: ViewTab; preview: boolean;
 }) {
@@ -18,34 +22,49 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
   if (tab === "experiment" && !visited) setVisited(true);
   const View: LabView = lab.View;
 
+  const beside = (other: typeof previous, word: "Previous" | "Next", arrow: string) =>
+    other && (
+      <a className="step" href={hrefOf(lab.id, other.id, tab)} aria-label={`${word}: ${other.title}`} title={`${word}: ${other.title}`}>
+        {arrow}
+      </a>
+    );
+  // "Lab I: circuits and measurements" is just "Lab I" here.
+  const short = group.title.split(":")[0];
+
   return (
     <>
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <a href="#/">Home</a> / <a href="#/labs">Labs</a> / <a href={hrefOf(lab.id)}>{group.title}</a> /{" "}
-        <span aria-current="page">{entry.title}</span>
-      </nav>
-      <h1 className={tab === "experiment" ? "compact" : undefined}>{entry.title}</h1>
-      {entry.coming && <p className="error">Preview of an experiment that is not ready: {entry.coming}</p>}
-      <div className="tabrow">
-        <nav className="pagetabs" aria-label="Experiment views">
+      <header className="exbar">
+        <nav className="trail" aria-label="Breadcrumb">
+          <a href="#/" aria-label="ElectroVerse home"><Mark /></a>
+          <a href={hrefOf(lab.id)} title="Back to the lab">{short}</a>
+        </nav>
+        {beside(previous, "Previous", "‹")}
+        <h1 title={entry.title}>{entry.title}</h1>
+        {beside(next, "Next", "›")}
+        <nav className="switch" aria-label="Experiment views">
           {(["manual", "experiment"] as const).map((t) => (
-            <a key={t} href={hrefOf(lab.id, experiment, t)} aria-current={t === tab ? "page" : undefined}>
+            <a key={t} href={hrefOf(lab.id, experiment, t)} aria-current={t === tab ? "page" : undefined} data-tour={t}>
               {t === "manual" ? "Manual" : "Experiment"}
             </a>
           ))}
         </nav>
-        <a href={hrefOf(lab.id)}>← Back to the lab</a>
-      </div>
-      {tab === "manual" && <View selected={experiment} tab="manual" />}
-      {visited && (
-        <div hidden={tab !== "experiment"}>
-          <View selected={experiment} tab="experiment" />
-        </div>
+      </header>
+      {entry.coming && <p className="error preview">Preview of an experiment that is not ready: {entry.coming}</p>}
+      {tab === "manual" && (
+        <main>
+          <View selected={experiment} tab="manual" />
+          <nav className="pager" aria-label="Previous and next experiment">
+            {previous ? <a href={hrefOf(lab.id, previous.id)}>← Previous: {previous.title}</a> : <span />}
+            {next && <a href={hrefOf(lab.id, next.id)}>Next: {next.title} →</a>}
+          </nav>
+          <footer>Device models are generic and nothing was measured on hardware.</footer>
+        </main>
       )}
-      <nav className="pager" aria-label="Previous and next experiment">
-        {previous ? <a href={hrefOf(lab.id, previous.id)}>← Previous: {previous.title}</a> : <span />}
-        {next && <a href={hrefOf(lab.id, next.id)}>Next: {next.title} →</a>}
-      </nav>
+      {visited && (
+        <main className="bench" hidden={tab !== "experiment"}>
+          <View selected={experiment} tab="experiment" />
+        </main>
+      )}
     </>
   );
 }

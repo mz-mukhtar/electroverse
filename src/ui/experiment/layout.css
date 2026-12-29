@@ -1,27 +1,63 @@
-.workbench { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 21rem; grid-template-areas: "palette centre side" "below below below"; gap: 0.8rem; align-items: start; }
-.workbench.no-palette { grid-template-columns: minmax(0, 1fr) 21rem; grid-template-areas: "centre side" "below below"; }
-.workbench > .palette { grid-area: palette; }
-.workbench > .centre { grid-area: centre; min-width: 0; }
-.workbench > .side { grid-area: side; min-width: 0; max-height: 40rem; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem; }
-.workbench > .below { grid-area: below; min-width: 0; }
-.palette h3 { font-size: 0.8rem; color: var(--muted); margin: 0.6rem 0 0.3rem; }
-.palette section:first-child h3 { margin-top: 0; }
-.palette div { display: flex; flex-direction: column; gap: 0.25rem; }
-.palette button:not(.react-flow__controls-button) { padding: 0.25rem 0.5rem; text-align: left; font-size: 0.9rem; }
-.tablist { display: flex; gap: 0.2rem; border-bottom: 1px solid var(--border); margin-bottom: 0.6rem; }
-.tablist button:not(.react-flow__controls-button) { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; }
+/* The experiment screen (design/experiment.mockup.html). */
+.workbench { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr) 22.5rem; grid-template-rows: minmax(0, 1fr); grid-template-areas: "palette centre side"; height: calc(100vh - 4rem); min-height: 35rem; background: var(--surface); }
+.workbench.no-palette { grid-template-columns: minmax(0, 1fr) 22.5rem; grid-template-areas: "centre side"; }
+.workbench > .palette { grid-area: palette; overflow: auto; border-right: 1px solid var(--line); padding: 0.6rem 0.85rem; }
+.workbench > .centre { grid-area: centre; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.workbench > .side { grid-area: side; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; box-sizing: border-box; min-height: 4rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--line); }
+.toolbar .spacer { flex: 1; }
+.toolbar select { min-height: 2.5rem; min-width: 0; flex: 0 1 12.5rem; }
+.toolbar > button, .toolbar > .switch { flex: none; white-space: nowrap; }
+@media (min-width: 1100px) { .toolbar { flex-wrap: nowrap; } }
+
+/* A row of choices, one of them on. */
+.switch { display: flex; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.switch > *, .switch > button:not(.react-flow__controls-button) { display: flex; flex: 1; align-items: center; justify-content: center; border: 0; border-radius: 0; background: var(--surface); color: var(--ink); font-weight: 600; padding: 0 0.75rem; }
+.switch > [aria-pressed="true"]:not(.react-flow__controls-button), .switch > [aria-current="page"] { background: var(--ink); color: var(--surface); }
+.switch > a:hover { text-decoration: none; background: var(--pad); color: var(--ink); }
+.switch > a[aria-current="page"]:hover { background: var(--ink); color: var(--surface); }
+.switch.small > button:not(.react-flow__controls-button) { min-height: 2.4rem; }
+
+/* The pad: paper ruled in 20px squares. */
+.stage { position: relative; flex: 1; min-height: 0; background-color: var(--pad); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
+.pad { position: absolute; z-index: 0; inset: 0; overflow: auto; }
+.stage > .view { position: absolute; z-index: 1; inset: 0; overflow: auto; background: var(--surface); padding: 0.5rem 1rem; }
+.stage > .view.away { visibility: hidden; }
+
+.palette h2 { margin: 0 0 0.4rem; font-size: 1.125rem; }
+.palette h3 { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 0.4rem 0 0.25rem; }
+.palette div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.palette button:not(.react-flow__controls-button) { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 3.1rem; min-height: 0; padding: 0 2px; font-size: 0.8125rem; line-height: 1.1; white-space: nowrap; border-color: var(--line); }
+.palette button:not(.react-flow__controls-button):hover { background: var(--pad); border-color: var(--action); }
+
+.tablist { display: flex; border-bottom: 1px solid var(--line); }
+.tablist button:not(.react-flow__controls-button) { flex: 1; min-height: 3.25rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-weight: 500; }
 .tablist button[aria-selected="true"]:not(.react-flow__controls-button) { border-bottom-color: var(--action); font-weight: 700; }
-.tabpanel ol, .tabpanel ul { padding-left: 1.2rem; }
-.tabpanel table { display: block; overflow-x: auto; font-size: 0.85rem; box-shadow: none; }
-.settings { border-bottom: 1px solid var(--border); margin-bottom: 0.6rem; padding-bottom: 0.6rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
-.settings input:not([type="checkbox"]) { font: inherit; width: 7rem; }
-.settings select { font: inherit; }
+.panels { flex: 1; min-height: 0; overflow: auto; line-height: 1.45; }
+.tabpanel { padding: 1.1rem 1.25rem; }
+.tabpanel > :first-child { margin-top: 0; }
+.tabpanel ul { padding-left: 1.2rem; }
+.tabpanel table { display: block; overflow-x: auto; font-size: 0.85rem; }
+
+/* Steps, each with a box to tick. */
+.checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.checklist label { display: flex; gap: 0.75rem; }
+.checklist input { width: 1.25rem; height: 1.25rem; flex: none; margin: 0; }
+
+/* What the panel says about settings, below the tabs. */
+.settings { border-top: 1px solid var(--line); max-height: 45%; overflow: auto; padding: 0.6rem 1.25rem; display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 0.75rem; font-size: 0.9rem; }
+.settings label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
+.settings input:not([type="checkbox"]) { width: 7rem; }
+.settings > small, .settings > p { flex-basis: 100%; margin: 0; }
 
 @media (max-width: 1099px) {
-  .workbench, .workbench.no-palette { grid-template-columns: minmax(0, 1fr); grid-template-areas: "palette" "centre" "side" "below"; }
-  .workbench.no-palette { grid-template-areas: "centre" "side" "below"; }
-  .workbench > .side { max-height: none; }
-  .palette { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
-  .palette h3 { margin: 0 0 0.2rem; }
-  .palette div { flex-direction: row; flex-wrap: wrap; }
+  .workbench, .workbench.no-palette { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .workbench > .palette { border-right: 0; border-bottom: 1px solid var(--line); }
+  .palette section { margin-bottom: 0.3rem; }
+  .palette div { grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr)); }
+  .stage { flex: none; height: 32rem; }
+  .workbench > .side { border-left: 0; border-top: 1px solid var(--line); }
+  .panels { overflow: visible; }
+  .settings { max-height: none; }
 }
