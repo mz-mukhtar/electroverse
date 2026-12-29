@@ -1,8 +1,7 @@
 import { useState } from "react";
 import type { Lab, LabExperiment, ViewTab } from "../../core/experiment";
 import { Layout, SidePanel } from "../../ui/experiment/Layout";
-import { Manual } from "../../ui/experiment/Manual";
-import { hrefOf } from "../../ui/links";
+import { WrittenManual } from "../../ui/LabView";
 import { DEFAULTS, problem, simulateBpsk, type Point, type Settings } from "./bpsk";
 import "./comms.css";
 import { BerPlot, Constellation, short } from "./Plots";
@@ -23,12 +22,20 @@ const STEPS = [
   "Look at the constellation at a low and a high Eb/N0.",
   "Use more bits and see how the 95% intervals change.",
 ];
-const HOW = "Computed in your browser in TypeScript, not by ngspice. The same seed gives the same result.";
+
+/** The chain the program follows; there is no circuit to draw. */
+const Chain = () => (
+  <figure className="drawing">
+    <figcaption>The chain that is computed</figcaption>
+    <ol className="chain">
+      {["Random bits", "Symbols −1 or +1", "Add Gaussian noise", "Decide by the sign", "Count errors"].map((s) => <li key={s}>{s}</li>)}
+    </ol>
+  </figure>
+);
 
 export const View = ({ tab = "manual" }: { tab?: ViewTab }) =>
   tab === "manual" ? (
-    <Manual aim={experiments[0].objective} about={HOW} sections={[{ steps: STEPS }]}
-            start={hrefOf(id, experiments[0].id, "experiment")} />
+    <WrittenManual lab={id} id={experiments[0].id} circuit={<Chain />} />
   ) : (
     <Simulator />
   );
