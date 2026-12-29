@@ -3,6 +3,7 @@ import {
   useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { Fit } from "../../ui/bench/CircuitDrawing";
 import { createContext, useContext, useMemo, useState } from "react";
 import { Layout, SidePanel } from "../../ui/experiment/Layout";
 import { check, isSwitch, solve, type Kind, type Positions, type Report, type State, type Wire } from "./logic";
@@ -88,9 +89,7 @@ const toEdges = (wires: Wire[]): Edge[] =>
 
 function Workbench({ task }: { task: WiringTask }) {
   const [nodes, , onNodesChange] = useNodesState<DeviceNodeType>(
-    task.devices.map(({ id, kind, x, y, mirrored }) => ({
-      id, type: "device", position: { x, y }, data: { kind, mirrored }, deletable: false,
-    })),
+    nodesOf(task),
   );
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [positions, setPositions] = useState<Positions>({});
@@ -193,6 +192,32 @@ function Workbench({ task }: { task: WiringTask }) {
         )
       }
     />
+  );
+}
+
+const nodesOf = (task: WiringTask): DeviceNodeType[] =>
+  task.devices.map(({ id, kind, x, y, mirrored }) => ({
+    id, type: "device", position: { x, y }, data: { kind, mirrored }, deletable: false,
+  }));
+
+/** The task's parts where they are mounted, with no wires: wiring them is the exercise. */
+export function WiringDrawing({ task }: { task: WiringTask }) {
+  const value = { state: solve(task.devices, [], {}), positions: {}, flip: () => {} };
+  return (
+    <figure className="drawing parts">
+      <figcaption>The parts, before wiring</figcaption>
+      <div className="canvas wiring" inert>
+        <Board.Provider value={value}>
+          <ReactFlowProvider>
+            <ReactFlow defaultNodes={nodesOf(task)} nodeTypes={NODE_TYPES} nodesDraggable={false} nodesConnectable={false}
+                       elementsSelectable={false} panOnDrag={false} zoomOnScroll={false} zoomOnPinch={false}
+                       zoomOnDoubleClick={false} preventScrolling={false}>
+              <Fit />
+            </ReactFlow>
+          </ReactFlowProvider>
+        </Board.Provider>
+      </div>
+    </figure>
   );
 }
 
