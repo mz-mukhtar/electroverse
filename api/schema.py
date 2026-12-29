@@ -19,8 +19,11 @@ TERMINALS = {
     "zener": ("a", "k"),
     "bjt": ("c", "b", "e"),
     "opamp": ("+", "-", "vcc", "vee", "out"),
+    "timer555": ("gnd", "trig", "out", "reset", "ctrl", "thr", "dis", "vcc"),  # pins 1 to 8
     "ground": ("gnd",),
 }
+# Terminals that may stay open, as the control pin of a 555 usually does.
+MAY_BE_OPEN = {("timer555", "ctrl")}
 
 PartId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,32}$")]
 
@@ -91,6 +94,7 @@ class Square(Model):
     value: Amplitude
     frequency: Hertz
     offset: Volts = 0
+    duty: float = Field(default=50, ge=1, le=99)  # percent of each period at the high level
 
 
 class Triangle(Model):
@@ -127,6 +131,12 @@ class OpAmp(Model):
     model: Literal["LM741"]
 
 
+class Timer(Model):
+    id: PartId
+    type: Literal["timer555"]
+    model: Literal["NE555"]
+
+
 class Ground(Model):
     id: PartId
     type: Literal["ground"]
@@ -134,14 +144,15 @@ class Ground(Model):
 
 Part = Annotated[
     Union[Resistor, Capacitor, Inductor, VSource, Step, Sine, Square, Triangle,
-          Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Ground],
+          Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Timer, Ground],
     Field(discriminator="type"),
 ]
 
 
 class Terminal(Model):
     part: PartId
-    terminal: Literal["a", "b", "k", "c", "e", "+", "-", "out", "vcc", "vee", "gnd"]
+    terminal: Literal["a", "b", "k", "c", "e", "+", "-", "out", "vcc", "vee", "gnd",
+                      "trig", "reset", "ctrl", "thr", "dis"]
 
 
 class Wire(Model):
@@ -219,7 +230,7 @@ class Circuit(Model):
                 wired.add((end.part, end.terminal))
         for part in self.parts:
             for terminal in TERMINALS[part.type]:
-                if (part.id, terminal) not in wired:
+                if (part.id, terminal) not in wired and (part.type, terminal) not in MAY_BE_OPEN:
                     raise ValueError(f"{part.id} is not fully connected: wire its {terminal} terminal")
         if not any(p.type == "ground" for p in self.parts):
             raise ValueError("There is no ground. Add one and wire it to the circuit.")

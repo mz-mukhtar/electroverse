@@ -1,7 +1,7 @@
 import type { Part, PartType } from "./circuit";
 
 export interface Field {
-  key: "value" | "initial" | "delay" | "frequency" | "offset";
+  key: "value" | "initial" | "delay" | "frequency" | "offset" | "duty";
   label: string;
   unit: string;
 }
@@ -31,7 +31,7 @@ export const PARTS: Record<PartType, Info> = {
     defaults: { value: 5 },
   },
   sine: { name: "Sine source", prefix: "VS", fields: PERIODIC, defaults: { value: 5, frequency: 1000 } },
-  square: { name: "Square source", prefix: "VSQ", fields: PERIODIC, defaults: { value: 5, frequency: 1000 } },
+  square: { name: "Square source", prefix: "VSQ", fields: [...PERIODIC, { key: "duty", label: "duty cycle", unit: "%" }], defaults: { value: 5, frequency: 1000 } },
   triangle: { name: "Triangle source", prefix: "VTR", fields: PERIODIC, defaults: { value: 5, frequency: 1000 } },
   ammeter: { name: "Ammeter", prefix: "A", fields: [], defaults: {} },
   voltmeter: { name: "Voltmeter", prefix: "VM", fields: [], defaults: {} },
@@ -39,6 +39,7 @@ export const PARTS: Record<PartType, Info> = {
   zener: { name: "Zener", prefix: "DZ", fields: [], defaults: { model: "ZENER6V2" } },
   bjt: { name: "Transistor", prefix: "Q", fields: [], defaults: { model: "BC107" } },
   opamp: { name: "Op-amp", prefix: "U", fields: [], defaults: { model: "LM741" } },
+  timer555: { name: "555 timer", prefix: "U", fields: [], defaults: { model: "NE555" } },
   ground: { name: "Ground", prefix: "GND", fields: [], defaults: {} },
 };
 
@@ -50,6 +51,6 @@ export function newPart(type: PartType, taken: Iterable<string>): Part {
   return { id: `${prefix}${n}`, type, ...defaults } as Part;
 }
 
-/** A field's current value; missing optional ones are zero. */
+/** A field's current value; missing optional ones are zero, but a duty cycle is a half. */
 export const fieldValue = (part: Part, key: Field["key"]): number =>
-  (part as unknown as Record<string, number | undefined>)[key] ?? 0;
+  (part as unknown as Record<string, number | undefined>)[key] ?? (key === "duty" ? 50 : 0);

@@ -7,7 +7,7 @@ import { differs, gapOf, read } from "../src/core/measure";
 import type { Experiment } from "../src/core/experiment";
 
 const url = (globalThis as { process?: { env: Record<string, string> } }).process?.env.SIM_URL;
-const files = import.meta.glob(["../src/labs/{lab1,lab2,lab3,divider}/*.json", "../src/labs/digital/{dac,discrete}.json"],
+const files = import.meta.glob(["../src/labs/{lab1,lab2,lab3,divider}/*.json", "../src/labs/digital/{dac,discrete,timer}.json"],
   { eager: true, import: "default" }) as Record<string, Experiment>;
 
 const cache = new Map<string, Promise<SimulationResult>>();

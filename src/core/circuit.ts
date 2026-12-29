@@ -15,6 +15,7 @@ export const TERMINALS = {
   zener: ["a", "k"],
   bjt: ["c", "b", "e"],
   opamp: ["+", "-", "vcc", "vee", "out"],
+  timer555: ["gnd", "trig", "out", "reset", "ctrl", "thr", "dis", "vcc"], // pins 1 to 8
   ground: ["gnd"],
 } as const;
 
@@ -29,6 +30,7 @@ export const MODELS = {
   // The numbered BC107s differ only in current gain (260 without a number).
   bjt: ["BC107", "BC107-160", "BC107-300", "BC107-450", "BD237", "BD234"],
   opamp: ["LM741"],
+  timer555: ["NE555"],
 } as const;
 
 export const PNP = ["BD234"];
@@ -45,7 +47,8 @@ export type Part =
   | { id: string; type: "vsource"; value: number } // DC volts
   | { id: string; type: "step"; value: number; initial?: number; delay?: number }
   | (Periodic & { type: "sine"; rectify?: boolean })
-  | (Periodic & { type: "square" | "triangle" })
+  | (Periodic & { type: "square"; duty?: number }) // percent of a period at the high level, 50 if absent
+  | (Periodic & { type: "triangle" })
   | { id: string; type: keyof typeof MODELS; model: string }
   | { id: string; type: "ammeter" | "voltmeter" | "ground" };
 

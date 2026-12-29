@@ -17,7 +17,7 @@ import { Explain } from "./Explain";
 import { Steps } from "../experiment/Steps";
 import { leads, startEdges, startNodes } from "./flow";
 import "./bench.css";
-import { PartIcon, PartNode, ResultContext, type PartNodeType } from "./PartNode";
+import { PartIcon, PartNode, ResultContext, sizeOf, type PartNodeType } from "./PartNode";
 import { Tray } from "./Tray";
 import { ValueInput } from "./ValueInput";
 
@@ -27,7 +27,7 @@ const FIT = { maxZoom: 1.1, padding: { x: "72px", top: "24px", bottom: "64px" } 
 const PALETTE: [string, PartType[]][] = [
   ["Passive", ["resistor", "capacitor", "inductor"]],
   ["Sources", ["vsource", "step", "sine", "square", "triangle", "ground"]],
-  ["Semiconductors", ["diode", "zener", "bjt", "opamp"]],
+  ["Semiconductors", ["diode", "zener", "bjt", "opamp", "timer555"]],
   ["Meters", ["voltmeter", "ammeter"]],
 ];
 
@@ -65,17 +65,15 @@ export interface BenchProps {
   extra?: View;
 }
 
-const SIZE = 60;
-
 /** Where the drawing's parts lie, with room round them. An empty board shows this much. */
 function areaOf(setup: Setup) {
-  const places = Object.values(setup.layout);
-  const [xs, ys] = [places.map((p) => p.x), places.map((p) => p.y)];
-  const [left, top] = [Math.min(...xs), Math.min(...ys)];
-  const [width, height] = [Math.max(...xs) - left + SIZE, Math.max(...ys) - top + SIZE];
+  const places = setup.circuit.parts.map((p) => ({ ...setup.layout[p.id], size: sizeOf(p.type) }));
+  const [left, top] = [Math.min(...places.map((p) => p.x)), Math.min(...places.map((p) => p.y))];
+  const width = Math.max(...places.map((p) => p.x + p.size)) - left;
+  const height = Math.max(...places.map((p) => p.y + p.size)) - top;
   const [w, h] = [Math.max(width, 480), Math.max(height, 320)];
-  // More at the right, for the labels there and the zoom buttons.
-  return { x: left - (w - width) / 2, y: top - (h - height) / 2, width: w * 1.1, height: h };
+  // More at the right, for the labels there and the zoom buttons, and below, for the part's settings.
+  return { x: left - (w - width) / 2, y: top - (h - height) / 2 - 20, width: w * 1.1, height: h + 90 };
 }
 
 function Workbench({
@@ -166,8 +164,11 @@ function Workbench({
   function put(part: Part, x: number, y: number) {
     changed();
     setView("circuit");
-    const free = (px: number, py: number) =>
-      nodes.every((n) => Math.abs(n.position.x - px) >= SIZE || Math.abs(n.position.y - py) >= SIZE);
+    const size = sizeOf(part.type);
+    const free = (px: number, py: number) => nodes.every(({ position: at, data }) => {
+      const other = sizeOf(data.part.type);
+      return at.x >= px + size || px >= at.x + other || at.y >= py + size || py >= at.y + other;
+    });
     for (let tries = 0; tries < 20 && !free(x, y); tries++) y += 20;
     setNodes((all) => [
       ...all.map((n) => ({ ...n, selected: false })),
@@ -179,7 +180,7 @@ function Workbench({
     const area = pad.current?.getBoundingClientRect();
     if (!area || clientX < area.left || clientX > area.right || clientY < area.top || clientY > area.bottom) return;
     const { x, y } = screenToFlowPosition({ x: clientX, y: clientY });
-    const snap = (v: number) => Math.round((v - SIZE / 2) / 10) * 10;
+    const snap = (v: number) => Math.round((v - sizeOf(part.type) / 2) / 10) * 10;
     put(part, snap(x), snap(y));
   }
 
@@ -306,6 +307,9 @@ function Workbench({
           <button onClick={() => deleteElements({ nodes: selected, edges: edges.filter((e) => e.selected) })}>Delete</button>
           {part?.type === "bjt" && (
             <small>Where a manual offers BC108, BC109, BC147 or BC148 as an alternative, use BC107.</small>
+          )}
+          {part?.type === "timer555" && (
+            <small>A simplified 555 with no delays of its own. Pin 5 may stay open. Wire reset (4) to the supply when it is not used.</small>
           )}
           {part?.type === "opamp" && <small>Connect both supply pins, for example to +12 V and −12 V.</small>}
         </>

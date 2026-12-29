@@ -18,6 +18,17 @@ for them has been established.
 | BD237 | `Q2` | `transistors.lib` | |
 | BD234 | `Q3` | `transistors.lib` | PNP |
 
+## Timer
+
+| Name in the app | File | Source |
+|---|---|---|
+| NE555 | `timers.lib` | Written for this project from the function of the chip. Simplified. |
+
+The NE555 has the 5 kΩ divider, two ideal comparators, a latch, a 10 Ω discharge switch and an
+output that reaches 1.4 V below the supply, or 0.1 V. It leaves out every delay of a real 555, the
+bias currents of its inputs and its supply current, so it says nothing about how fast a 555 can go.
+Its discharge switch is an ideal open circuit when off (10¹² Ω), because the course uses 11 MΩ.
+
 ## Op-amp
 
 | Name in the app | File | Source |

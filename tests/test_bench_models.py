@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import get_args
 
 from api.library import MODELS, PART_MODELS
-from api.schema import TERMINALS, Bjt, Diode, OpAmp, Zener
+from api.schema import TERMINALS, Bjt, Diode, OpAmp, Timer, Zener
 
 SOURCE = (Path(__file__).parent.parent / "src/core/circuit.ts")
 
@@ -21,7 +21,7 @@ def test_terminals_match():
 
 def test_model_lists_match():
     allowed = {name: get_args(cls.model_fields["model"].annotation)
-               for name, cls in [("diode", Diode), ("zener", Zener), ("bjt", Bjt), ("opamp", OpAmp)]}
+               for name, cls in [("diode", Diode), ("zener", Zener), ("bjt", Bjt), ("opamp", OpAmp), ("timer555", Timer)]}
     assert block("MODELS") == allowed
     names = {m for models in allowed.values() for m in models}
     assert names == set(PART_MODELS)

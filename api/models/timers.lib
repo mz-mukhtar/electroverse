@@ -1,0 +1,19 @@
+* A simplified 555 written for ElectroVerse: two comparators on the 5k divider, a
+* latch that prefers its trigger, a discharge switch and an output stage.
+* Not a manufacturer model. See SOURCES.md for what it leaves out.
+* Pins 1 to 8: ground, trigger, output, reset, control, threshold, discharge, supply.
+.subckt NE555 gnd trig out reset ctrl thr dis vcc
+R1 vcc ctrl 5k
+R2 ctrl low 5k
+R3 low gnd 5k
+Bset s 0 V = (v(low) - v(trig)) > 0 ? 1 : 0
+Brst r 0 V = (v(thr) - v(ctrl)) > 0 ? 1 : 0
+Bq x 0 V = (v(reset,gnd) < 0.7) ? 0 : (v(s) > 0.5 ? 1 : (v(r) > 0.5 ? 0 : (v(q) > 0.5 ? 1 : 0)))
+Rq x q 1k
+Cq q 0 1n
+Bout o gnd V = v(q) > 0.5 ? v(vcc,gnd) - 1.4 : 0.1
+Ro o out 10
+Bd nq 0 V = v(q) > 0.5 ? 0 : 1
+Sd dis gnd nq 0 SWD
+.model SWD SW(Ron=10 Roff=1e12 Vt=0.5 Vh=0.1)
+.ends NE555

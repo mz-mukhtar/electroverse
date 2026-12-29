@@ -88,6 +88,21 @@ function band(x: number[], gain: number[]) {
   return { frequency: x[top], gain: gain[top], width: high - low };
 }
 
+/** How long y stays above the middle of its swing: the mean of the complete pulses. */
+function pulseWidth(x: number[], y: number[]): number {
+  const middle = (max(y) + min(y)) / 2;
+  const widths: number[] = [];
+  let start: number | undefined;
+  for (let i = 1; i < x.length; i++) {
+    if (y[i - 1] < middle === y[i] < middle) continue;
+    const at = x[i - 1] + ((middle - y[i - 1]) / (y[i] - y[i - 1])) * (x[i] - x[i - 1]);
+    if (y[i] >= middle) start = at;
+    else if (start !== undefined) widths.push(at - start);
+  }
+  if (!widths.length) throw new Error("No complete pulse in the recording");
+  return widths.reduce((a, b) => a + b) / widths.length;
+}
+
 /** The times at which y rises through the middle of its swing. */
 function crossings(x: number[], y: number[]): number[] {
   const [low, high] = [min(y), max(y)];
@@ -142,6 +157,7 @@ function signal(circuit: Circuit, result: SimulationResult, partId: string, quan
     return result.currents[pins[0]];
   }
   let [high, low]: (string | undefined)[] = pins;
+  if (type === "timer555") [high, low] = [`${partId}.out`, undefined];
   if (type === "bjt") {
     // Terminals are c, b, e.
     if (stat === "toground" || stat === "colgain") low = undefined;
@@ -179,6 +195,7 @@ export function measure(circuit: Circuit, result: SimulationResult, spec: Measur
       negmean: () => -average(x, v),
       pp: () => max(v) - min(v),
       oscfreq: () => crossingFrequency(x, v),
+      pulse: () => pulseWidth(x, v),
       oscperiod: () => steadyPeriod(x, v),
       mean: () => average(x, v),
       rms: () => Math.sqrt(average(x, v, 2)),

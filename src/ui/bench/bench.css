@@ -12,6 +12,11 @@
 .part .label, .part .reading { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; pointer-events: none; }
 .part .label { top: 100%; }
 .part .reading { top: calc(100% + 13px); background: var(--ink); color: var(--surface); border-radius: 4px; padding: 1px 6px; font-weight: 600; }
+/* A chip has its pins all round, so its name is inside. */
+.part.chip, .part.chip svg { width: 100px; height: 100px; }
+.part.chip svg text { font-size: 9px; }
+.part.chip .label { top: 57px; font-weight: 600; }
+.part.chip .reading { top: 28px; }
 .part .react-flow__handle { width: 10px; height: 10px; }
 /* Terminals are at the top and bottom, so the text goes beside the part. */
 .part.vertical .label, .part.vertical .reading { left: calc(50% + 24px); transform: none; }

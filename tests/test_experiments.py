@@ -67,6 +67,21 @@ def average(x, y, power=1):
     return total / (x[-1] - x[0])
 
 
+def pulse_widths(x, y):
+    """How long y stays above the middle of its swing, for each complete pulse."""
+    middle, start, widths = (max(y) + min(y)) / 2, None, []
+    for i in range(1, len(x)):
+        if (y[i - 1] < middle) == (y[i] < middle):
+            continue
+        at = x[i - 1] + (middle - y[i - 1]) / (y[i] - y[i - 1]) * (x[i] - x[i - 1])
+        if y[i] >= middle:
+            start = at
+        elif start is not None:
+            widths.append(at - start)
+    assert widths, "No complete pulse in the recording"
+    return widths
+
+
 def rectified_average(x, y):
     fine = [(x[i - 1] + (x[i] - x[i - 1]) * k / 8, abs(y[i - 1] + (y[i] - y[i - 1]) * k / 8))
             for i in range(1, len(x)) for k in range(8)] + [(x[-1], abs(y[-1]))]
@@ -187,6 +202,8 @@ class Result:
             if stat == "emitter":
                 return self.voltage(pins[2])
             return self.voltage(pins[0], pins[2])
+        if type_ == "timer555":
+            return self.voltage(f"{part_id}.out")
         return self.voltage(pins[0], pins[1])
 
 
@@ -210,6 +227,7 @@ def measure(circuit: dict, result: dict, spec: dict) -> float:
             "negmean": lambda: -average(x, y),
             "pp": lambda: max(y) - min(y),
             "oscfreq": lambda: crossing_frequency(x, y),
+            "pulse": lambda: sum(pulse_widths(x, y)) / len(pulse_widths(x, y)),
             "oscperiod": lambda: steady_period(x, y),
             "mean": lambda: average(x, y),
             "rms": lambda: math.sqrt(average(x, y, 2)),

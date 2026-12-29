@@ -78,9 +78,11 @@ CONDUCTS = {
     "zener": [("a", "k")],
     "bjt": [("c", "b"), ("b", "e")],
     "opamp": [("+", "-")],  # input resistance
+    "timer555": [("vcc", "ctrl"), ("ctrl", "gnd"), ("out", "gnd")],  # its divider and output
 }
 LETTERS = {"resistor": "R", "capacitor": "C", "inductor": "L", "ammeter": "V",
-           **{t: "V" for t in SOURCES}, "diode": "D", "zener": "D", "bjt": "Q", "opamp": "X"}
+           **{t: "V" for t in SOURCES}, "diode": "D", "zener": "D", "bjt": "Q", "opamp": "X",
+           "timer555": "X"}
 # Most node voltages times points that one response may hold.
 MAX_VALUES = 200_000
 
@@ -88,8 +90,8 @@ MAX_VALUES = 200_000
 def reachable(circuit: Circuit, nodes: dict[Terminal, str], skip: str | None = None) -> set[str]:
     links = [(nodes[p.id, a], nodes[p.id, b]) for p in circuit.parts if p.type != skip
              for a, b in CONDUCTS.get(p.type, [])]
-    # An op-amp drives its output, so that node is defined by itself.
-    reached = {"0"} | {nodes[p.id, "out"] for p in circuit.parts if p.type == "opamp"}
+    # An op-amp and a timer drive their output, so that node is defined by itself.
+    reached = {"0"} | {nodes[p.id, "out"] for p in circuit.parts if p.type in ("opamp", "timer555")}
     while True:
         new = {n for link in links if set(link) & reached for n in link} - reached
         if not new:
@@ -141,7 +143,7 @@ def source_line(part, name: str, pins: list[str], analysis) -> str:
             spec = f"DC {number(part.offset)} SIN({' '.join(map(number, args))})"
         elif part.type == "square":
             edge = period / 1000
-            args = [low, high, 0, edge, edge, period / 2 - edge, period]
+            args = [low, high, 0, edge, edge, period * part.duty / 100 - edge, period]
             spec = f"DC {number(low)} PULSE({' '.join(map(number, args))})"
         else:  # triangle: starts at the offset and rises, like the sine
             args = [0, part.offset, period / 4, high, 3 * period / 4, low, period, part.offset]

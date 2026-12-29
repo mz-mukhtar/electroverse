@@ -22,7 +22,7 @@ export function probesOf(part: Part): Signal[] {
   if (part.type === "bjt")
     return [volts(`${id} CE`, "c", "e"), volts(`${id} BE`, "b", "e"),
             amps(`${id} C`, "c"), amps(`${id} B`, "b"), amps(`${id} E`, "e")];
-  if (part.type === "opamp") return [volts(`${id} out`, "out")];
+  if (part.type === "opamp" || part.type === "timer555") return [volts(`${id} out`, "out")];
   const [a, b] = TERMINALS[part.type];
   return [volts(id, a, b), amps(id, a)];
 }

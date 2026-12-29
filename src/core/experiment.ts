@@ -14,7 +14,7 @@ export interface Measure {
   quantity: "voltage" | "current";
   /**
    * Absent: the DC value. Transient: at, peak, pp, mean, rms, acrms, rectmean,
-   * rise, fall. AC: gain, phase, lead, delay, pp, peakgain, peakfreq,
+   * rise, fall, oscfreq, oscperiod, pulse. AC: gain, phase, lead, delay, pp, peakgain, peakfreq,
    * bandwidth, impedance. See tests/test_experiments.py for each definition.
    */
   stat?: string;

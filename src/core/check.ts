@@ -256,6 +256,8 @@ const PINS: Partial<Record<PartType, Record<string, string>>> = {
   zener: { a: "anode", k: "cathode" },
   bjt: { c: "collector", b: "base", e: "emitter" },
   opamp: { "+": "+ input", "-": "− input", vcc: "positive supply pin", vee: "negative supply pin", out: "output" },
+  timer555: { gnd: "ground pin (1)", trig: "trigger pin (2)", out: "output (3)", reset: "reset pin (4)", ctrl: "control pin (5)",
+              thr: "threshold pin (6)", dis: "discharge pin (7)", vcc: "supply pin (8)" },
 };
 
 /** "left end", "anode", "+ end": what the student sees at a terminal. */
@@ -330,6 +332,8 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
   }
 
   const match = closest(parts, wanted, built, group, here);
+  const all = wanted.flat();
+  const open = new Set(all.filter((net) => all.indexOf(net) === all.lastIndexOf(net)));
 
   // Every terminal on the board, with the net it is on and the one it should be on.
   const pins = parts.flatMap((part, i) => {
@@ -337,7 +341,9 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
     const { turns } = turnsOf(part.type);
     return TERMINALS[part.type].map((terminal, k) => ({
       part, terminal, key: `${part.id}.${terminal}`, name: nameOf(on.get(part.id)!, terminal),
-      loose: !wired.has(`${part.id}.${terminal}`), is: built[i][k], should: wanted[match.as[i]][turns[match.turn[i]][k]],
+      // The drawing may leave a pin open, as it does the control pin of a 555.
+      loose: !wired.has(`${part.id}.${terminal}`) && !open.has(wanted[match.as[i]][turns[match.turn[i]][k]]),
+      is: built[i][k], should: wanted[match.as[i]][turns[match.turn[i]][k]],
     }));
   });
   type Pin = (typeof pins)[number];

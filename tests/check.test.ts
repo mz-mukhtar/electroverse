@@ -199,6 +199,16 @@ describe("the words", () => {
     expect(say(inverting, exchanged(linksOf(inverting.circuit), [[`${u}.vcc`, `${u}.vee`]]))[0]).toContain("a real one would be destroyed");
   });
 
+  it("leaves the open pin of a 555 alone, and names its pins by number", () => {
+    const oneShot = find("one-shot");
+    const links = linksOf(oneShot.circuit);
+    expect(checkCircuit(oneShot.circuit, boardOf(oneShot), links).ok).toBe(true);
+    expect(say(oneShot, [...links, link("U1.ctrl", "GND.gnd")])).toEqual([expect.stringMatching(/U1’s control pin \(5\) and the ground should not be joined here\.$/)]);
+    expect(say(oneShot, links.filter((l) => l.targetHandle !== "reset"))).toEqual(["U1’s reset pin (4) has no wire."]);
+    expect(say(oneShot, exchanged(links, [["U1.trig", "U1.out"]]))).toEqual([
+      "U1’s trigger pin (2) and output (3) are exchanged. It could not work like this."]);
+  });
+
   it("points at the wire that should not be there", () => {
     const wrong = link("R1.a", "R2.a");
     const report = checkCircuit(divider.circuit, boardOf(divider), [...linksOf(divider.circuit), wrong]);
