@@ -93,7 +93,7 @@ The manual also shows a resistor in series with the source and mentions two swit
 7. Raise $E$ and repeat steps 5 and 6.
 8. Plot current and voltage against $\Delta R_x$. The slopes are the sensitivities.
 
-The manual asks for the voltage across the detector branch without saying whether the galvanometer stays connected. Record the voltmeter reading (galvanometer removed), and compare it with $I_G R_G$ from step 5.
+The manual does not say whether the galvanometer stays connected while you measure the detector voltage. Record the voltmeter reading (galvanometer removed), and compare it with $I_G R_G$ from step 5.
 
 **To discuss:** How accurate can this way of measuring resistance be, and what limits it? Do the sensitivities from your plots agree with your calculations?
 
