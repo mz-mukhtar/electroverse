@@ -11,6 +11,8 @@ import { hrefOf } from "./links";
 // Markdown and the formula fonts are only downloaded for a written manual page.
 const ContentManual = lazy(() => import("./experiment/ContentManual"));
 
+const Note = ({ text }: { text: string }) => <p className="note" role="note"><strong>Note:</strong> {text}</p>;
+
 export function ExpectedTable({ setup }: { setup: Setup }) {
   if (!setup.expected.length) return <p>This circuit has no calculated readings.</p>;
   const setting = ({ set = {}, analysis, measure, adjust }: Expected) => {
@@ -65,6 +67,7 @@ export function ExperimentView({ experiment }: { experiment: Experiment }) {
       circuit={index}
       onCircuit={setIndex}
       onRan={() => setRan((r) => ({ ...r, [setup.id]: true }))}
+      note={experiment.note && <Note text={experiment.note} />}
       expected={ran[setup.id] ? <ExpectedTable setup={setup} /> : <p>Expected readings appear after your first run.</p>}
     />
   );
@@ -73,7 +76,7 @@ export function ExperimentView({ experiment }: { experiment: Experiment }) {
 export function ExperimentContent({ lab, experiment, tab }: { lab: string; experiment: Experiment; tab: ViewTab }) {
   return (
     <>
-      {experiment.note && <p className="note" role="note"><strong>Note:</strong> {experiment.note}</p>}
+      {tab === "manual" && experiment.note && <Note text={experiment.note} />}
       {tab !== "manual" ? (
         <ExperimentView experiment={experiment} />
       ) : CONTENT[experiment.id] ? (

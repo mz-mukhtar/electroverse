@@ -37,9 +37,11 @@ export interface BenchProps {
   onRan: () => void;
   /** The expected readings, or what to show before the first run. */
   expected: ReactNode;
+  /** Shown at the top of the side panel, where it cannot move the circuit. */
+  note?: ReactNode;
 }
 
-function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, onReset }: BenchProps & { onReset: () => void }) {
+function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note, onReset }: BenchProps & { onReset: () => void }) {
   const [nodes, setNodes, onNodesChange] = useNodesState(startNodes(setup));
   const [edges, setEdges, onEdgesChange] = useEdgesState(startEdges(setup));
   const [result, setResult] = useState<SimulationResult>();
@@ -146,6 +148,7 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, onRes
 
   const settings = (
     <div className="settings">
+      {note}
       {part && PARTS[part.type].fields.map((field) => (
         <ValueInput
           key={`${part.id}.${field.key}`}

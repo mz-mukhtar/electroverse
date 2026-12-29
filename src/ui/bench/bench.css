@@ -4,7 +4,7 @@
 .toolbar input:not([type="checkbox"]) { font: inherit; width: 6rem; }
 .toolbar select { font: inherit; }
 .error { color: var(--error); font-weight: 600; margin: 0.3rem 0; }
-.canvas { position: relative; height: 32rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.canvas { position: relative; height: clamp(20rem, calc(100vh - 15rem), 32rem); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .part { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
 .part.selected svg { stroke: var(--accent); }
 .part svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }

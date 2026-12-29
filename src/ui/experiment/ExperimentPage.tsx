@@ -24,16 +24,18 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
         <a href="#/">Home</a> / <a href="#/labs">Labs</a> / <a href={hrefOf(lab.id)}>{group.title}</a> /{" "}
         <span aria-current="page">{entry.title}</span>
       </nav>
-      <p><a href={hrefOf(lab.id)}>← Back to the lab</a></p>
-      <h1>{entry.title}</h1>
+      <h1 className={tab === "experiment" ? "compact" : undefined}>{entry.title}</h1>
       {entry.coming && <p className="error">Preview of an experiment that is not ready: {entry.coming}</p>}
-      <nav className="pagetabs" aria-label="Experiment views">
-        {(["manual", "experiment"] as const).map((t) => (
-          <a key={t} href={hrefOf(lab.id, experiment, t)} aria-current={t === tab ? "page" : undefined}>
-            {t === "manual" ? "Manual" : "Experiment"}
-          </a>
-        ))}
-      </nav>
+      <div className="tabrow">
+        <nav className="pagetabs" aria-label="Experiment views">
+          {(["manual", "experiment"] as const).map((t) => (
+            <a key={t} href={hrefOf(lab.id, experiment, t)} aria-current={t === tab ? "page" : undefined}>
+              {t === "manual" ? "Manual" : "Experiment"}
+            </a>
+          ))}
+        </nav>
+        <a href={hrefOf(lab.id)}>← Back to the lab</a>
+      </div>
       {tab === "manual" && <View selected={experiment} tab="manual" />}
       {visited && (
         <div hidden={tab !== "experiment"}>
