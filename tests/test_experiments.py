@@ -212,8 +212,8 @@ class Result:
             if stat == "emitter":
                 return self.voltage(pins[2])
             return self.voltage(pins[0], pins[2])
-        if type_ in ("timer555", "nand"):
-            return self.voltage(f"{part_id}.out")
+        if type_ in ("timer555", "nand", "oneshot"):
+            return self.voltage(f"{part_id}.{'q' if type_ == 'oneshot' else 'out'}")
         return self.voltage(pins[0], pins[1])
 
 

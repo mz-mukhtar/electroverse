@@ -259,6 +259,8 @@ const PINS: Partial<Record<PartType, Record<string, string>>> = {
   opamp: { "+": "+ input", "-": "− input", vcc: "positive supply pin", vee: "negative supply pin", out: "output" },
   timer555: { gnd: "ground pin (1)", trig: "trigger pin (2)", out: "output (3)", reset: "reset pin (4)", ctrl: "control pin (5)",
               thr: "threshold pin (6)", dis: "discharge pin (7)", vcc: "supply pin (8)" },
+  oneshot: { qn: "inverted output (1)", a1: "input A1 (3)", a2: "input A2 (4)", b: "input B (5)", q: "output (6)", gnd: "ground pin (7)",
+             rint: "internal resistor pin (9)", cext: "capacitor pin (10)", rcext: "timing pin (11)", vcc: "supply pin (14)" },
   nand: { a: "first input", b: "second input", out: "output" },
 };
 

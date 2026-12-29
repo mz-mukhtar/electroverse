@@ -1,0 +1,35 @@
+* A simplified 74121 one-shot written for ElectroVerse.
+* It times as the chip does: at rest Cext is 0.7 V below the supply and Rext/Cext is held at
+* 0.7 V. A trigger pulls Cext to ground, the capacitor carries Rext/Cext down with it, and the
+* pulse ends when the timing resistor has brought it back to 0.7 V. That takes RT C ln 2.
+* Not a manufacturer model. See SOURCES.md for what it leaves out.
+* Pins 1, 3, 4, 5, 6, 7, 9, 10, 11, 14. The others are not connected in the chip.
+.subckt SN74121 qn a1 a2 b q gnd rint cext rcext vcc
+* The trigger condition: B high with A1 or A2 low.
+Bt t 0 V = v(b,gnd) > 1.55 ? (v(a1,gnd) < 1.4 ? 1 : (v(a2,gnd) < 1.4 ? 1 : 0)) : 0
+* The pulse is over when Rext/Cext is back at 0.7 V.
+Be e 0 V = v(on) > 0.5 ? (v(rcext,gnd) > 0.7 ? 1 : 0) : 0
+* ngspice's own edge-triggered flip-flop holds the pulse. A latch made of analogue parts can
+* change by itself when the solver takes a step longer than its delay.
+Ain [t e] [dt de] ADC
+Ahi one PULL
+Aff one dt null de don null DFF
+Aon [don] [on] DAC
+.model ADC adc_bridge(in_low=0.4 in_high=0.6)
+.model PULL d_pullup
+.model DFF d_dff(clk_delay=35n set_delay=35n reset_delay=35n ic=0)
+.model DAC dac_bridge(out_low=0 out_high=1 t_rise=10n t_fall=10n)
+* The timing pins.
+Bc c gnd V = v(on) > 0.5 ? 0 : v(vcc,gnd) - 0.7
+Rc c cext 10
+Bh h 0 V = v(on) > 0.5 ? 0 : 1
+Sh rcext low h 0 SWH
+Vh low gnd 0.7
+Ri rint rcext 2k
+.model SWH SW(Ron=1 Roff=1e10 Vt=0.5 Vh=0.1)
+* The outputs: 3.4 V or 0.2 V.
+Bq qx gnd V = 0.2 + 3.2 * v(on)
+Rq qx q 1
+Bn nx gnd V = 3.4 - 3.2 * v(on)
+Rn nx qn 1
+.ends SN74121

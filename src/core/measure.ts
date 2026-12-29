@@ -2,7 +2,7 @@
 // tests/test_experiments.py defines each reading. Every number returned comes
 // from the simulator's reply; nothing is computed in place of it.
 
-import { TERMINALS, type Circuit, type SimulationResult } from "./circuit";
+import { OUTPUTS, TERMINALS, type Circuit, type SimulationResult } from "./circuit";
 import type { Expected, Measure, Setup } from "./experiment";
 
 export type Simulate = (circuit: Circuit) => Promise<SimulationResult>;
@@ -171,7 +171,7 @@ function signal(circuit: Circuit, result: SimulationResult, partId: string, quan
     return result.currents[pins[0]];
   }
   let [high, low]: (string | undefined)[] = pins;
-  if (type === "timer555" || type === "nand") [high, low] = [`${partId}.out`, undefined];
+  if (type !== "opamp" && OUTPUTS[type]) [high, low] = [`${partId}.${OUTPUTS[type]}`, undefined];
   if (type === "bjt") {
     // Terminals are c, b, e.
     if (stat === "toground" || stat === "colgain") low = undefined;

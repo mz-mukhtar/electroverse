@@ -17,6 +17,7 @@ export const TERMINALS = {
   opamp: ["+", "-", "vcc", "vee", "out"],
   timer555: ["gnd", "trig", "out", "reset", "ctrl", "thr", "dis", "vcc"], // pins 1 to 8
   nand: ["a", "b", "out"],
+  oneshot: ["qn", "a1", "a2", "b", "q", "gnd", "rint", "cext", "rcext", "vcc"], // pins 1, 3-7, 9-11 and 14
   ground: ["gnd"],
 } as const;
 
@@ -33,7 +34,11 @@ export const MODELS = {
   opamp: ["LM741"],
   timer555: ["NE555"],
   nand: ["SN7400"],
+  oneshot: ["SN74121"],
 } as const;
+
+/** The output of a part that has one. Its voltage is measured to ground. */
+export const OUTPUTS: Partial<Record<PartType, string>> = { opamp: "out", timer555: "out", nand: "out", oneshot: "q" };
 
 export const PNP = ["BD234"];
 

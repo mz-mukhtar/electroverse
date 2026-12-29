@@ -5,7 +5,7 @@ one array per node, with `pins` naming each terminal's node; AC values are
 complex, sent as {"re": [...], "im": [...]}.
 """
 
-from .schema import TERMINALS, Circuit
+from .schema import DRIVEN, TERMINALS, Circuit
 from .spice import SimulationError
 
 # Parts whose current ngspice still reports in an AC sweep.
@@ -14,7 +14,7 @@ AC_CURRENTS = ("vsource", "step", "sine", "square", "triangle", "ammeter", "indu
 
 def current_vectors(part, name: str, analysis: str) -> dict[str, tuple[str, int]]:
     """{terminal: (vector, sign)} for the current flowing into the part there."""
-    if part.type in ("opamp", "timer555", "nand"):
+    if part.type in DRIVEN:
         return {}  # not reported; put an ammeter in series to measure one
     if analysis == "ac" and part.type not in AC_CURRENTS:
         return {}

@@ -21,10 +21,14 @@ TERMINALS = {
     "opamp": ("+", "-", "vcc", "vee", "out"),
     "timer555": ("gnd", "trig", "out", "reset", "ctrl", "thr", "dis", "vcc"),  # pins 1 to 8
     "nand": ("a", "b", "out"),
+    # pins 1, 3, 4, 5, 6, 7, 9, 10, 11 and 14
+    "oneshot": ("qn", "a1", "a2", "b", "q", "gnd", "rint", "cext", "rcext", "vcc"),
     "ground": ("gnd",),
 }
 # Terminals that may stay open, as the control pin of a 555 usually does.
-MAY_BE_OPEN = {("timer555", "ctrl")}
+MAY_BE_OPEN = {("timer555", "ctrl"), ("oneshot", "qn"), ("oneshot", "q"), ("oneshot", "rint")}
+# Terminals whose voltage the part itself sets.
+DRIVEN = {"opamp": ("out",), "timer555": ("out",), "nand": ("out",), "oneshot": ("q", "qn", "cext")}
 
 PartId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,32}$")]
 
@@ -144,6 +148,12 @@ class Nand(Model):
     model: Literal["SN7400"]
 
 
+class OneShot(Model):
+    id: PartId
+    type: Literal["oneshot"]
+    model: Literal["SN74121"]
+
+
 class Ground(Model):
     id: PartId
     type: Literal["ground"]
@@ -151,7 +161,7 @@ class Ground(Model):
 
 Part = Annotated[
     Union[Resistor, Capacitor, Inductor, VSource, Step, Sine, Square, Triangle,
-          Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Timer, Nand, Ground],
+          Ammeter, Voltmeter, Diode, Zener, Bjt, OpAmp, Timer, Nand, OneShot, Ground],
     Field(discriminator="type"),
 ]
 
@@ -159,7 +169,8 @@ Part = Annotated[
 class Terminal(Model):
     part: PartId
     terminal: Literal["a", "b", "k", "c", "e", "+", "-", "out", "vcc", "vee", "gnd",
-                      "trig", "reset", "ctrl", "thr", "dis"]
+                      "trig", "reset", "ctrl", "thr", "dis",
+                      "qn", "a1", "a2", "q", "rint", "cext", "rcext"]
 
 
 class Wire(Model):

@@ -41,6 +41,7 @@ export const PARTS: Record<PartType, Info> = {
   opamp: { name: "Op-amp", prefix: "U", fields: [], defaults: { model: "LM741" } },
   timer555: { name: "555 timer", prefix: "U", fields: [], defaults: { model: "NE555" } },
   nand: { name: "NAND gate", prefix: "U", fields: [], defaults: { model: "SN7400" } },
+  oneshot: { name: "74121 one-shot", prefix: "U", fields: [], defaults: { model: "SN74121" } },
   ground: { name: "Ground", prefix: "GND", fields: [], defaults: {} },
 };
 

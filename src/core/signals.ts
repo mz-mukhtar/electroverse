@@ -1,6 +1,6 @@
 // Turns a result into the traces that meters and plots show.
 
-import { TERMINALS, type AcResult, type Part, type TranResult } from "./circuit";
+import { OUTPUTS, TERMINALS, type AcResult, type Part, type TranResult } from "./circuit";
 
 export interface Signal {
   name: string; // "V(R1)", "I(R1)", "V(Q1 CE)"
@@ -22,7 +22,8 @@ export function probesOf(part: Part): Signal[] {
   if (part.type === "bjt")
     return [volts(`${id} CE`, "c", "e"), volts(`${id} BE`, "b", "e"),
             amps(`${id} C`, "c"), amps(`${id} B`, "b"), amps(`${id} E`, "e")];
-  if (part.type === "opamp" || part.type === "timer555" || part.type === "nand") return [volts(`${id} out`, "out")];
+  const out = OUTPUTS[part.type];
+  if (out) return [volts(`${id} out`, out)];
   const [a, b] = TERMINALS[part.type];
   return [volts(id, a, b), amps(id, a)];
 }

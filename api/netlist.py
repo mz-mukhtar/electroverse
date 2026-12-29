@@ -7,7 +7,7 @@ generated here, and the only values written are validated floats.
 import math
 
 from .library import MODELS, PART_MODELS
-from .schema import SOURCES, TERMINALS, Circuit
+from .schema import DRIVEN, SOURCES, TERMINALS, Circuit
 
 Terminal = tuple[str, str]  # (part id, terminal name)
 
@@ -79,10 +79,11 @@ CONDUCTS = {
     "bjt": [("c", "b"), ("b", "e")],
     "opamp": [("+", "-")],  # input resistance
     "timer555": [("vcc", "ctrl"), ("ctrl", "gnd"), ("out", "gnd")],  # its divider and output
+    "oneshot": [("rint", "rcext"), ("rcext", "gnd"), ("cext", "gnd")],  # its timing pins
 }
 LETTERS = {"resistor": "R", "capacitor": "C", "inductor": "L", "ammeter": "V",
            **{t: "V" for t in SOURCES}, "diode": "D", "zener": "D", "bjt": "Q", "opamp": "X",
-           "timer555": "X", "nand": "X"}
+           "timer555": "X", "nand": "X", "oneshot": "X"}
 # Most node voltages times points that one response may hold.
 MAX_VALUES = 200_000
 
@@ -90,8 +91,7 @@ MAX_VALUES = 200_000
 def reachable(circuit: Circuit, nodes: dict[Terminal, str], skip: str | None = None) -> set[str]:
     links = [(nodes[p.id, a], nodes[p.id, b]) for p in circuit.parts if p.type != skip
              for a, b in CONDUCTS.get(p.type, [])]
-    # Op-amps, timers and gates drive their output, so that node is defined by itself.
-    reached = {"0"} | {nodes[p.id, "out"] for p in circuit.parts if p.type in ("opamp", "timer555", "nand")}
+    reached = {"0"} | {nodes[p.id, t] for p in circuit.parts for t in DRIVEN.get(p.type, ())}
     while True:
         new = {n for link in links if set(link) & reached for n in link} - reached
         if not new:

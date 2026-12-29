@@ -1,0 +1,280 @@
+{
+  "formatVersion": 1,
+  "id": "V-2-one-shot",
+  "title": "One-shot with the 74121",
+  "objective": "Time one pulse with a chip made for it.",
+  "source": "Lab V, Experiment 2, figures 10 and 14",
+  "note": "The manual's text calls this chip 74122, but its drawing has the pins of the 74121, and so does its theory. This experiment uses the 74121. The chip here is a simplified model.",
+  "setups": [
+    {
+      "id": "ttl-one-shot",
+      "title": "One-shot (monostable)",
+      "steps": [
+        "RD = 10 kΩ and C1 = 0.1 µF. Wire the 74121 as in the drawing: input on pin 5, pins 3 and 4 to ground.",
+        "Run it. Measure how long the output VO stays high after each rising edge of VIN.",
+        "Set RD to 2 kΩ and then to 40 kΩ, the ends of the recommended range, and measure the shortest and the longest pulse.",
+        "Change the duty cycle of VIN. Does the pulse change?"
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "RD",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "U1",
+            "type": "oneshot",
+            "model": "SN74121"
+          },
+          {
+            "id": "VIN",
+            "type": "square",
+            "value": 2.5,
+            "frequency": 200,
+            "offset": 2.5,
+            "duty": 90
+          },
+          {
+            "id": "VO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RD",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "RD",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "RD",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "rcext"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "cext"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "q"
+            },
+            "to": {
+              "part": "VO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "a1"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "a2"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.01,
+          "step": 5e-06
+        }
+      },
+      "layout": {
+        "VCC": {
+          "x": 560,
+          "y": 170,
+          "rotate": 90
+        },
+        "RD": {
+          "x": 350,
+          "y": 30
+        },
+        "C1": {
+          "x": 230,
+          "y": 30
+        },
+        "U1": {
+          "x": 220,
+          "y": 150
+        },
+        "VIN": {
+          "x": -60,
+          "y": 220,
+          "rotate": 90
+        },
+        "VO": {
+          "x": 420,
+          "y": 240,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 250,
+          "y": 350
+        }
+      },
+      "expected": [
+        {
+          "label": "Output pulse",
+          "measure": {
+            "part": "VO",
+            "quantity": "voltage",
+            "stat": "pulse"
+          },
+          "value": 0.000693,
+          "unit": "s",
+          "tolerance": 7e-06
+        },
+        {
+          "label": "Output pulse",
+          "measure": {
+            "part": "VO",
+            "quantity": "voltage",
+            "stat": "pulse"
+          },
+          "value": 0.000139,
+          "unit": "s",
+          "tolerance": 2e-06,
+          "set": {
+            "RD": 2000
+          },
+          "analysis": {
+            "type": "tran",
+            "stop": 0.002,
+            "step": 1e-06
+          }
+        },
+        {
+          "label": "Output pulse",
+          "measure": {
+            "part": "VO",
+            "quantity": "voltage",
+            "stat": "pulse"
+          },
+          "value": 0.00277,
+          "unit": "s",
+          "tolerance": 2.8e-05,
+          "set": {
+            "RD": 40000
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(VO)",
+        "ch2": "V(VIN)"
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import { Bench, combinations, table } from "../src/labs/digital/logic";
 it("exports id, title, experiments and a view", () => {
   expect(digital.id).toBe("digital");
   expect(digital.View).toBeTypeOf("function");
-  expect(digital.experiments.filter((e) => !e.coming).map((e) => e.id)).toEqual(["V-1", "V-2", "V-2-schmitt", "V-2-timer", "V-3"]);
+  expect(digital.experiments.filter((e) => !e.coming).map((e) => e.id)).toEqual(["V-1", "V-2", "V-2-schmitt", "V-2-timer", "V-2-one-shot", "V-3"]);
   for (const e of digital.experiments) if (e.coming) expect(e.coming.length).toBeGreaterThan(20);
 });
 

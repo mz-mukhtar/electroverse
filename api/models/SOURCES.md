@@ -28,6 +28,17 @@ The SN7400 is one of the chip's four NAND gates, with its 5 V supply inside. It 
 1.4 V, gives 3.4 V or 0.2 V about 10 ns later and draws no input current. A real TTL input held low
 sends out up to 1.6 mA, and a real high level falls under load; neither is in the model.
 
+## One-shot
+
+| Name in the app | File | Source |
+|---|---|---|
+| SN74121 | `oneshot.lib` | Written for this project from TI's datasheet, SDLS042A. Simplified. |
+
+The SN74121 has the chip's trigger logic, held by ngspice's own edge-triggered flip-flop,
+the 2 kΩ internal resistor, and outputs of 3.4 V or 0.2 V. It times by moving the voltages of the
+real timing capacitor and resistor, which gives the datasheet's Cext RT ln 2. It leaves out the
+hysteresis of input B, the input and supply currents, and the limit on the duty cycle.
+
 ## Timer
 
 | Name in the app | File | Source |

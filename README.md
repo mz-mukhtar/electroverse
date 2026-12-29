@@ -12,8 +12,8 @@ students who want to prepare for a session at the real bench, or check their wor
 
 ## Features
 
-- **31 experiments in 6 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
-  Digital Electronics (5), Building Wiring (4) and Communication Systems (1).
+- **32 experiments in 6 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
+  Digital Electronics (6), Building Wiring (4) and Communication Systems (1).
 - **Three tabs for each experiment.** *Manual* has the aim, theory and steps. *Experiment* is the bench, where you
   wire, change and run the circuit. *Solution* has the worked answer, hidden until you ask for it.
 - **12 component and equipment pages.** 7 components, from resistor to op-amp, and 5 pieces of equipment: oscilloscope,
@@ -143,7 +143,7 @@ These parts do not use ngspice:
 - **The check wants the same connections.** Identical parts may stand in for each other, and resistors, capacitors
   and inductors may be turned round. Another circuit that would work as well, with two parts in series the other way
   about for instance, is not accepted. A value you have changed is not checked.
-- **The 555 timer and the NAND gate are simplified models.** The 555 has no delays, so it cannot show how fast a real
+- **The 555 timer, the NAND gate and the 74121 one-shot are simplified models.** The 555 has no delays, so it cannot show how fast a real
   one is. The gate draws no input current, so a real 7400 switches at somewhat different voltages.
 - **Nothing was measured on hardware.** Expected readings come from calculations, so a real circuit will read
   differently.

@@ -14,7 +14,8 @@ const SIDES = [Position.Left, Position.Top, Position.Right, Position.Bottom];
 const [LEFT, TOP, RIGHT, BOTTOM] = [0, 1, 2, 3];
 
 /** The side of a part's square box. */
-export const sizeOf = (type: PartType) => (type === "timer555" ? 100 : 60);
+export const sizeOf = (type: PartType) => (type === "oneshot" ? 120 : type === "timer555" ? 100 : 60);
+const isChip = (type: PartType) => type === "timer555" || type === "oneshot";
 
 /** Where each terminal is in the unrotated box: [x, y, side]. */
 type Pins = Record<string, [number, number, number]>;
@@ -29,18 +30,34 @@ function pinsOf(type: PartType): Pins {
   if (type === "timer555")
     return { reset: [30, 0, TOP], vcc: [70, 0, TOP], dis: [0, 20, LEFT], thr: [0, 50, LEFT], trig: [0, 80, LEFT],
              out: [100, 50, RIGHT], gnd: [50, 100, BOTTOM], ctrl: [100, 80, RIGHT] };
+  if (type === "oneshot")
+    return { cext: [20, 0, TOP], rcext: [60, 0, TOP], vcc: [100, 0, TOP], b: [0, 20, LEFT], a1: [0, 60, LEFT], a2: [0, 100, LEFT],
+             rint: [120, 20, RIGHT], q: [120, 60, RIGHT], qn: [120, 100, RIGHT], gnd: [60, 120, BOTTOM] };
   if (type === "nand") return { a: [0, 20, LEFT], b: [0, 40, LEFT], out: [60, 30, RIGHT] };
   if (type === "resistor" || type === "capacitor" || type === "inductor") return ACROSS("a", "b");
   return ACROSS("+", "-");
 }
 
+/** Where a part's terminals are when it is turned, from the top left corner of its box. */
+export function terminalsOf(type: PartType, rotate: number): { pin: string; x: number; y: number; side: number }[] {
+  const size = sizeOf(type);
+  return Object.entries(pinsOf(type)).map(([pin, [x, y, side]]) => {
+    for (let i = 0; i < rotate / 90; i++) [x, y] = [size - y, x];
+    return { pin, x, y, side: (side + rotate / 90) % 4 };
+  });
+}
+
 /** Parts whose symbol does not say by itself which end is positive. */
 const MARKED: PartType[] = ["step", "sine", "square", "triangle", "ammeter", "voltmeter"];
 
-/** The names inside the 555's box, with the chip's pin numbers. */
+/** The names inside a chip's box, with its pin numbers. */
 const TIMER: [number, number, string][] = [
   [48, 18, "RST 4"], [74, 18, "VCC 8"], [24, 20, "7 DIS"], [24, 50, "6 THR"], [24, 80, "2 TRG"], [75, 50, "OUT 3"],
   [75, 80, "CTL 5"], [50, 86, "GND 1"],
+];
+const ONE_SHOT: [number, number, string][] = [
+  [26, 18, "Cx 10"], [60, 18, "RCx 11"], [94, 18, "VCC 14"], [21, 32, "5 B"], [23, 60, "3 A1"], [23, 100, "4 A2"],
+  [96, 32, "Ri 9"], [98, 60, "Q 6"], [98, 100, "Q̅ 1"], [60, 105, "GND 7"],
 ];
 
 const WAVES: Partial<Record<PartType, string>> = {
@@ -94,6 +111,14 @@ function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: numbe
         {TIMER.map(([x, y, name]) => <Mark key={name} x={x} y={y} turn={turn}>{name}</Mark>)}
       </>
     );
+  if (type === "oneshot")
+    return (
+      <>
+        <rect x="10" y="10" width="100" height="100" />
+        <path d="M20 0V10M60 0V10M100 0V10M0 20H10M0 60H10M0 100H10M110 20H120M110 60H120M110 100H120M60 110V120" />
+        {ONE_SHOT.map(([x, y, name]) => <Mark key={name} x={x} y={y} turn={turn}>{name}</Mark>)}
+      </>
+    );
   if (type === "nand")
     return (
       <>
@@ -118,7 +143,7 @@ function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: numbe
 
 /** A part's symbol on its own, for the palette. */
 export function PartIcon({ type, width = 40, height = 24 }: { type: PartType; width?: number; height?: number }) {
-  const box = type === "timer555" ? "0 0 100 100" : type === "ground" ? "6 0 48 48" : type === "bjt" || type === "opamp" ? "0 0 60 60" : "0 10 60 40";
+  const box = isChip(type) ? `0 0 ${sizeOf(type)} ${sizeOf(type)}` : type === "ground" ? "6 0 48 48" : type === "bjt" || type === "opamp" ? "0 0 60 60" : "0 10 60 40";
   return (
     <svg className="icon" viewBox={box} width={width} height={height} aria-hidden="true">
       <Symbol type={type} pnp={false} turn={0} />
@@ -147,7 +172,8 @@ export function description(part: Part): string {
     case "bjt":
     case "opamp":
     case "timer555":
-    case "nand": return part.model;
+    case "nand":
+    case "oneshot": return part.model;
     default: return "";
   }
 }
@@ -157,14 +183,13 @@ export function PartNode({ id, data: { part, rotate }, selected }: NodeProps<Par
   const updateInternals = useUpdateNodeInternals();
   useEffect(() => updateInternals(id), [id, rotate, updateInternals]);
 
-  const turns = rotate / 90;
   const shown = result && reading(part, result);
   // Text goes beside a part whose terminals are at the top or bottom.
   const vertical = part.type === "bjt" || part.type === "opamp" || rotate % 180 !== 0;
   const size = sizeOf(part.type);
   return (
-    <div className={`part${selected ? " selected" : ""}${part.type === "timer555" ? " chip" : vertical ? " vertical" : ""}`}>
-      <svg viewBox={`0 0 ${size} ${size}`} style={{ transform: `rotate(${rotate}deg)` }}>
+    <div className={`part${selected ? " selected" : ""}${isChip(part.type) ? " chip" : vertical ? " vertical" : ""}`} style={{ width: size, height: size }}>
+      <svg viewBox={`0 0 ${size} ${size}`} style={{ width: size, height: size, transform: `rotate(${rotate}deg)` }}>
         <Symbol type={part.type} pnp={"model" in part && PNP.includes(part.model)} turn={rotate} />
         {(part.type === "ammeter" || part.type === "voltmeter") && (
           <text x="30" y="36" style={{ transform: `rotate(${-rotate}deg)`, transformOrigin: "30px 30px" }}>
@@ -172,9 +197,8 @@ export function PartNode({ id, data: { part, rotate }, selected }: NodeProps<Par
           </text>
         )}
       </svg>
-      {Object.entries(pinsOf(part.type)).map(([pin, [x, y, side]]) => {
-        for (let i = 0; i < turns; i++) [x, y] = [size - y, x];
-        const position = SIDES[(side + turns) % 4];
+      {terminalsOf(part.type, rotate).map(({ pin, x, y, side }) => {
+        const position = SIDES[side];
         const along = position === Position.Left || position === Position.Right ? { top: y } : { left: x };
         return <Handle key={pin} type="source" id={pin} position={position} style={along} title={pin} />;
       })}

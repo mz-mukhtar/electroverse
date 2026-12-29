@@ -1,22 +1,21 @@
 .error { color: var(--lead); font-weight: 600; margin: 0.3rem 0; }
 .canvas { position: relative; height: 100%; }
 .canvas .react-flow { --xy-background-color: transparent; --xy-edge-stroke-default: var(--ink); --xy-edge-stroke-width: 2; }
-.part { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
+.part { position: relative; display: grid; place-items: center; }
 .part.selected svg { stroke: var(--action); }
 .part .sign { stroke-width: 1.5; }
 /* What the last check points at. */
 .canvas .react-flow__node.wrong .part { background: color-mix(in srgb, var(--lead) 20%, transparent); border-radius: 6px; color: var(--lead); }
 .canvas .react-flow__edge.wrong .react-flow__edge-path { stroke: var(--lead); stroke-width: 5; stroke-dasharray: 8 5; }
-.part svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
+.part svg { fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
 .part svg text { fill: currentColor; stroke: none; text-anchor: middle; font-size: 16px; }
 .part .label, .part .reading { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; pointer-events: none; }
 .part .label { top: 100%; }
 .part .reading { top: calc(100% + 13px); background: var(--ink); color: var(--surface); border-radius: 4px; padding: 1px 6px; font-weight: 600; }
 /* A chip has its pins all round, so its name is inside. */
-.part.chip, .part.chip svg { width: 100px; height: 100px; }
 .part.chip svg text { font-size: 9px; }
-.part.chip .label { top: 57px; font-weight: 600; }
-.part.chip .reading { top: 28px; }
+.part.chip .label { top: 57%; font-weight: 600; }
+.part.chip .reading { top: 28%; }
 .part .react-flow__handle { width: 10px; height: 10px; }
 /* Terminals are at the top and bottom, so the text goes beside the part. */
 .part.vertical .label, .part.vertical .reading { left: calc(50% + 24px); transform: none; }
