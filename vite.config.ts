@@ -10,5 +10,6 @@ export default defineConfig({
   },
   server: { proxy: { "/api": "http://localhost:8000" } },
   // DigitalJS imports names from a CommonJS package, which Node alone cannot do.
-  test: { server: { deps: { inline: ["digitaljs", "@joint/core"] } } },
+  // css: the theme test reads the style sheets.
+  test: { css: true, server: { deps: { inline: ["digitaljs", "@joint/core"] } } },
 });

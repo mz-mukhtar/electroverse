@@ -1,5 +1,5 @@
 .scope, .xy { max-width: 100%; }
-.chart { margin: 0.6rem 0; --trace-0: light-dark(#2a78d6, #3987e5); --trace-1: light-dark(#eb6834, #d95926); }
+.chart { margin: 0.6rem 0; --trace-0: #2a78d6; --trace-1: #eb6834; }
 .chart figcaption { display: flex; gap: 1rem; flex-wrap: wrap; font-weight: 700; }
 .chart .key { font-weight: 400; display: inline-flex; align-items: center; gap: 0.3rem; }
 .chart .swatch { width: 14px; height: 3px; display: inline-block; }

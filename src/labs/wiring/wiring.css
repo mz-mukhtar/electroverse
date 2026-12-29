@@ -1,4 +1,4 @@
-.wiring { --live: light-dark(#b3261e, #ff8a80); --neutral: light-dark(#1a63c4, #6fb0ff); }
+.wiring, .key { --live: #b3261e; --neutral: #1a63c4; }
 .device { position: relative; width: 90px; height: 70px; }
 .device svg { width: 90px; height: 70px; fill: none; stroke: currentColor; stroke-width: 2; }
 .device svg .lit { fill: #ffd54a; }
@@ -7,13 +7,13 @@
 .device .flip { position: absolute; top: calc(100% + 16px); left: 22px; width: 46px; padding: 0; font-size: 11px; }
 .device .lamp-state { position: absolute; top: calc(100% + 16px); left: 0; width: 100%; text-align: center; font-weight: 700; font-size: 12px; }
 .device .react-flow__handle { width: 10px; height: 10px; }
-.wiring .react-flow { --xy-edge-stroke-default: light-dark(#555, #aaa); }
+.wiring .react-flow { --xy-edge-stroke-default: var(--muted); }
 .wiring .react-flow__edge.live .react-flow__edge-path { stroke: var(--live); stroke-width: 2.5; }
 .wiring .react-flow__edge.neutral .react-flow__edge-path { stroke: var(--neutral); stroke-width: 2.5; }
 .wiring .react-flow__edge.short .react-flow__edge-path { stroke: var(--live); stroke-width: 4; stroke-dasharray: 6 4; }
 .key i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; }
-.key i.live { background: light-dark(#b3261e, #ff8a80); }
-.key i.neutral { background: light-dark(#1a63c4, #6fb0ff); margin-left: 0.8rem; }
+.key i.live { background: var(--live); }
+.key i.neutral { background: var(--neutral); margin-left: 0.8rem; }
 /* Parts stay above wires, so that a wire never covers a terminal. */
 .canvas.wiring .react-flow__node { z-index: 3000 !important; }
 .device.lamp .name { top: -30px; }

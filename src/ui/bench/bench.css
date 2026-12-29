@@ -3,27 +3,27 @@
 .toolbar .run { font-weight: 700; }
 .toolbar input:not([type="checkbox"]) { font: inherit; width: 6rem; }
 .toolbar select { font: inherit; }
-.error { color: light-dark(#a40000, #ff8a80); font-weight: 600; margin: 0.3rem 0; }
-.canvas { height: 32rem; border: 1px solid #8886; border-radius: 6px; }
+.error { color: var(--error); font-weight: 600; margin: 0.3rem 0; }
+.canvas { height: 32rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .part { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
-.part.selected svg { stroke: #2b7de9; }
+.part.selected svg { stroke: var(--accent); }
 .part svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
 .part svg text { fill: currentColor; stroke: none; text-anchor: middle; font-size: 16px; }
 .part .label, .part .reading { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; pointer-events: none; }
 .part .label { top: 100%; }
-.part .reading { top: calc(100% + 13px); color: light-dark(#05603a, #7ee2a8); }
+.part .reading { top: calc(100% + 13px); color: var(--success); }
 .part .react-flow__handle { width: 10px; height: 10px; }
 /* Terminals are at the top and bottom, so the text goes beside the part. */
 .part.vertical .label, .part.vertical .reading { left: calc(50% + 24px); transform: none; }
 .part.vertical .label { top: 16px; }
 .part.vertical .reading { top: 30px; }
-.canvas .react-flow { --xy-edge-stroke-default: light-dark(#555, #aaa); --xy-edge-stroke-selected-default: #2b7de9; }
+.canvas .react-flow { --xy-edge-stroke-default: var(--muted); --xy-edge-stroke-selected-default: var(--accent); }
 .part svg .solid { fill: currentColor; }
 /* Wires pass under parts, so that a wire never covers a terminal. */
 /* React Flow lifts the wires of a selected part to z-index 1000 and more. */
 .canvas .react-flow__node { z-index: 3000 !important; }
 .explain { margin: 0.6rem 0; }
-.explain .answer { border-left: 4px solid #2a78d6; padding: 0.2rem 0.8rem; white-space: pre-wrap; }
-.explain small { display: block; opacity: 0.8; }
+.explain .answer { border-left: 4px solid var(--accent); padding: 0.2rem 0.8rem; white-space: pre-wrap; }
+.explain small { display: block; }
 .explain .age { font-size: 0.85rem; }
-.explain .hint { border-left: 4px solid #8888; padding: 0.2rem 0.8rem; }
+.explain .hint { border-left: 4px solid var(--muted); padding: 0.2rem 0.8rem; }

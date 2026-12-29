@@ -1,19 +1,35 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+/* One light theme. The colours are defined here and nowhere else. */
+:root {
+  color-scheme: light;
+  --background: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1b2230;
+  --muted: #566072;
+  --accent: #1a5fbf;
+  --success: #05603a;
+  --warning: #8a5a00;
+  --error: #a40000;
+  --border: color-mix(in srgb, var(--muted) 35%, transparent);
+  font-family: system-ui, sans-serif;
+}
+body { margin: 0; background: var(--background); color: var(--text); }
+input, select { background: var(--surface); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; }
+small { color: var(--muted); }
 main { max-width: 70rem; margin: 1rem auto; padding: 0 1rem; }
-button:not(.react-flow__controls-button) { font: inherit; padding: 0.4rem 1rem; }
+button:not(.react-flow__controls-button) { font: inherit; padding: 0.4rem 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; cursor: pointer; }
+button:not(.react-flow__controls-button):disabled { color: var(--muted); cursor: default; }
 output { font-weight: 700; }
 nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
-nav button[aria-pressed="true"] { outline: 2px solid #2b7de9; font-weight: 700; }
+nav button[aria-pressed="true"] { outline: 2px solid var(--accent); font-weight: 700; }
 select { font: inherit; max-width: 100%; }
-table { border-collapse: collapse; margin: 1rem 0; }
+table { border-collapse: collapse; margin: 1rem 0; background: var(--surface); }
 caption { text-align: left; font-weight: 700; }
-th, td { border: 1px solid #8886; padding: 0.2rem 0.6rem; text-align: left; }
-a { color: light-dark(#1a63c4, #6fb0ff); }
+th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
+a { color: var(--accent); }
 .menu { list-style: none; padding: 0; }
 .menu li { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; padding: 0.2rem 0; }
-.menu small { opacity: 0.75; }
-.status { min-width: 5.5rem; font-size: 0.8rem; font-weight: 700; opacity: 0.6; }
-.status.ready { opacity: 1; color: light-dark(#05603a, #7ee2a8); }
-.note { border-left: 4px solid #d98e04; padding: 0.3rem 0.8rem; }
-footer { margin-top: 2rem; font-size: 0.85rem; opacity: 0.8; }
+.status { min-width: 5.5rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.status.ready { color: var(--success); }
+.note { border-left: 4px solid var(--warning); background: var(--surface); padding: 0.3rem 0.8rem; }
+footer { margin-top: 2rem; font-size: 0.85rem; color: var(--muted); }
 pre { white-space: pre-wrap; font-size: 0.8rem; }
