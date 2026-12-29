@@ -17,16 +17,15 @@ export const partHref = (id?: string, bench?: boolean) =>
 
 const KINDS = [["component", "Components"], ["equipment", "Equipment"]] as const;
 
-/** The photo from the lab, or a labelled space for it while the file is missing. */
+/** The item's photo, or a space for it while the file is missing. */
 function Photo({ item }: { item: Item }) {
   const [missing, setMissing] = useState(false);
-  const file = `photos/${item.id}.jpg`;
   return (
     <figure className="photo">
       {missing ? (
-        <figcaption>Photo of the {item.name.toLowerCase()} from your lab<small>public/{file}</small></figcaption>
+        <figcaption>Photo coming soon</figcaption>
       ) : (
-        <img src={`/${file}`} alt={`${item.name} in the laboratory`} onError={() => setMissing(true)} />
+        <img src={`/photos/${item.id}.jpg`} alt={item.name} onError={() => setMissing(true)} />
       )}
     </figure>
   );
