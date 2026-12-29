@@ -71,9 +71,9 @@ function areaOf(setup: Setup) {
   const [left, top] = [Math.min(...places.map((p) => p.x)), Math.min(...places.map((p) => p.y))];
   const width = Math.max(...places.map((p) => p.x + p.size)) - left;
   const height = Math.max(...places.map((p) => p.y + p.size)) - top;
-  const [w, h] = [Math.max(width, 480), Math.max(height, 320)];
-  // More at the right, for the labels there and the zoom buttons, and below, for the part's settings.
-  return { x: left - (w - width) / 2, y: top - (h - height) / 2 - 20, width: w * 1.1, height: h + 90 };
+  const [w, h] = [Math.max(width, 420), Math.max(height, 280)];
+  // Room above for wires, at the right for labels and readings, and below for the selected part's settings.
+  return { x: left - (w - width) / 2 - 30, y: top - (h - height) / 2 - 40, width: w + 140, height: h + 130 };
 }
 
 function Workbench({
@@ -399,7 +399,7 @@ function Workbench({
               edges={edges.map((e) => (wrongWires.has(e) ? { ...e, className: "wrong" } : red.has(e) ? { ...e, className: "lead" } : e))}
               nodeTypes={NODE_TYPES}
               // A board being built has room for the whole circuit from the start.
-              onInit={() => { if (building) fitBounds(areaOf(setup), { padding: 0.12 }); }}
+              onInit={() => { if (building) fitBounds(areaOf(setup), { padding: 0.02 }); }}
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
               onDelete={changed}
