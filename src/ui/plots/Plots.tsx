@@ -121,7 +121,10 @@ export function FrequencyResponse({ result, parts, plot, source }: { result: AcR
         </button>
       </div>
       <Chart title={`Gain of ${signal.name} (${of})`} logX xUnit="Hz" yUnit={of} xLabel="frequency"
-             series={[{ name: "gain", x: result.x, y: decibels }]} />
+             series={[{ name: "gain", x: result.x, y: decibels }]}
+             more={(i) => signal.unit === "V"
+               ? `, ratio ${format(gain[i], "")}`
+               : `, ${format(gain[i], "A")} per volt, V/I = ${format(1 / gain[i], "Ω")}`} />
       <Chart title={`Phase of ${signal.name}`} logX xUnit="Hz" yUnit="°" xLabel="frequency"
              series={[{ name: "phase", x: result.x, y: phase }]} />
       <p>

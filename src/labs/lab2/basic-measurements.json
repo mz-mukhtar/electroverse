@@ -1,0 +1,3070 @@
+{
+  "formatVersion": 1,
+  "id": "lab2-1",
+  "title": "II-1: Basic measurements",
+  "objective": "Measure DC and AC voltages, currents, frequency response and input and output resistance.",
+  "source": "Lab II, Experiment 1, figure 6",
+  "setups": [
+    {
+      "id": "dc",
+      "title": "DC and 5 kHz readings",
+      "steps": [
+        "C1 blocks DC, so V1 drives R3, R2, R1 and R4 in series. Run the DC analysis and read each resistor.",
+        "VIN is the 1 V peak to peak, 5 kHz input of step 6.2. For its readings choose AC sweep from 5000 to 5000 Hz, or a transient run."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 0.5,
+            "frequency": 5000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Current",
+          "measure": {
+            "part": "R3",
+            "quantity": "current"
+          },
+          "value": 9.01e-05,
+          "unit": "A",
+          "tolerance": 4.5e-07
+        },
+        {
+          "label": "VR1",
+          "measure": {
+            "part": "R1",
+            "quantity": "voltage"
+          },
+          "value": 0.09,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VR2",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage"
+          },
+          "value": 0.901,
+          "unit": "V",
+          "tolerance": 0.00451
+        },
+        {
+          "label": "VR3",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage"
+          },
+          "value": 9.009,
+          "unit": "V",
+          "tolerance": 0.045
+        },
+        {
+          "label": "VR1 (peak to peak)",
+          "measure": {
+            "part": "R1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 5000,
+            "input": 1
+          },
+          "value": 0.94,
+          "unit": "V",
+          "tolerance": 0.005,
+          "analysis": {
+            "type": "ac",
+            "source": "VIN",
+            "start": 5000,
+            "stop": 5000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "VR2 (peak to peak)",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 5000,
+            "input": 1
+          },
+          "value": 0.27,
+          "unit": "V",
+          "tolerance": 0.005,
+          "analysis": {
+            "type": "ac",
+            "source": "VIN",
+            "start": 5000,
+            "stop": 5000,
+            "points": 1,
+            "scale": "log"
+          }
+        },
+        {
+          "label": "VR3 (peak to peak)",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 5000,
+            "input": 1
+          },
+          "value": 0.83,
+          "unit": "V",
+          "tolerance": 0.005,
+          "analysis": {
+            "type": "ac",
+            "source": "VIN",
+            "start": 5000,
+            "stop": 5000,
+            "points": 1,
+            "scale": "log"
+          }
+        }
+      ]
+    },
+    {
+      "id": "meter-r3",
+      "title": "Meter across R3",
+      "steps": [
+        "RM is the voltmeter's resistance, across R3. The manual's meter is 10 kΩ per volt.",
+        "Your calculation says 981 kΩ is the smallest meter resistance for 1% error: the reading should be 99% of the true value.",
+        "On the 10 V range RM is 100 kΩ; on the 100 V range it is 1 MΩ. Set each and run."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 0.5,
+            "frequency": 5000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          },
+          {
+            "id": "RM",
+            "type": "resistor",
+            "value": 981000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "RM",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RM",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        },
+        "RM": {
+          "x": 510,
+          "y": -40,
+          "rotate": 180
+        }
+      },
+      "expected": [
+        {
+          "label": "Reading on the 10 V range",
+          "measure": {
+            "part": "RM",
+            "quantity": "voltage"
+          },
+          "value": 8.2,
+          "unit": "V",
+          "tolerance": 0.041,
+          "set": {
+            "RM": 100000
+          }
+        },
+        {
+          "label": "Reading on the 100 V range",
+          "measure": {
+            "part": "RM",
+            "quantity": "voltage"
+          },
+          "value": 8.92,
+          "unit": "V",
+          "tolerance": 0.0446,
+          "set": {
+            "RM": 1000000
+          }
+        },
+        {
+          "label": "Reading with 981 kΩ (1% low)",
+          "measure": {
+            "part": "RM",
+            "quantity": "voltage"
+          },
+          "value": 8.919,
+          "unit": "V",
+          "tolerance": 0.0446
+        }
+      ]
+    },
+    {
+      "id": "meter-r2",
+      "title": "Meter across R2",
+      "steps": [
+        "RM is the voltmeter's resistance, across R2. The manual's meter is 10 kΩ per volt.",
+        "Your calculation says 901 kΩ is the smallest meter resistance for 1% error: the reading should be 99% of the true value."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 0.5,
+            "frequency": 5000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          },
+          {
+            "id": "RM",
+            "type": "resistor",
+            "value": 901000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "RM",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RM",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        },
+        "RM": {
+          "x": 330,
+          "y": 50,
+          "rotate": 180
+        }
+      },
+      "expected": [
+        {
+          "label": "Reading with 901 kΩ (1% low)",
+          "measure": {
+            "part": "RM",
+            "quantity": "voltage"
+          },
+          "value": 0.892,
+          "unit": "V",
+          "tolerance": 0.00446
+        }
+      ]
+    },
+    {
+      "id": "meter-r1",
+      "title": "Meter across R1",
+      "steps": [
+        "RM is the voltmeter's resistance, across R1. The manual's meter is 10 kΩ per volt.",
+        "Your calculation says 98 kΩ is the smallest meter resistance for 1% error: the reading should be 99% of the true value."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 0.5,
+            "frequency": 5000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          },
+          {
+            "id": "RM",
+            "type": "resistor",
+            "value": 98000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "RM",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RM",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        },
+        "RM": {
+          "x": 340,
+          "y": 240,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Reading with 98 kΩ (1% low)",
+          "measure": {
+            "part": "RM",
+            "quantity": "voltage"
+          },
+          "value": 0.0892,
+          "unit": "V",
+          "tolerance": 0.000446
+        }
+      ]
+    },
+    {
+      "id": "response",
+      "title": "Frequency response",
+      "steps": [
+        "Run the sweep and read gain and phase of V(C2), the output, from 100 Hz to 100 kHz.",
+        "Find the frequency of maximum gain."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 0.5,
+            "frequency": 5000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VIN",
+          "start": 100,
+          "stop": 100000,
+          "points": 601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Gain Vo/Vi",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 100
+          },
+          "value": 0.057,
+          "unit": "",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 100
+          },
+          "value": -25.0,
+          "unit": "",
+          "tolerance": 0.125
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 100
+          },
+          "value": 86.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Gain Vo/Vi",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 500
+          },
+          "value": 0.27,
+          "unit": "",
+          "tolerance": 0.00135
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 500
+          },
+          "value": -11.4,
+          "unit": "",
+          "tolerance": 0.057
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 500
+          },
+          "value": 71.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Gain Vo/Vi",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000
+          },
+          "value": 0.479,
+          "unit": "",
+          "tolerance": 0.00239
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 1000
+          },
+          "value": -6.4,
+          "unit": "",
+          "tolerance": 0.05
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 1000
+          },
+          "value": 55.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Gain Vo/Vi",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 5000
+          },
+          "value": 0.826,
+          "unit": "",
+          "tolerance": 0.00413
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 5000
+          },
+          "value": -1.7,
+          "unit": "",
+          "tolerance": 0.05
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 5000
+          },
+          "value": 2.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Gain Vo/Vi",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 10000
+          },
+          "value": 0.774,
+          "unit": "",
+          "tolerance": 0.00387
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 10000
+          },
+          "value": -2.2,
+          "unit": "",
+          "tolerance": 0.05
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 10000
+          },
+          "value": -21.0,
+          "unit": "°",
+          "tolerance": 0.5,
+          "mismatch": "ngspice and a direct calculation from the component values both give -20.5°."
+        },
+        {
+          "label": "Gain Vo/Vi",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 50000
+          },
+          "value": 0.3,
+          "unit": "",
+          "tolerance": 0.0015
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 50000
+          },
+          "value": -10.5,
+          "unit": "",
+          "tolerance": 0.0525
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 50000
+          },
+          "value": -69.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Gain Vo/Vi",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 100000
+          },
+          "value": 0.157,
+          "unit": "",
+          "tolerance": 0.000785
+        },
+        {
+          "label": "Gain (dB)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "db",
+            "at": 100000
+          },
+          "value": -16.1,
+          "unit": "",
+          "tolerance": 0.0805
+        },
+        {
+          "label": "Phase",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "phase",
+            "at": 100000
+          },
+          "value": -79.0,
+          "unit": "°",
+          "tolerance": 0.5
+        },
+        {
+          "label": "Maximum gain",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "peakgain"
+          },
+          "value": 0.827,
+          "unit": "",
+          "tolerance": 0.00413,
+          "analysis": {
+            "type": "ac",
+            "source": "VIN",
+            "start": 2000,
+            "stop": 12000,
+            "points": 2000,
+            "scale": "linear"
+          }
+        },
+        {
+          "label": "Frequency of maximum gain",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "peakfreq"
+          },
+          "value": 5300.0,
+          "unit": "Hz",
+          "tolerance": 50.0,
+          "analysis": {
+            "type": "ac",
+            "source": "VIN",
+            "start": 2000,
+            "stop": 12000,
+            "points": 2000,
+            "scale": "linear"
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(C2)"
+      }
+    },
+    {
+      "id": "simplified",
+      "title": "Simplified circuit",
+      "steps": [
+        "Preparation 5.4: R3 is left open and R4 is replaced by a wire. Compare with the full circuit."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 0.5,
+            "frequency": 5000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VIN",
+          "start": 100,
+          "stop": 100000,
+          "points": 601,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Gain Vo/Vi (simplified)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 100
+          },
+          "value": 0.063,
+          "unit": "",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Gain Vo/Vi (simplified)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 500
+          },
+          "value": 0.299,
+          "unit": "",
+          "tolerance": 0.0015
+        },
+        {
+          "label": "Gain Vo/Vi (simplified)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 1000
+          },
+          "value": 0.529,
+          "unit": "",
+          "tolerance": 0.00265
+        },
+        {
+          "label": "Gain Vo/Vi (simplified)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 5000
+          },
+          "value": 0.901,
+          "unit": "",
+          "tolerance": 0.00451
+        },
+        {
+          "label": "Gain Vo/Vi (simplified)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 10000
+          },
+          "value": 0.83,
+          "unit": "",
+          "tolerance": 0.00415
+        },
+        {
+          "label": "Gain Vo/Vi (simplified)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 50000
+          },
+          "value": 0.303,
+          "unit": "",
+          "tolerance": 0.00152
+        },
+        {
+          "label": "Gain Vo/Vi (simplified)",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "gain",
+            "at": 100000
+          },
+          "value": 0.157,
+          "unit": "",
+          "tolerance": 0.000785
+        }
+      ],
+      "plot": {
+        "ch1": "V(C2)"
+      }
+    },
+    {
+      "id": "current-sine",
+      "title": "Current, 1 kHz sine",
+      "steps": [
+        "VIN is now 10 V peak to peak at 1 kHz. A1 reads the current through R1; R4 gives the same current as a voltage."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 5,
+            "frequency": 1000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VIN",
+          "start": 1000,
+          "stop": 1000,
+          "points": 1,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "A1": {
+          "x": 220,
+          "y": 180,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "R1 current (peak to peak)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "pp",
+            "at": 1000,
+            "input": 10
+          },
+          "value": 0.00527,
+          "unit": "A",
+          "tolerance": 2.63e-05
+        }
+      ]
+    },
+    {
+      "id": "square",
+      "title": "Square wave and rise time",
+      "steps": [
+        "VIN is a 10 V peak to peak, 1 kHz square wave. The recording starts after the first few cycles.",
+        "Read the current peaks on A1. Measure the 10% to 90% rise and fall times of the output V(C2)."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "square",
+            "value": 5,
+            "frequency": 1000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.005,
+          "step": 1e-06,
+          "start": 0.003
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        },
+        "A1": {
+          "x": 220,
+          "y": 180,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Current peak at the edges",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "peak"
+          },
+          "value": 0.01,
+          "unit": "A",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Output rise time",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "rise",
+            "over": "VIN"
+          },
+          "value": 1.25e-05,
+          "unit": "s",
+          "tolerance": 6.25e-08
+        },
+        {
+          "label": "Output fall time",
+          "measure": {
+            "part": "C2",
+            "quantity": "voltage",
+            "stat": "fall",
+            "over": "VIN"
+          },
+          "value": 1.25e-05,
+          "unit": "s",
+          "tolerance": 6.25e-08
+        }
+      ],
+      "plot": {
+        "ch1": "V(C2)",
+        "ch2": "I(A1)"
+      }
+    },
+    {
+      "id": "ri-open",
+      "title": "Input resistance, output open",
+      "steps": [
+        "Preparation 5.7: R3 and R4 are neglected. Ri = V(VIN) / current in A1.",
+        "Run the sweep and divide 1 by the current gain (A per volt) at 100 Hz and 1 kHz."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 1,
+            "frequency": 1000
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VIN",
+          "start": 100,
+          "stop": 1000,
+          "points": 101,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "A1": {
+          "x": 80,
+          "y": 30
+        },
+        "C1": {
+          "x": 210,
+          "y": 30
+        },
+        "R1": {
+          "x": 310,
+          "y": 150,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 420,
+          "y": 30
+        },
+        "C2": {
+          "x": 560,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 150,
+          "y": 400
+        }
+      },
+      "expected": [
+        {
+          "label": "Ri at 100 Hz",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "impedance",
+            "at": 100
+          },
+          "value": 15900.0,
+          "unit": "Ω",
+          "tolerance": 79.5
+        },
+        {
+          "label": "Ri at 1 kHz",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "impedance",
+            "at": 1000
+          },
+          "value": 1880.0,
+          "unit": "Ω",
+          "tolerance": 9.4
+        }
+      ],
+      "plot": {
+        "ch1": "I(A1)"
+      }
+    },
+    {
+      "id": "ri-short",
+      "title": "Input resistance, output shorted",
+      "steps": [
+        "The output is shorted and R4 neglected, so C2 drops out. Ri = V(VIN) / current in A1."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "sine",
+            "value": 1,
+            "frequency": 1000
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VIN",
+          "start": 100,
+          "stop": 1000,
+          "points": 101,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 220,
+          "rotate": 90
+        },
+        "A1": {
+          "x": 80,
+          "y": 30
+        },
+        "C1": {
+          "x": 210,
+          "y": 30
+        },
+        "R1": {
+          "x": 310,
+          "y": 150,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 440,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 150,
+          "y": 400
+        }
+      },
+      "expected": [
+        {
+          "label": "Ri at 100 Hz",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "impedance",
+            "at": 100
+          },
+          "value": 15900.0,
+          "unit": "Ω",
+          "tolerance": 79.5
+        },
+        {
+          "label": "Ri at 1 kHz",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "impedance",
+            "at": 1000
+          },
+          "value": 1830.0,
+          "unit": "Ω",
+          "tolerance": 9.15
+        }
+      ],
+      "plot": {
+        "ch1": "I(A1)"
+      }
+    },
+    {
+      "id": "ro",
+      "title": "Output resistance",
+      "steps": [
+        "The input is shorted and a test generator VT drives the output through A1. Ro = V(VT) / current in A1."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 1e-07
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 1
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-09
+          },
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "VT",
+            "type": "sine",
+            "value": 1,
+            "frequency": 1000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VT",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VT",
+          "start": 1000,
+          "stop": 1000,
+          "points": 1,
+          "scale": "log"
+        }
+      },
+      "layout": {
+        "C1": {
+          "x": 70,
+          "y": 130
+        },
+        "R1": {
+          "x": 220,
+          "y": 240,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 220,
+          "y": 340,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 330,
+          "y": 130
+        },
+        "R3": {
+          "x": 510,
+          "y": 40,
+          "rotate": 180
+        },
+        "C2": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        },
+        "V1": {
+          "x": 620,
+          "y": 220,
+          "rotate": 90
+        },
+        "A1": {
+          "x": 650,
+          "y": 130,
+          "rotate": 180
+        },
+        "VT": {
+          "x": 790,
+          "y": 220,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 120,
+          "y": 430
+        }
+      },
+      "expected": [
+        {
+          "label": "Ro at 1 kHz",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "impedance",
+            "at": 1000
+          },
+          "value": 9650.0,
+          "unit": "Ω",
+          "tolerance": 48.2
+        }
+      ],
+      "plot": {
+        "ch1": "I(A1)"
+      }
+    }
+  ]
+}

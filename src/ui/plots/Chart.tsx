@@ -17,9 +17,11 @@ interface Props {
   logX?: boolean;
   /** X-Y mode: the points are a path, so the nearest point is picked, not the nearest x. */
   path?: boolean;
+  /** More text for the readout at the chosen point. */
+  more?: (index: number) => string;
 }
 
-const WIDTH = 640, HEIGHT = 260, LEFT = 64, RIGHT = 12, TOP = 8, BOTTOM = 36;
+const WIDTH = 640, HEIGHT = 260, LEFT = 64, RIGHT = 26, TOP = 8, BOTTOM = 36;
 
 function extent(values: number[][]): [number, number] {
   let min = Infinity, max = -Infinity;
@@ -51,7 +53,7 @@ function ticks(min: number, max: number, log: boolean): number[] {
   return list;
 }
 
-export function Chart({ title, series, xUnit, yUnit, xLabel, logX = false, path = false }: Props) {
+export function Chart({ title, series, xUnit, yUnit, xLabel, logX = false, path = false, more }: Props) {
   const [at, setAt] = useState<number>();
   const [x0, x1] = extent(series.map((s) => s.x));
   const [low, high] = extent(series.map((s) => s.y));
@@ -116,6 +118,7 @@ export function Chart({ title, series, xUnit, yUnit, xLabel, logX = false, path 
           <>
             {path ? "X" : xLabel} {format(series[0].x[point], xUnit)}
             {series.map((s) => <span key={s.name}>, {path ? "Y" : s.name} {format(s.y[point], yUnit)}</span>)}
+            {more?.(point)}
           </>
         )}
       </p>

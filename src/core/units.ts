@@ -5,7 +5,7 @@ const PREFIXES: [number, string][] = [
 /** 0.0025, "A" -> "2.5 mA" */
 export function format(value: number, unit: string): string {
   // Solver noise around zero is not a reading.
-  if (Math.abs(value) < 1e-12) return `0 ${unit}`;
+  if (Math.abs(value) < 1e-12) return unit === "°" ? "0°" : unit ? `0 ${unit}` : "0";
   const rounded = Number(value.toPrecision(4));
   // Ratios and angles take no prefix.
   if (unit === "") return `${rounded}`;

@@ -1,0 +1,868 @@
+{
+  "formatVersion": 1,
+  "id": "lab1-7",
+  "title": "I-7: Periodic waveforms",
+  "objective": "Measure the peak, RMS and average values of common waveforms.",
+  "source": "Lab I, Exercise VII, figure 8",
+  "setups": [
+    {
+      "id": "sine",
+      "title": "Sine",
+      "steps": [
+        "10 V peak to peak at 200 Hz drives 2.2 kΩ and 3.3 kΩ in series. V2 is across the 3.3 kΩ resistor.",
+        "Run it. Read the peak, RMS and average in the table; the meters show RMS and mean."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "sine",
+            "value": 5,
+            "frequency": 200
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 3300
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-05
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "A1": {
+          "x": 260,
+          "y": 10
+        },
+        "R2": {
+          "x": 380,
+          "y": 130,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 540,
+          "y": 130,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 280
+        }
+      },
+      "expected": [
+        {
+          "label": "V2 peak",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "peak"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015
+        },
+        {
+          "label": "V2 RMS",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "rms"
+          },
+          "value": 2.12,
+          "unit": "V",
+          "tolerance": 0.0106
+        },
+        {
+          "label": "V2 average",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 0.0,
+          "unit": "V",
+          "tolerance": 0.005
+        },
+        {
+          "label": "V2 rectified average",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "rectmean"
+          },
+          "value": 1.91,
+          "unit": "V",
+          "tolerance": 0.00955
+        },
+        {
+          "label": "i RMS",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "rms"
+          },
+          "value": 0.000643,
+          "unit": "A",
+          "tolerance": 3.22e-06
+        },
+        {
+          "label": "i average",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "mean"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 5e-07
+        }
+      ],
+      "plot": {
+        "ch1": "V(R2)"
+      }
+    },
+    {
+      "id": "triangle",
+      "title": "Triangle",
+      "steps": [
+        "10 V peak to peak at 200 Hz drives 2.2 kΩ and 3.3 kΩ in series. V2 is across the 3.3 kΩ resistor.",
+        "Run it. Read the peak, RMS and average in the table; the meters show RMS and mean."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "triangle",
+            "value": 5,
+            "frequency": 200
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 3300
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-05
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "A1": {
+          "x": 260,
+          "y": 10
+        },
+        "R2": {
+          "x": 380,
+          "y": 130,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 540,
+          "y": 130,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 280
+        }
+      },
+      "expected": [
+        {
+          "label": "V2 peak",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "peak"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015
+        },
+        {
+          "label": "V2 RMS",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "rms"
+          },
+          "value": 1.73,
+          "unit": "V",
+          "tolerance": 0.00865
+        },
+        {
+          "label": "V2 average",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 0.0,
+          "unit": "V",
+          "tolerance": 0.005
+        },
+        {
+          "label": "V2 rectified average",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "rectmean"
+          },
+          "value": 1.5,
+          "unit": "V",
+          "tolerance": 0.0075
+        },
+        {
+          "label": "i RMS",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "rms"
+          },
+          "value": 0.000525,
+          "unit": "A",
+          "tolerance": 2.63e-06
+        },
+        {
+          "label": "i average",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "mean"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 5e-07
+        }
+      ],
+      "plot": {
+        "ch1": "V(R2)"
+      }
+    },
+    {
+      "id": "square",
+      "title": "Square",
+      "steps": [
+        "10 V peak to peak at 200 Hz drives 2.2 kΩ and 3.3 kΩ in series. V2 is across the 3.3 kΩ resistor.",
+        "Run it. Read the peak, RMS and average in the table; the meters show RMS and mean."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "square",
+            "value": 5,
+            "frequency": 200
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 3300
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-05
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "A1": {
+          "x": 260,
+          "y": 10
+        },
+        "R2": {
+          "x": 380,
+          "y": 130,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 540,
+          "y": 130,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 280
+        }
+      },
+      "expected": [
+        {
+          "label": "V2 peak",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "peak"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015
+        },
+        {
+          "label": "V2 RMS",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "rms"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015
+        },
+        {
+          "label": "V2 average",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 0.0,
+          "unit": "V",
+          "tolerance": 0.005
+        },
+        {
+          "label": "V2 rectified average",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "rectmean"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015
+        },
+        {
+          "label": "i RMS",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "rms"
+          },
+          "value": 0.000909,
+          "unit": "A",
+          "tolerance": 4.55e-06
+        },
+        {
+          "label": "i average",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "mean"
+          },
+          "value": 0.0,
+          "unit": "A",
+          "tolerance": 5e-07
+        }
+      ],
+      "plot": {
+        "ch1": "V(R2)"
+      }
+    },
+    {
+      "id": "rectified",
+      "title": "Full-wave rectified sine",
+      "steps": [
+        "10 V peak to peak at 200 Hz drives 2.2 kΩ and 3.3 kΩ in series. V2 is across the 3.3 kΩ resistor.",
+        "Run it. Read the peak, RMS and average in the table; the meters show RMS and mean.",
+        "The source is a sine with “full-wave rectified” ticked."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "sine",
+            "value": 5,
+            "frequency": 200,
+            "rectify": true
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 3300
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-05
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "A1": {
+          "x": 260,
+          "y": 10
+        },
+        "R2": {
+          "x": 380,
+          "y": 130,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 540,
+          "y": 130,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 280
+        }
+      },
+      "expected": [
+        {
+          "label": "V2 peak",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage",
+            "stat": "peak"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015
+        },
+        {
+          "label": "V2 RMS",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "rms"
+          },
+          "value": 2.12,
+          "unit": "V",
+          "tolerance": 0.0106
+        },
+        {
+          "label": "V2 average",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "mean"
+          },
+          "value": 1.91,
+          "unit": "V",
+          "tolerance": 0.00955
+        },
+        {
+          "label": "i RMS",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "rms"
+          },
+          "value": 0.000643,
+          "unit": "A",
+          "tolerance": 3.22e-06
+        },
+        {
+          "label": "i average",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "mean"
+          },
+          "value": 0.000579,
+          "unit": "A",
+          "tolerance": 2.89e-06
+        }
+      ],
+      "plot": {
+        "ch1": "V(R2)"
+      }
+    }
+  ]
+}

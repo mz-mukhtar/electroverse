@@ -22,6 +22,8 @@ export interface Measure {
   at?: number;
   /** Peak-to-peak volts of the generator, for stat "pp" on an AC sweep. */
   input?: number;
+  /** A second part: the current for "ratio", the input for "rise" and "fall". */
+  over?: string;
 }
 
 /** A hand-calculated value to compare with. It is never used as a simulation result. */
@@ -37,6 +39,8 @@ export interface Expected {
   set?: Record<string, number>;
   /** Analysis to run, when it differs from the circuit's. */
   analysis?: Analysis;
+  /** Set when the simulation is known to disagree with the hand value. */
+  mismatch?: string;
 }
 
 /** One wired circuit of an experiment. */

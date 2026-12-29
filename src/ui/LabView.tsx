@@ -28,7 +28,10 @@ function ExpectedTable({ setup }: { setup: Setup }) {
           <tr key={e.label + setting(e)}>
             <td>{e.label}</td>
             <td>{setting(e) || "as opened"}</td>
-            <td>{format(e.value, e.unit ?? (e.measure.quantity === "voltage" ? "V" : "A"))}</td>
+            <td>
+              {format(e.value, e.unit ?? (e.measure.quantity === "voltage" ? "V" : "A"))}
+              {e.mismatch && <small> — differs: {e.mismatch}</small>}
+            </td>
           </tr>
         ))}
       </tbody>

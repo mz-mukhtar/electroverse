@@ -1,0 +1,2038 @@
+{
+  "formatVersion": 1,
+  "id": "lab1-6",
+  "title": "I-6: Series and parallel resonance",
+  "objective": "Find the resonant frequency, bandwidth and Q of series and parallel LC circuits.",
+  "source": "Lab I, Exercise VI, figures 1 and 2",
+  "setups": [
+    {
+      "id": "parallel",
+      "title": "Parallel resonance",
+      "steps": [
+        "VS1 is the generator (5 V peak to peak) and RG its 600 Ω output resistance. The source swept is VS1.",
+        "Run the sweep. Read the resonant frequency and bandwidth from the gain plot (3 dB below the peak).",
+        "The coil is L1 with a 12.1 Ω winding resistance RL (Q = 100). The manual gives no coil Q; this is assumed.",
+        "The manual's text says 680 pF and its figure says 1 µF. 680 pF is used.",
+        "Output pp = gain × 5 V."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 2.5,
+            "frequency": 193000
+          },
+          {
+            "id": "RG",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100000.0
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "L1",
+            "type": "inductor",
+            "value": 0.001
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 12.1
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RG",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RG",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "L1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS1",
+          "start": 100000.0,
+          "stop": 300000.0,
+          "points": 2000,
+          "scale": "linear"
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RG": {
+          "x": 80,
+          "y": 10
+        },
+        "R1": {
+          "x": 240,
+          "y": 10
+        },
+        "C1": {
+          "x": 520,
+          "y": 150,
+          "rotate": 90
+        },
+        "L1": {
+          "x": 360,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 340
+        },
+        "RL": {
+          "x": 360,
+          "y": 220,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 100000,
+            "input": 5
+          },
+          "value": 0.043,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 140000,
+            "input": 5
+          },
+          "value": 0.092,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 180000,
+            "input": 5
+          },
+          "value": 0.426,
+          "unit": "V",
+          "tolerance": 0.00213
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 193000,
+            "input": 5
+          },
+          "value": 2.733,
+          "unit": "V",
+          "tolerance": 0.0137
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 220000,
+            "input": 5
+          },
+          "value": 0.229,
+          "unit": "V",
+          "tolerance": 0.00114
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 260000,
+            "input": 5
+          },
+          "value": 0.1,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 300000,
+            "input": 5
+          },
+          "value": 0.066,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Peak output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "peakpp",
+            "input": 5
+          },
+          "value": 2.73,
+          "unit": "V",
+          "tolerance": 0.0137,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        },
+        {
+          "label": "Bandwidth",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "bandwidth"
+          },
+          "value": 4250.0,
+          "unit": "Hz",
+          "tolerance": 21.2,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        },
+        {
+          "label": "Loaded Q",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "q"
+          },
+          "value": 45.0,
+          "unit": "",
+          "tolerance": 0.5,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(C1)"
+      }
+    },
+    {
+      "id": "parallel-10k",
+      "title": "Parallel with 10 kΩ",
+      "steps": [
+        "VS1 is the generator (5 V peak to peak) and RG its 600 Ω output resistance. The source swept is VS1.",
+        "Run the sweep. Read the resonant frequency and bandwidth from the gain plot (3 dB below the peak).",
+        "R2 = 10 kΩ is connected across the LC circuit. Compare the bandwidth with the previous circuit."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 2.5,
+            "frequency": 193000
+          },
+          {
+            "id": "RG",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100000.0
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "L1",
+            "type": "inductor",
+            "value": 0.001
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 12.1
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000.0
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RG",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RG",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "L1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS1",
+          "start": 100000.0,
+          "stop": 300000.0,
+          "points": 2000,
+          "scale": "linear"
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RG": {
+          "x": 80,
+          "y": 10
+        },
+        "R1": {
+          "x": 240,
+          "y": 10
+        },
+        "C1": {
+          "x": 520,
+          "y": 150,
+          "rotate": 90
+        },
+        "L1": {
+          "x": 360,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 340
+        },
+        "RL": {
+          "x": 360,
+          "y": 220,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 660,
+          "y": 150,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 100000,
+            "input": 5
+          },
+          "value": 0.042,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 140000,
+            "input": 5
+          },
+          "value": 0.09,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 180000,
+            "input": 5
+          },
+          "value": 0.3,
+          "unit": "V",
+          "tolerance": 0.0015
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 193000,
+            "input": 5
+          },
+          "value": 0.421,
+          "unit": "V",
+          "tolerance": 0.00211
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 220000,
+            "input": 5
+          },
+          "value": 0.202,
+          "unit": "V",
+          "tolerance": 0.00101
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 260000,
+            "input": 5
+          },
+          "value": 0.097,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 300000,
+            "input": 5
+          },
+          "value": 0.065,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "Peak output (peak to peak)",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "peakpp",
+            "input": 5
+          },
+          "value": 0.42,
+          "unit": "V",
+          "tolerance": 0.005,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        },
+        {
+          "label": "Bandwidth",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "bandwidth"
+          },
+          "value": 27700.0,
+          "unit": "Hz",
+          "tolerance": 138.0,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        },
+        {
+          "label": "Loaded Q",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "q"
+          },
+          "value": 7.0,
+          "unit": "",
+          "tolerance": 0.05,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(C1)"
+      }
+    },
+    {
+      "id": "ideal",
+      "title": "Ideal coil",
+      "steps": [
+        "The same circuit with no winding resistance, to see what it does to Q."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 2.5,
+            "frequency": 193000
+          },
+          {
+            "id": "RG",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100000.0
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "L1",
+            "type": "inductor",
+            "value": 0.001
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RG",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RG",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS1",
+          "start": 100000.0,
+          "stop": 300000.0,
+          "points": 2000,
+          "scale": "linear"
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RG": {
+          "x": 80,
+          "y": 10
+        },
+        "R1": {
+          "x": 240,
+          "y": 10
+        },
+        "C1": {
+          "x": 520,
+          "y": 150,
+          "rotate": 90
+        },
+        "L1": {
+          "x": 360,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 340
+        }
+      },
+      "expected": [
+        {
+          "label": "Loaded Q",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "q"
+          },
+          "value": 83.0,
+          "unit": "",
+          "tolerance": 0.5,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(C1)"
+      }
+    },
+    {
+      "id": "ideal-10k",
+      "title": "Ideal coil with 10 kΩ",
+      "steps": [
+        "No winding resistance, with 10 kΩ across the LC circuit."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 2.5,
+            "frequency": 193000
+          },
+          {
+            "id": "RG",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100000.0
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "L1",
+            "type": "inductor",
+            "value": 0.001
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000.0
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RG",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RG",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS1",
+          "start": 100000.0,
+          "stop": 300000.0,
+          "points": 2000,
+          "scale": "linear"
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RG": {
+          "x": 80,
+          "y": 10
+        },
+        "R1": {
+          "x": 240,
+          "y": 10
+        },
+        "C1": {
+          "x": 520,
+          "y": 150,
+          "rotate": 90
+        },
+        "L1": {
+          "x": 360,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 340
+        },
+        "R2": {
+          "x": 660,
+          "y": 150,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Loaded Q",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "q"
+          },
+          "value": 7.5,
+          "unit": "",
+          "tolerance": 0.05,
+          "analysis": {
+            "type": "ac",
+            "source": "VS1",
+            "start": 150000.0,
+            "stop": 250000.0,
+            "points": 2000,
+            "scale": "linear"
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(C1)"
+      }
+    },
+    {
+      "id": "series",
+      "title": "Series resonance",
+      "steps": [
+        "VS1 is the generator (5 V peak to peak) and RG its 600 Ω output resistance. The source swept is VS1.",
+        "The coil is L1 with a 12.1 Ω winding resistance RL (Q = 100). The manual gives no coil Q; this is assumed.",
+        "A1 reads the current, VM1 the voltage across L and C together, VMC across C and VML across the coil.",
+        "At resonance the voltage across L and C together is smallest. Peak to peak = gain × 5 V."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 2.5,
+            "frequency": 193000
+          },
+          {
+            "id": "RG",
+            "type": "resistor",
+            "value": 600
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100000.0
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 6.8e-10
+          },
+          {
+            "id": "L1",
+            "type": "inductor",
+            "value": 0.001
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 12.1
+          },
+          {
+            "id": "VMC",
+            "type": "voltmeter"
+          },
+          {
+            "id": "VML",
+            "type": "voltmeter"
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RG",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RG",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VMC",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VML",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "L1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VML",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VM1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS1",
+          "start": 100000.0,
+          "stop": 300000.0,
+          "points": 2000,
+          "scale": "linear"
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RG": {
+          "x": 80,
+          "y": 10
+        },
+        "R1": {
+          "x": 240,
+          "y": 10
+        },
+        "A1": {
+          "x": 400,
+          "y": 10
+        },
+        "C1": {
+          "x": 520,
+          "y": 100,
+          "rotate": 90
+        },
+        "L1": {
+          "x": 520,
+          "y": 220,
+          "rotate": 90
+        },
+        "RL": {
+          "x": 520,
+          "y": 340,
+          "rotate": 90
+        },
+        "VMC": {
+          "x": 660,
+          "y": 100,
+          "rotate": 90
+        },
+        "VML": {
+          "x": 660,
+          "y": 280,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 820,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 450
+        }
+      },
+      "expected": [
+        {
+          "label": "Current (peak to peak)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current",
+            "stat": "pp",
+            "at": 193000,
+            "input": 5
+          },
+          "value": 4.97e-05,
+          "unit": "A",
+          "tolerance": 2.49e-07
+        },
+        {
+          "label": "VR (peak to peak)",
+          "measure": {
+            "part": "R1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 193000,
+            "input": 5
+          },
+          "value": 4.97,
+          "unit": "V",
+          "tolerance": 0.0249
+        },
+        {
+          "label": "V across L + C (mV pp)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 100000,
+            "input": 5
+          },
+          "value": 0.0851,
+          "unit": "V",
+          "tolerance": 0.000425
+        },
+        {
+          "label": "V across L + C (mV pp)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 140000,
+            "input": 5
+          },
+          "value": 0.0394,
+          "unit": "V",
+          "tolerance": 0.000197
+        },
+        {
+          "label": "V across L + C (mV pp)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 180000,
+            "input": 5
+          },
+          "value": 0.0084,
+          "unit": "V",
+          "tolerance": 5e-05
+        },
+        {
+          "label": "V across L + C (mV pp)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 193000,
+            "input": 5
+          },
+          "value": 0.0006,
+          "unit": "V",
+          "tolerance": 5e-05
+        },
+        {
+          "label": "V across L + C (mV pp)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 220000,
+            "input": 5
+          },
+          "value": 0.0158,
+          "unit": "V",
+          "tolerance": 7.9e-05
+        },
+        {
+          "label": "V across L + C (mV pp)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 260000,
+            "input": 5
+          },
+          "value": 0.0365,
+          "unit": "V",
+          "tolerance": 0.000182
+        },
+        {
+          "label": "V across L + C (mV pp)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 300000,
+            "input": 5
+          },
+          "value": 0.0549,
+          "unit": "V",
+          "tolerance": 0.000275
+        },
+        {
+          "label": "VL, the coil (mV pp)",
+          "measure": {
+            "part": "VML",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 100000,
+            "input": 5
+          },
+          "value": 0.031,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VL, the coil (mV pp)",
+          "measure": {
+            "part": "VML",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 140000,
+            "input": 5
+          },
+          "value": 0.044,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VL, the coil (mV pp)",
+          "measure": {
+            "part": "VML",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 180000,
+            "input": 5
+          },
+          "value": 0.056,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VL, the coil (mV pp)",
+          "measure": {
+            "part": "VML",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 193000,
+            "input": 5
+          },
+          "value": 0.06,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VL, the coil (mV pp)",
+          "measure": {
+            "part": "VML",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 220000,
+            "input": 5
+          },
+          "value": 0.069,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VL, the coil (mV pp)",
+          "measure": {
+            "part": "VML",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 260000,
+            "input": 5
+          },
+          "value": 0.081,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VL, the coil (mV pp)",
+          "measure": {
+            "part": "VML",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 300000,
+            "input": 5
+          },
+          "value": 0.094,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VC (mV pp)",
+          "measure": {
+            "part": "VMC",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 100000,
+            "input": 5
+          },
+          "value": 0.116,
+          "unit": "V",
+          "tolerance": 0.00058
+        },
+        {
+          "label": "VC (mV pp)",
+          "measure": {
+            "part": "VMC",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 140000,
+            "input": 5
+          },
+          "value": 0.083,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VC (mV pp)",
+          "measure": {
+            "part": "VMC",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 180000,
+            "input": 5
+          },
+          "value": 0.065,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VC (mV pp)",
+          "measure": {
+            "part": "VMC",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 193000,
+            "input": 5
+          },
+          "value": 0.06,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VC (mV pp)",
+          "measure": {
+            "part": "VMC",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 220000,
+            "input": 5
+          },
+          "value": 0.053,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VC (mV pp)",
+          "measure": {
+            "part": "VMC",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 260000,
+            "input": 5
+          },
+          "value": 0.045,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "VC (mV pp)",
+          "measure": {
+            "part": "VMC",
+            "quantity": "voltage",
+            "stat": "pp",
+            "at": 300000,
+            "input": 5
+          },
+          "value": 0.039,
+          "unit": "V",
+          "tolerance": 0.0005
+        },
+        {
+          "label": "XL",
+          "measure": {
+            "part": "L1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 100000,
+            "over": "A1"
+          },
+          "value": 628.0,
+          "unit": "Ω",
+          "tolerance": 3.14
+        },
+        {
+          "label": "XL",
+          "measure": {
+            "part": "L1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 140000,
+            "over": "A1"
+          },
+          "value": 880.0,
+          "unit": "Ω",
+          "tolerance": 4.4
+        },
+        {
+          "label": "XL",
+          "measure": {
+            "part": "L1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 180000,
+            "over": "A1"
+          },
+          "value": 1131.0,
+          "unit": "Ω",
+          "tolerance": 5.66
+        },
+        {
+          "label": "XL",
+          "measure": {
+            "part": "L1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 193000,
+            "over": "A1"
+          },
+          "value": 1213.0,
+          "unit": "Ω",
+          "tolerance": 6.07
+        },
+        {
+          "label": "XL",
+          "measure": {
+            "part": "L1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 220000,
+            "over": "A1"
+          },
+          "value": 1382.0,
+          "unit": "Ω",
+          "tolerance": 6.91
+        },
+        {
+          "label": "XL",
+          "measure": {
+            "part": "L1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 260000,
+            "over": "A1"
+          },
+          "value": 1634.0,
+          "unit": "Ω",
+          "tolerance": 8.17
+        },
+        {
+          "label": "XL",
+          "measure": {
+            "part": "L1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 300000,
+            "over": "A1"
+          },
+          "value": 1885.0,
+          "unit": "Ω",
+          "tolerance": 9.43
+        },
+        {
+          "label": "XC",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 100000,
+            "over": "A1"
+          },
+          "value": 2341.0,
+          "unit": "Ω",
+          "tolerance": 11.7
+        },
+        {
+          "label": "XC",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 140000,
+            "over": "A1"
+          },
+          "value": 1672.0,
+          "unit": "Ω",
+          "tolerance": 8.36
+        },
+        {
+          "label": "XC",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 180000,
+            "over": "A1"
+          },
+          "value": 1300.0,
+          "unit": "Ω",
+          "tolerance": 6.5
+        },
+        {
+          "label": "XC",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 193000,
+            "over": "A1"
+          },
+          "value": 1213.0,
+          "unit": "Ω",
+          "tolerance": 6.07
+        },
+        {
+          "label": "XC",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 220000,
+            "over": "A1"
+          },
+          "value": 1064.0,
+          "unit": "Ω",
+          "tolerance": 5.32
+        },
+        {
+          "label": "XC",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 260000,
+            "over": "A1"
+          },
+          "value": 900.0,
+          "unit": "Ω",
+          "tolerance": 4.5
+        },
+        {
+          "label": "XC",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "ratio",
+            "at": 300000,
+            "over": "A1"
+          },
+          "value": 780.0,
+          "unit": "Ω",
+          "tolerance": 3.9
+        }
+      ],
+      "plot": {
+        "ch1": "V(VM1)"
+      }
+    },
+    {
+      "id": "radio",
+      "title": "Radio question (1 MHz)",
+      "steps": [
+        "Preliminary question 4: L = 500 µH with Q = 200, tuned to 1 MHz. R2 is the resistance added across it.",
+        "RS is large so that the generator does not load the circuit.",
+        "With R2 = 628 kΩ the bandwidth is 10 kHz. With the manual's 150 kΩ already there, no added resistor can reach it."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 5,
+            "frequency": 1000000.0
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 100000000.0
+          },
+          {
+            "id": "L1",
+            "type": "inductor",
+            "value": 0.0005
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 15.708
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 5.0661e-11
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 628000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "L1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "ac",
+          "source": "VS1",
+          "start": 950000.0,
+          "stop": 1050000.0,
+          "points": 2000,
+          "scale": "linear"
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 150,
+          "rotate": 90
+        },
+        "RS": {
+          "x": 110,
+          "y": 10
+        },
+        "L1": {
+          "x": 300,
+          "y": 100,
+          "rotate": 90
+        },
+        "RL": {
+          "x": 300,
+          "y": 220,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 440,
+          "y": 150,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 580,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 150,
+          "y": 340
+        }
+      },
+      "expected": [
+        {
+          "label": "Bandwidth",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "bandwidth"
+          },
+          "value": 10000.0,
+          "unit": "Hz",
+          "tolerance": 500.0
+        },
+        {
+          "label": "Loaded Q with 150 kΩ",
+          "measure": {
+            "part": "C1",
+            "quantity": "voltage",
+            "stat": "q"
+          },
+          "value": 38.5,
+          "unit": "",
+          "tolerance": 0.193,
+          "set": {
+            "R2": 150000
+          }
+        }
+      ],
+      "plot": {
+        "ch1": "V(C1)"
+      }
+    }
+  ]
+}
