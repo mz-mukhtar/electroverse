@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type ComponentType } from "react";
 import credits from "virtual:photo-credits";
 import components from "../../labs/components";
 import { PartIcon } from "../bench/PartNode";
@@ -12,6 +12,10 @@ import "./parts.css";
 
 // Markdown and the formula fonts are only downloaded for a written page.
 const PartText = lazy(() => import("./PartText"));
+// Each instrument is its own download.
+const INSTRUMENTS: Record<string, ComponentType> = {
+  oscilloscope: lazy(() => import("./instruments/Oscilloscope")),
+};
 
 export const partHref = (id?: string, bench?: boolean) =>
   ["#/components", id, id && bench && "try"].filter(Boolean).join("/");
@@ -65,6 +69,7 @@ function Page({ item }: { item: Item }) {
   const content = PAGES[item.id];
   const used = usedIn(item);
   const tried = components.experiments.some((e) => e.id === item.id);
+  const Instrument = INSTRUMENTS[item.id];
   return (
     <article className="part-page">
       <h1>{item.name}</h1>
@@ -79,6 +84,7 @@ function Page({ item }: { item: Item }) {
         )}
       </div>
       {item.id === "resistor" && <ColourCode />}
+      {Instrument && <Suspense fallback={<p>Loading the instrument…</p>}><Instrument /></Suspense>}
       <div className="text">
         <Suspense fallback={<p>Loading the page…</p>}>
           <PartText content={content} />

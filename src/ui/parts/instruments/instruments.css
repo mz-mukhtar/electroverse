@@ -1,0 +1,73 @@
+/* The interactive instruments: our own generic front panels. */
+.tryit, .how { margin-bottom: 1.75rem; }
+.instrument { position: relative; border: 2px solid var(--ink); border-radius: 6px; background: var(--surface); overflow: hidden; }
+.front { padding: 0.9rem; }
+.illustration { margin: 0.4rem 0 0.9rem; font-size: 0.875rem; color: var(--muted); }
+
+.knob { display: flex; flex-direction: column; align-items: center; width: 5.5rem; border-radius: 4px; cursor: grab; touch-action: none; user-select: none; text-align: center; }
+.knob:active { cursor: grabbing; }
+.knob .name, .choice .name { font-size: 0.8125rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.knob svg { fill: var(--pad); stroke: var(--ink); stroke-width: 2; }
+.knob svg line { stroke-width: 1.5; stroke: var(--control); }
+.knob svg .pointer { stroke: var(--action); stroke-width: 4; stroke-linecap: round; }
+.knob output { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.choice { display: flex; flex-direction: column; gap: 0.2rem; }
+.choice .switch { width: max-content; max-width: 100%; }
+.front .switch.small > button:not(.react-flow__controls-button), .player .switch.small > button:not(.react-flow__controls-button) { min-height: 2rem; padding: 0 0.6rem; font-size: 0.875rem; white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.6rem; }
+.group { border-top: 1px solid var(--line); padding: 0.4rem 0 0.55rem; }
+.group:first-child { border-top: 0; padding-top: 0; }
+.group > h3 { margin: 0 0 0.3rem; font-size: 0.9375rem; }
+
+.fault { position: absolute; z-index: 2; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.fault > div { max-width: 27rem; padding: 1.25rem; border-top: 6px solid var(--lead); border-radius: 6px; background: var(--surface); }
+.fault strong { font-size: 1.25rem; color: var(--lead); }
+.fault p { margin: 0.5rem 0 1rem; line-height: 1.45; }
+
+.tasks { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.tasks li { display: flex; gap: 0.75rem; padding: 0.6rem 0.2rem; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+.tasks .tick { flex: none; display: flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; font-size: 0.875rem; font-weight: 700; }
+.tasks .done .tick { background: var(--action); border-color: var(--action); color: var(--surface); }
+.tasks .done strong { color: var(--action); }
+.tasks p { margin: 0.25rem 0 0; color: var(--warning); }
+
+/* Animations. */
+.film { border: 1.5px solid var(--pad-line); border-radius: 6px 6px 0 0; background-color: var(--pad); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
+.film > svg { display: block; width: 100%; height: auto; max-height: 25rem; }
+.film text { fill: var(--ink); font-size: 15px; }
+.film .soft { fill: var(--pad-text); font-size: 13px; }
+.film .line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.film .body { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.film .hot { stroke: var(--lead); }
+.film .cool { stroke: var(--action); }
+.film .thin { stroke-width: 1; stroke: var(--control); }
+.stage-text { margin: 0; min-height: 3rem; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1.5px solid var(--pad-line); border-top: 0; border-radius: 0 0 6px 6px; background: var(--surface); font-size: 1.0625rem; line-height: 1.4; }
+.stage-text span { margin-right: 0.4rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.player { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+.player button:not(.react-flow__controls-button) { min-width: 4.5rem; }
+.player .switch > button:not(.react-flow__controls-button) { min-width: 0; }
+
+/* Screens: dark, as the instruments' own are. */
+.crt { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--ink); }
+.crt .grid { stroke: var(--control); stroke-width: 0.5; opacity: 0.45; }
+.crt .axis { stroke: var(--control); stroke-width: 1; opacity: 0.9; }
+.crt .trace { fill: none; stroke: var(--focus); stroke-width: 2.5; stroke-linejoin: round; }
+.crt .band { fill: var(--focus); opacity: 0.6; }
+.crt .mark { fill: var(--focus); }
+.crt text { fill: var(--surface); font-size: 13px; }
+
+/* Oscilloscope. */
+.scope-front { display: grid; grid-template-columns: minmax(0, 1fr) 23.5rem; gap: 1rem; }
+.scope-front .below { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; margin-top: 0.6rem; }
+.readout { display: grid; grid-template-columns: repeat(3, auto); gap: 0.15rem 1.1rem; margin: 0.6rem 0 0; font-size: 0.9375rem; }
+.readout div { display: flex; gap: 0.4rem; }
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; font-weight: 600; }
+.off-note { margin: 0.4rem 0 0; font-size: 0.9375rem; color: var(--warning); }
+@media (max-width: 62rem) { .scope-front { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 30rem) { .front { padding: 0.6rem; } .readout { grid-template-columns: repeat(2, auto); } }
+.film .beam { stroke: var(--focus); stroke-width: 3; }
+.film .spot { fill: var(--focus); }
+.film .dot-cool { fill: var(--action); }
+.film .glass { fill: var(--ink); }
+.film .glow { fill: none; stroke: var(--focus); stroke-width: 3; stroke-linejoin: round; }

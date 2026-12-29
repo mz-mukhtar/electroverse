@@ -9,7 +9,9 @@ Each lab exports: id, title, experiments, and a React view.
 Simulation results come only from ngspice. Never fake or hard-code them.
 Exceptions, which are not ngspice: lamp wiring (src/labs/wiring) uses its own
 connection check, communications (src/labs/comms) is computed in TypeScript, and
-digital logic (src/labs/digital) by DigitalJS.
+digital logic (src/labs/digital) by DigitalJS. The instruments on the equipment
+pages (src/core/instruments, drawn by src/ui/parts/instruments) are teaching
+illustrations computed in TypeScript; each says so under its panel.
 Stay inside the folders named in your task.
 Before finishing: npm run build, npm test, pytest and docker compose build
 must pass.

@@ -67,6 +67,10 @@ export function About() {
         <li><strong>Logic circuits</strong> are simulated in the browser by DigitalJS, as ideal logic levels.</li>
         <li><strong>Lamp wiring</strong> is checked in the browser by following what is connected to what.</li>
         <li><strong>Bit error rate (BPSK)</strong> is computed in the browser in TypeScript.</li>
+        <li>
+          <strong>The instruments on the equipment pages</strong> are teaching illustrations drawn in the browser from
+          their settings. They are not circuit simulations.
+        </li>
         <li><strong>Explain</strong> sends the circuit and its results to Google's Gemini, only when you ask.</li>
       </ul>
 
