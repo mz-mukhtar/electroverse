@@ -1,0 +1,22 @@
+.comms-form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin: 0.6rem 0; }
+.comms-form label { display: grid; font-size: 0.85rem; }
+.comms-form input { font: inherit; width: 8rem; }
+.comms-plot { margin: 0.8rem 0; --c0: light-dark(#2a78d6, #3987e5); --c1: light-dark(#eb6834, #d95926); }
+.comms-plot figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-weight: 700; }
+.comms-plot .key { font-weight: 400; display: inline-flex; align-items: center; gap: 0.3rem; }
+.comms-plot .key i { display: inline-block; }
+.comms-plot .key .line { width: 16px; height: 2px; background: var(--c0); }
+.comms-plot .key .mark, .comms-plot .key .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c1); }
+.comms-plot .key .dot.zero { background: var(--c0); }
+.comms-plot svg { width: 100%; height: auto; }
+.comms-plot.constellation svg { max-width: 24rem; border: 1px solid #8886; border-radius: 6px; }
+.comms-plot text { fill: currentColor; opacity: 0.75; font-size: 11px; }
+.comms-plot .grid { stroke: currentColor; opacity: 0.12; }
+.comms-plot .theory { fill: none; stroke: var(--c0); stroke-width: 2; }
+.comms-plot .interval { stroke: var(--c1); stroke-width: 2; }
+.comms-plot .sim { fill: var(--c1); }
+.comms-plot circle.zero { fill: var(--c0); opacity: 0.6; }
+.comms-plot circle.one { fill: var(--c1); opacity: 0.6; }
+.comms-plot .boundary { stroke: currentColor; stroke-dasharray: 4 4; opacity: 0.6; }
+.comms-plot .ideal { stroke: currentColor; stroke-width: 2; }
+.comms-plot .at { min-height: 1.3em; margin: 0.2rem 0; font-size: 0.9rem; }

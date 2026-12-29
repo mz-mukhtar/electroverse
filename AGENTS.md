@@ -7,8 +7,9 @@ No database, no login.
 Folders: src/core (shared types), src/labs/<name>, src/ui, api, tests.
 Each lab exports: id, title, experiments, and a React view.
 Simulation results come only from ngspice. Never fake or hard-code them.
-Lamp wiring (src/labs/wiring) is the exception: it uses its own connection check,
-not ngspice.
+Exceptions, which are not ngspice: lamp wiring (src/labs/wiring) uses its own
+connection check, communications (src/labs/comms) is computed in TypeScript, and
+digital logic (src/labs/digital) by DigitalJS.
 Stay inside the folders named in your task.
 Before finishing: npm run build, npm test, pytest and docker compose build
 must pass.
