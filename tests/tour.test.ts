@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const KEY = "electroverse.tour";
 
 const BENCH = `
-  <aside data-tour="parts"></aside>
+  <aside data-tour="parts"><div class="mode"></div></aside>
+  <button data-tour="check">Check my circuit</button>
   <div class="stage" data-tour="value"><div class="pad"></div></div>
   <button data-tour="run">Run circuit</button>
   <aside data-tour="predict"><button id="tab-steps">Steps</button><button id="tab-readings">Readings</button></aside>`;
@@ -16,7 +17,7 @@ const LOGIC = `
 function draw(hash: string) {
   const [, , , experiment, tab] = hash.split("/");
   if (hash === "#/" || hash === "") return '<div data-tour="home"></div>';
-  if (hash.startsWith("#/components/")) return hash.endsWith("/try") ? bench(BENCH) : '<div data-tour="part"></div>';
+  if (hash.startsWith("#/components/")) return hash.endsWith("/try") ? bench(BENCH.replace(`<div class="mode"></div>`, "").replace(/<button data-tour="check".*/, "")) : '<div data-tour="part"></div>';
   if (hash === "#/about") return "<article></article>";
   if (hash === "#/labs") return '<ul data-tour="labs"></ul>';
   if (!experiment) return '<ol data-tour="lab"></ol>';
@@ -74,7 +75,7 @@ describe("first visit", () => {
     const tour = await visit("#/");
     tour.openTour();
     await settle();
-    expect(text("progress-text")).toBe("Step 1 of 10");
+    expect(text("progress-text")).toBe("Step 1 of 11");
     expect(localStorage.getItem(KEY)).toBe("seen");
     expect(await walk()).toEqual([
       ["Welcome to ElectroVerse", "#/"],
@@ -83,8 +84,9 @@ describe("first visit", () => {
       ["Pick an experiment", "#/labs/lab1"],
       ["Read the manual first", "#/labs/lab1/lab1-1/manual"],
       ["The solution can wait", "#/labs/lab1/lab1-1/solution"],
-      ["Add parts from here", "#/labs/lab1/lab1-1/experiment"],
+      ["Build the circuit here", "#/labs/lab1/lab1-1/experiment"],
       ["Change a value", "#/labs/lab1/lab1-1/experiment"],
+      ["Check your circuit", "#/labs/lab1/lab1-1/experiment"],
       ["Run the circuit", "#/labs/lab1/lab1-1/experiment"],
       ["Predict, then compare", "#/labs/lab1/lab1-1/experiment"],
     ]);
@@ -115,14 +117,14 @@ describe("first visit", () => {
   it("starts at the page first opened", async () => {
     (await visit("#/labs/lab2")).openTour();
     await settle();
-    expect([text("title"), text("progress-text"), window.location.hash]).toEqual(["Pick an experiment", "Step 4 of 10", "#/labs/lab2"]);
+    expect([text("title"), text("progress-text"), window.location.hash]).toEqual(["Pick an experiment", "Step 4 of 11", "#/labs/lab2"]);
   });
 });
 
 it("points at something on the page at every step", async () => {
   const tour = await visit("#/");
   tour.openTour();
-  for (let step = 1; step <= 10; step++) {
+  for (let step = 1; step <= 11; step++) {
     await settle();
     const target = document.querySelector(".driver-active-element");
     expect(target?.isConnected, `step ${step}`).toBe(true);
@@ -164,7 +166,7 @@ describe("replay", () => {
     ["#/components/diode", "Meet the components"],
     ["#/labs/lab2/lab2-3", "Read the manual first"],
     ["#/labs/lab2/lab2-3/solution", "The solution can wait"],
-    ["#/labs/lab2/lab2-3/experiment", "Add parts from here"],
+    ["#/labs/lab2/lab2-3/experiment", "Build the circuit here"],
     ["#/components/zener/try", "Add parts from here"],
     ["#/about", "Welcome to ElectroVerse"],
   ])("from %s starts with its own part", async (hash, title) => {
@@ -199,7 +201,7 @@ it("shows Readings for the prediction", async () => {
   const readings = vi.fn();
   await settle();
   document.getElementById("tab-readings")!.addEventListener("click", readings);
-  await walk(3);
+  await walk(4);
   await settle();
   expect(readings).toHaveBeenCalled();
 });

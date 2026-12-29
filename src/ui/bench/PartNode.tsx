@@ -27,6 +27,9 @@ function pinsOf(type: PartType): Pins {
   return ACROSS("+", "-");
 }
 
+/** Parts whose symbol does not say by itself which end is positive. */
+const MARKED: PartType[] = ["step", "sine", "square", "triangle", "ammeter", "voltmeter"];
+
 const WAVES: Partial<Record<PartType, string>> = {
   step: "M19 37H28V23H41",
   sine: "M19 30q5.5-14 11 0t11 0",
@@ -66,6 +69,8 @@ function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: numbe
         <path d="M12 6L52 30L12 54ZM0 20H12M0 40H12M52 30H60M30 0V17M30 43V60" />
         <Mark x={19} y={20} turn={turn}>−</Mark>
         <Mark x={19} y={40} turn={turn}>+</Mark>
+        {/* The supply pins: plus at the top, minus at the bottom. */}
+        <path className="sign" d="M36 7h6M39 4v6M36 53h6" />
       </>
     );
   if (type === "ground") return <path d="M30 0V30M12 30H48M19 37H41M26 44H34" />;
@@ -78,6 +83,7 @@ function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: numbe
       {type === "resistor" ? <rect x="12" y="22" width="36" height="16" /> : <circle cx="30" cy="30" r="18" />}
       {type === "vsource" && <path d="M17 30h8M21 26v8M35 30h8" />}
       {WAVES[type] && <path d={WAVES[type]} />}
+      {MARKED.includes(type) && <path className="sign" d="M3 20h6M6 17v6" />}
     </>
   );
 }
@@ -93,8 +99,8 @@ export function PartIcon({ type, width = 40, height = 24 }: { type: PartType; wi
   );
 }
 
-/** The second line of a part's label. */
-function description(part: Part): string {
+/** A part's value or model, as its label has it. */
+export function description(part: Part): string {
   switch (part.type) {
     case "resistor": return format(part.value, "Ω");
     case "capacitor": return format(part.value, "F");

@@ -196,12 +196,14 @@ Analysis = Annotated[Union[OperatingPoint, Transient, AcSweep], Field(discrimina
 
 
 class Circuit(Model):
-    parts: list[Part] = Field(min_length=1, max_length=100)
+    parts: list[Part] = Field(max_length=100)
     wires: list[Wire] = Field(max_length=300)
     analysis: Analysis
 
     @model_validator(mode="after")
     def check_references(self):
+        if not self.parts:
+            raise ValueError("The board is empty. Put some parts on it and wire them first.")
         parts = {p.id: p for p in self.parts}
         if len(parts) != len(self.parts):
             raise ValueError("Part ids must be unique")

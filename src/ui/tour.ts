@@ -45,17 +45,21 @@ export const STOPS: Stop[] = [
   { page: "solution", targets: [".try-first", ".onthispage"],
     words: says("The solution can wait", "It stays closed until you ask for it. Try the experiment yourself first.") },
   { page: "experiment", targets: ['[data-tour="parts"]'],
-    words: says("Add parts from here", "Click a part to put it on the pad. Then drag from one terminal to another to wire it.") },
+    words: (screen) => screen.querySelector(".mode")
+      ? ["Build the circuit here", "These are the parts of this circuit. Click one, or drag it to the board. Then drag from one terminal to another to wire it. Show circuit wires it for you."]
+      : ["Add parts from here", "Click a part to put it on the pad. Then drag from one terminal to another to wire it."] },
   { page: "experiment", targets: ["form#bpsk", '[data-tour="value"]'],
     words: onBench({
-      circuit: ["Change a value", "Select a part on the pad to set its value."],
+      circuit: ["Change a value", "Select a part on the board to set its value or turn it."],
       logic: ["Work the inputs", "Click an input to switch it between 0 and 1."],
       wiring: ["Wire it up", "Drag from one terminal to another. Press a switch to flip it."],
       bpsk: ["Choose the settings", "Set the number of bits and the range of Eb/N0."],
     }) },
+  { page: "experiment", targets: ['[data-tour="check"]'],
+    words: says("Check your circuit", "It compares what you joined with the circuit in the manual, and says what to put right first.") },
   { page: "experiment", targets: ['[data-tour="run"]'],
     words: onBench({
-      circuit: ["Run the circuit", "The simulator solves the circuit and puts the result on the parts and meters."],
+      circuit: ["Run the circuit", "The simulator solves what is on the board and puts the result on the parts and meters. If it cannot, it says why."],
       logic: ["Run the circuit", "The outputs follow the inputs as you click."],
       wiring: ["Check your wiring", "Every switch position is tried, and you are told what is wrong."],
       bpsk: ["Run it", "The bits are sent through the noisy channel and the errors counted."],

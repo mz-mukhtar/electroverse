@@ -8,7 +8,9 @@ import { Home } from "../src/ui/Home";
 import { LabPage } from "../src/ui/LabPage";
 import { LabsPage } from "../src/ui/LabsPage";
 import { parseRoute } from "../src/ui/route";
+import { circuits } from "../src/ui/setups";
 import { TopBar } from "../src/ui/TopBar";
+import components from "../src/labs/components";
 
 const entries = CATALOGUE.flatMap((g) => g.entries);
 const built = entries.filter((e) => e.lab);
@@ -158,12 +160,26 @@ describe("experiment pages", () => {
     expect(show("digital", "V-3", "manual")).not.toContain("Next:");
   });
 
-  it("hides expected readings before the first run and groups the palette", () => {
+  it("opens an empty board with this circuit's parts, and hides the expected readings", () => {
     const html = show("lab1", "lab1-1", "experiment");
-    expect(html).toContain("Expected readings appear after your first run.");
+    expect(html).toContain("Expected readings appear when your circuit has passed the check and you have run it.");
+    expect(html).toContain('aria-pressed="true">Build it yourself</button>');
+    expect(html).toContain('aria-pressed="false">Show circuit</button>');
+    expect(html).toContain("Check my circuit");
     expect(html).not.toContain("<caption>Expected readings");
-    for (const group of ["Passive", "Sources", "Semiconductors", "Meters"]) expect(html).toContain(`<h3>${group}</h3>`);
-    for (const tab of ["Steps", "Readings", "Explain"]) expect(html).toContain(`>${tab}</button>`);
+    const { parts } = circuits().find((c) => c.id === "lab1-1")!.setups[0].circuit;
+    const tray = [...html.matchAll(/<li><button title="[^"]*click it, or drag it[\s\S]*?<span>(.*?)<\/span>/g)].map((m) => m[1]);
+    expect(tray).toHaveLength(parts.length);
+    expect(tray).toContain("R1 1 kΩ");
+    expect(tray).toContain("Ground");
+    expect(html).not.toContain('class="react-flow__node ');
+    for (const tab of ["Steps", "Check", "Readings", "Explain"]) expect(html).toContain(`>${tab}</button>`);
     expect(html).toContain("Run circuit");
+  });
+
+  it("keeps the pages to try a component as they were: wired, with every part", () => {
+    const html = renderToStaticMarkup(createElement(components.View, { selected: "diode", tab: "experiment" }));
+    for (const group of ["Passive", "Sources", "Semiconductors", "Meters"]) expect(html).toContain(`<h3>${group}</h3>`);
+    for (const text of ["Build it yourself", "Check my circuit"]) expect(html).not.toContain(text);
   });
 });

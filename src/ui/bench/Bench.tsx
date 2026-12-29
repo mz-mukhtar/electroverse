@@ -3,8 +3,9 @@ import {
   useEdgesState, useNodesInitialized, useNodesState, useReactFlow, type Connection, type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { reading, toCircuit } from "../../core/bench";
+import { checkCircuit, type Report } from "../../core/check";
 import { MODELS, type Analysis, type Circuit, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import { simulate } from "../../core/simulate";
@@ -17,6 +18,7 @@ import { Steps } from "../experiment/Steps";
 import { leads, startEdges, startNodes } from "./flow";
 import "./bench.css";
 import { PartIcon, PartNode, ResultContext, type PartNodeType } from "./PartNode";
+import { Tray } from "./Tray";
 import { ValueInput } from "./ValueInput";
 
 const NODE_TYPES = { part: PartNode };
@@ -29,12 +31,31 @@ const PALETTE: [string, PartType[]][] = [
   ["Meters", ["voltmeter", "ammeter"]],
 ];
 
+/** Build: an empty board and this circuit's parts. Show: the circuit wired, and every part. */
+export type Mode = "build" | "show";
+
+/** What the student has put on a board, to come back to. */
+export interface Board {
+  nodes: PartNodeType[];
+  edges: Edge[];
+  analysis: Analysis;
+}
+
 export interface BenchProps {
   setup: Setup;
+  mode: Mode;
+  /** Without it there is no switch between the two. */
+  onMode?: (mode: Mode) => void;
+  board?: Board;
+  onBoard?: (board: Board | undefined) => void;
+  /** Whether this board has been checked and found right, and what to do when it is. */
+  passed?: boolean;
+  onPassed?: () => void;
   /** The titles of the experiment's circuits, and which one this is. */
   circuits: string[];
   circuit: number;
   onCircuit: (index: number) => void;
+  /** The circuit has been run: a built one counts once it has passed the check. */
   onRan: () => void;
   /** The expected readings, or what to show before the first run. */
   expected: ReactNode;
@@ -44,25 +65,46 @@ export interface BenchProps {
   extra?: View;
 }
 
-function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note, extra, onReset }: BenchProps & { onReset: () => void }) {
-  const [nodes, setNodes, onNodesChange] = useNodesState(startNodes(setup));
-  const [edges, setEdges, onEdgesChange] = useEdgesState(startEdges(setup));
+const SIZE = 60;
+
+/** Where the drawing's parts lie, with room round them. An empty board shows this much. */
+function areaOf(setup: Setup) {
+  const places = Object.values(setup.layout);
+  const [xs, ys] = [places.map((p) => p.x), places.map((p) => p.y)];
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  const [width, height] = [Math.max(...xs) - left + SIZE, Math.max(...ys) - top + SIZE];
+  const [w, h] = [Math.max(width, 480), Math.max(height, 320)];
+  // More at the right, for the labels there and the zoom buttons.
+  return { x: left - (w - width) / 2, y: top - (h - height) / 2, width: w * 1.1, height: h };
+}
+
+function Workbench({
+  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit, onCircuit, onRan, expected, note, extra, onReset,
+}: BenchProps & { onReset: () => void }) {
+  const building = mode === "build";
+  const [nodes, setNodes, onNodesChange] = useNodesState<PartNodeType>(board?.nodes ?? (building ? [] : startNodes(setup)));
+  const [edges, setEdges, onEdgesChange] = useEdgesState(board?.edges ?? (building ? [] : startEdges(setup)));
   const [result, setResult] = useState<SimulationResult>();
-  const [analysis, setAnalysis] = useState<Analysis>(setup.circuit.analysis);
+  const [analysis, setAnalysis] = useState<Analysis>(board?.analysis ?? setup.circuit.analysis);
+  const [report, setReport] = useState<Report>();
+  /** The board has changed since the report was made. */
+  const [stale, setStale] = useState(false);
+  useEffect(() => onBoard?.({ nodes, edges, analysis }), [nodes, edges, analysis, onBoard]);
   const [error, setError] = useState<string>();
   const [running, setRunning] = useState(false);
   const [tab, setTab] = useState("steps");
   const [view, setView] = useState("circuit");
   const [prediction, setPrediction] = useState("");
-  const { deleteElements, fitView } = useReactFlow<PartNodeType, Edge>();
+  const { deleteElements, fitView, fitBounds, screenToFlowPosition } = useReactFlow<PartNodeType, Edge>();
+  const pad = useRef<HTMLDivElement>(null);
   // Fit once, when every part has been measured; later edits keep the view.
   const measured = useNodesInitialized();
   const fitted = useRef(false);
   useEffect(() => {
-    if (!measured || fitted.current) return;
+    if (building || !measured || fitted.current) return;
     fitted.current = true;
     fitView(FIT);
-  }, [measured, fitView]);
+  }, [building, measured, fitView]);
   // Bumped on every edit so that a late reply cannot label a changed circuit.
   const version = useRef(0);
 
@@ -73,7 +115,14 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
     version.current++;
     setResult(undefined);
     setError(undefined);
+    setStale(true);
   }
+
+  // Where the panel lies under the board, bring what the check found into view.
+  useEffect(() => {
+    if (report && window.matchMedia?.("(max-width: 1099px)").matches)
+      document.getElementById("tab-check")?.scrollIntoView?.({ block: "center" });
+  }, [report]);
 
   const selected = nodes.filter((n) => n.selected);
   const part = selected.length === 1 ? selected[0].data.part : undefined;
@@ -92,7 +141,7 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
         setResult(reply);
         setTab("readings");
         setView(reply.type === "op" ? "circuit" : "plots");
-        onRan();
+        if (!building || passed) onRan();
       }
     } catch (e) {
       if (version.current === sent) setError(e instanceof Error ? e.message : String(e));
@@ -113,6 +162,39 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
     ]);
   }
 
+  /** Puts a part from the tray on the board, turned as the drawing has it. */
+  function put(part: Part, x: number, y: number) {
+    changed();
+    setView("circuit");
+    const free = (px: number, py: number) =>
+      nodes.every((n) => Math.abs(n.position.x - px) >= SIZE || Math.abs(n.position.y - py) >= SIZE);
+    for (let tries = 0; tries < 20 && !free(x, y); tries++) y += 20;
+    setNodes((all) => [
+      ...all.map((n) => ({ ...n, selected: false })),
+      { id: part.id, type: "part", position: { x, y }, data: { part, rotate: setup.layout[part.id]?.rotate ?? 0 }, selected: true },
+    ]);
+  }
+
+  function drop(part: Part, clientX: number, clientY: number) {
+    const area = pad.current?.getBoundingClientRect();
+    if (!area || clientX < area.left || clientX > area.right || clientY < area.top || clientY > area.bottom) return;
+    const { x, y } = screenToFlowPosition({ x: clientX, y: clientY });
+    const snap = (v: number) => Math.round((v - SIZE / 2) / 10) * 10;
+    put(part, snap(x), snap(y));
+  }
+
+  function check() {
+    const found = checkCircuit(setup.circuit, nodes.map((n) => ({ part: n.data.part, rotate: n.data.rotate })), edges);
+    setReport(found);
+    setStale(false);
+    setView("circuit");
+    setTab("check");
+    if (!found.ok) return;
+    onPassed?.();
+    // The readings on screen are this circuit's.
+    if (result) onRan();
+  }
+
   function update(id: string, data: Partial<PartNodeType["data"]>) {
     setNodes((all) => all.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...data } } : n)));
   }
@@ -128,10 +210,25 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
     return shown ? [[p.id, shown]] : [];
   }) : [];
 
+  const waiting = useMemo(() => {
+    const placed = new Set(nodes.map((n) => n.id));
+    return building ? setup.circuit.parts.filter((p) => !placed.has(p.id)) : [];
+  }, [building, nodes, setup]);
+
   const palette = (
     <>
-      <h2>Parts</h2>
-      {PALETTE.map(([group, types]) => (
+      {onMode && (
+        <div className="switch small mode" role="group" aria-label="How to start">
+          <button aria-pressed={building} onClick={() => onMode("build")}>Build it yourself</button>
+          <button aria-pressed={!building} onClick={() => onMode("show")}>Show circuit</button>
+        </div>
+      )}
+      {building && (
+        <Tray parts={waiting} onDrop={drop}
+              onPlace={(part) => put(part, setup.layout[part.id]?.x ?? 0, setup.layout[part.id]?.y ?? 0)} />
+      )}
+      {!building && <h2>Parts</h2>}
+      {!building && PALETTE.map(([group, types]) => (
         <section key={group}>
           <h3>{group}</h3>
           <div>
@@ -148,17 +245,23 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
   );
 
   const toolbar = (
-    <>
-      <select className="circuits" aria-label="Circuit" value={circuit} onChange={(e) => onCircuit(Number(e.target.value))}>
-        {circuits.map((title, i) => <option key={title} value={i}>{title}</option>)}
-      </select>
-      <AnalysisSelect analysis={analysis} parts={parts} onChange={(next) => { changed(); setAnalysis(next); }} />
-    </>
+    <select className="circuits" aria-label="Circuit" title={circuits[circuit]} value={circuit} onChange={(e) => onCircuit(Number(e.target.value))}>
+      {circuits.map((title, i) => <option key={title} value={i}>{title}</option>)}
+    </select>
   );
+  const forAnalysis = {
+    analysis,
+    parts: building ? setup.circuit.parts : parts,
+    onChange: (next: Analysis) => { changed(); setAnalysis(next); },
+  };
 
   const actions = (
     <>
-      <button onClick={onReset}>Reset</button>
+      {building ? (
+        <button disabled={!nodes.length}
+                onClick={() => { if (window.confirm("Take every part and wire off the board?")) onReset(); }}>Clear</button>
+      ) : <button onClick={onReset}>Reset</button>}
+      {building && <button className="outline" data-tour="check" onClick={check}>Check my circuit</button>}
       <button className="run" data-tour="run" onClick={run} disabled={running}>
         <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor" /></svg>
         {running ? "Running…" : "Run circuit"}
@@ -207,7 +310,10 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
           {part?.type === "opamp" && <small>Connect both supply pins, for example to +12 V and −12 V.</small>}
         </>
       ) : (
-        <span>Select a part to change it. Drag from one terminal to another to wire.</span>
+        <span>
+          {building && !nodes.length ? "Click a part in the list, or drag it here."
+            : "Select a part to change it. Drag from one terminal to another to wire."}
+        </span>
       )}
     </div>
   );
@@ -236,6 +342,25 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
     </>
   );
 
+  const checked = report && (
+    <div className="report">
+      <p role="status">
+        <strong>{report.ok ? "Correct: every connection is right." : "Not right yet."}</strong>
+        {stale && " You have changed the board since. Check it again."}
+      </p>
+      {!report.ok && <ol>{report.problems.map((p) => <li key={p.text}>{p.text}</li>)}</ol>}
+      {report.more > 0 && <p>There {report.more === 1 ? "is 1 more thing" : `are ${report.more} more things`} to put right after {report.problems.length === 1 ? "this" : "these"}.</p>}
+      {report.ok && !result && <p>Now write down your prediction and press Run circuit.</p>}
+      {report.swapped.length > 0 && (
+        <p>
+          Some identical parts stand in each other’s place, which makes no difference:{" "}
+          {report.swapped.map(([own, drawn]) => `your ${own} is the drawing’s ${drawn}`).join(", ")}. Read the names in the
+          steps and the expected readings that way.
+        </p>
+      )}
+    </div>
+  );
+
   const plots = result && result.type !== "op" && (
     <>
       {result.type === "tran" && <Oscilloscope result={result} parts={parts} plot={setup.plot} />}
@@ -246,6 +371,11 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
   );
   const views = [...(plots ? [{ id: "plots", label: "Plots", content: plots }] : []), ...(extra ? [extra] : [])];
   const red = leads(parts, edges);
+  // What the last check found, until the board changes.
+  const pointed = report && !stale ? report.problems : [];
+  const wrongParts = new Set(pointed.flatMap((p) => p.parts));
+  const wrongWires = new Set(pointed.flatMap((p) => (p.link ? [p.link] : [])));
+  const shownNodes = wrongParts.size ? nodes.map((n) => (wrongParts.has(n.id) ? { ...n, className: "wrong" } : n)) : nodes;
 
   return (
     <Layout
@@ -256,13 +386,15 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
       view={view}
       onView={setView}
       circuit={
-        <div className="canvas">
+        <div className="canvas" ref={pad}>
           {error && <p className="error overlay" role="alert">{error}</p>}
           <ResultContext.Provider value={result}>
             <ReactFlow
-              nodes={nodes}
-              edges={edges.map((e) => (red.has(e) ? { ...e, className: "lead" } : e))}
+              nodes={shownNodes}
+              edges={edges.map((e) => (wrongWires.has(e) ? { ...e, className: "wrong" } : red.has(e) ? { ...e, className: "lead" } : e))}
               nodeTypes={NODE_TYPES}
+              // A board being built has room for the whole circuit from the start.
+              onInit={() => { if (building) fitBounds(areaOf(setup), { padding: 0.12 }); }}
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
               onDelete={changed}
@@ -292,13 +424,18 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
           onChoose={setTab}
           settings={
             <div className="settings">
-              <AnalysisSettings key={analysis.type} analysis={analysis} parts={parts}
-                                onChange={(next) => { changed(); setAnalysis(next); }} />
+              <AnalysisSelect {...forAnalysis} />
+              <AnalysisSettings key={analysis.type} {...forAnalysis} />
               <small>Device models are generic and nothing was measured on hardware.</small>
             </div>
           }
           tabs={[
             { id: "steps", label: "Steps", content: <>{note}<Steps steps={setup.steps} /></> },
+            ...(building ? [{
+              id: "check",
+              label: "Check",
+              content: checked ?? <p>Build the circuit from the manual, then press Check my circuit. It looks at what is joined to what, not at where the parts sit.</p>,
+            }] : []),
             { id: "readings", label: "Readings", content: readings },
             {
               id: "explain",
@@ -319,7 +456,7 @@ export function Bench(props: BenchProps) {
   const [resets, setResets] = useState(0);
   return (
     <ReactFlowProvider key={resets}>
-      <Workbench {...props} onReset={() => setResets((n) => n + 1)} />
+      <Workbench {...props} board={resets ? undefined : props.board} onReset={() => setResets((n) => n + 1)} />
     </ReactFlowProvider>
   );
 }

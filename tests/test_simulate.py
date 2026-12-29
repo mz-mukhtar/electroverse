@@ -160,6 +160,10 @@ def message(circuit):
     return detail if isinstance(detail, str) else detail[0]["msg"]
 
 
+def test_empty_board_message():
+    assert message({"parts": [], "wires": [], "analysis": {"type": "op"}}).startswith("The board is empty")
+
+
 def test_missing_ground_message():
     circuit = divider()
     circuit["parts"].pop()

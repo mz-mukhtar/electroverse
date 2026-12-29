@@ -1,8 +1,8 @@
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useRef, useState, type ReactNode } from "react";
 import type { Expected, Experiment, Setup, ViewTab } from "../core/experiment";
 import { PARTS } from "../core/parts";
 import { format } from "../core/units";
-import { Bench } from "./bench/Bench";
+import { Bench, type Board, type Mode } from "./bench/Bench";
 import { CircuitDrawing } from "./bench/CircuitDrawing";
 import { CONTENT, type Content } from "./experiment/content";
 import type { View } from "./experiment/Layout";
@@ -61,23 +61,40 @@ export function ExpectedTable({ setup }: { setup: Setup }) {
   );
 }
 
-/** The bench for one circuit experiment, with its circuits in a drop-down. */
-export function ExperimentView({ experiment, extra }: { experiment: Experiment; extra?: View }) {
+/**
+ * The bench for one circuit experiment, with its circuits in a drop-down. The
+ * student builds each circuit, or has it shown; with `build` off it is shown.
+ */
+export function ExperimentView({ experiment, extra, build = true }: { experiment: Experiment; extra?: View; build?: boolean }) {
   const [index, setIndex] = useState(0);
-  // Circuits that have been run: only those show their expected readings.
+  const [mode, setMode] = useState<Mode>(build ? "build" : "show");
+  // Each circuit's board, kept while this experiment is open.
+  const boards = useRef<Record<string, Board | undefined>>({});
+  /** Circuits the student has built and had checked. */
+  const [passed, setPassed] = useState<Record<string, boolean>>({});
+  // Circuits that have been run, built or shown: only those show their expected readings.
   const [ran, setRan] = useState<Record<string, boolean>>({});
   const setup = experiment.setups[index];
+  const key = `${experiment.id}/${setup.id}/${mode}`;
+  const keep = useCallback((board?: Board) => { boards.current[key] = board; }, [key]);
   return (
     <Bench
-      key={`${experiment.id}/${setup.id}`}
+      key={key}
       setup={setup}
+      mode={mode}
+      onMode={build ? setMode : undefined}
+      board={boards.current[key]}
+      onBoard={keep}
+      passed={passed[setup.id]}
+      onPassed={() => setPassed((p) => ({ ...p, [setup.id]: true }))}
       circuits={experiment.setups.map((s) => s.title)}
       circuit={index}
       onCircuit={setIndex}
-      onRan={() => setRan((r) => ({ ...r, [setup.id]: true }))}
+      onRan={() => setRan((r) => ({ ...r, [key]: true }))}
       note={experiment.note && <Note text={experiment.note} />}
       extra={extra}
-      expected={ran[setup.id] ? <ExpectedTable setup={setup} /> : <p>Expected readings appear after your first run.</p>}
+      expected={ran[key] ? <ExpectedTable setup={setup} />
+        : <p>Expected readings appear {mode === "build" ? "when your circuit has passed the check and you have run it" : "after your first run"}.</p>}
     />
   );
 }

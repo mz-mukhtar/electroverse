@@ -3,6 +3,10 @@
 .canvas .react-flow { --xy-background-color: transparent; --xy-edge-stroke-default: var(--ink); --xy-edge-stroke-width: 2; }
 .part { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
 .part.selected svg { stroke: var(--action); }
+.part .sign { stroke-width: 1.5; }
+/* What the last check points at. */
+.canvas .react-flow__node.wrong .part { background: color-mix(in srgb, var(--lead) 20%, transparent); border-radius: 6px; color: var(--lead); }
+.canvas .react-flow__edge.wrong .react-flow__edge-path { stroke: var(--lead); stroke-width: 5; stroke-dasharray: 8 5; }
 .part svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; overflow: visible; }
 .part svg text { fill: currentColor; stroke: none; text-anchor: middle; font-size: 16px; }
 .part .label, .part .reading { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; pointer-events: none; }
@@ -44,3 +48,7 @@
 .meters dt, .meters dd { margin: 0; }
 .meters dd { font-weight: 700; text-align: right; }
 .explain button:not(.react-flow__controls-button) { border: 1.5px solid var(--action); color: var(--action); font-weight: 600; min-height: 2.75rem; }
+.report ol { padding-left: 1.3rem; }
+.report li { margin: 0.5rem 0; }
+/* A finger needs more room than a mouse. */
+@media (pointer: coarse) { .part .react-flow__handle::after { content: ""; position: absolute; inset: -7px; } }

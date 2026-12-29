@@ -18,7 +18,7 @@ export const experiments: Experiment[] = [
 
 export const View = ({ selected }: { selected?: string; tab?: ViewTab }) => {
   const experiment = experiments.find((e) => e.id === selected) ?? experiments[0];
-  return <ExperimentView key={experiment.id} experiment={experiment} />;
+  return <ExperimentView key={experiment.id} experiment={experiment} build={false} />;
 };
 
 export default { id, title, experiments, View } satisfies Lab;

@@ -39,10 +39,10 @@ The reading under a resistor is positive from top to bottom.
 
 ## Procedure
 
-1. Open **Experiment** and run the circuit.
+1. Open **Experiment**, build the circuit, press **Check my circuit** and run it.
 2. Read the voltage across R1 and R2 and the current through them.
 3. Change R2, run again, and compare with the formula.
-4. Add a third resistor across R2 and see what happens to the output.
+4. On **Show circuit**, where every part can be added, put a third resistor across R2 and see what happens to the output.
 
 ## Predict
 

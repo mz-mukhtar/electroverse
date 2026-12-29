@@ -11,7 +11,7 @@ interface Props {
 
 const sourcesOf = (parts: Part[]) => parts.filter((p) => SOURCES.includes(p.type));
 
-/** The kind of analysis, for the toolbar. */
+/** The kind of analysis. */
 export function AnalysisSelect({ analysis, parts, onChange }: Props) {
   function select(type: string) {
     const sources = sourcesOf(parts);
@@ -23,15 +23,18 @@ export function AnalysisSelect({ analysis, parts, onChange }: Props) {
   }
 
   return (
-    <select aria-label="Analysis" value={analysis.type} onChange={(e) => select(e.target.value)}>
-      <option value="op">DC analysis</option>
-      <option value="tran">Transient (time)</option>
-      <option value="ac">AC sweep (frequency)</option>
-    </select>
+    <label>
+      analysis{" "}
+      <select value={analysis.type} onChange={(e) => select(e.target.value)}>
+        <option value="op">DC analysis</option>
+        <option value="tran">Transient (time)</option>
+        <option value="ac">AC sweep (frequency)</option>
+      </select>
+    </label>
   );
 }
 
-/** Its times or frequencies, for the side panel. */
+/** Its times or frequencies. */
 export function AnalysisSettings({ analysis, parts, onChange }: Props) {
   const sources = sourcesOf(parts);
   if (analysis.type === "tran")

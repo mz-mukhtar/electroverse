@@ -94,7 +94,7 @@ In order: half-wave, half-wave with a capacitor, centre-tapped full-wave, bridge
 2. With the capacitor, show its current (from the voltage across R4) together with the output. Then double the capacitance and repeat.
 3. Repeat steps 1 and 2 with the centre-tapped circuit.
 4. **Filtering.** With the bridge and no capacitor, sketch the output and note its frequency. Add C1 and record $e_1$, $E_{1dc}$ and $E_{2dc}$. Add C2 and record them again. Then remove C2 and double C1 instead.
-5. **Regulation.** In the regulator circuit, set Rx = 54 Ω and note the meters and the shapes of $e_1$ and $e_2$, first without the zener diode (delete it, then use **Reset** to bring it back) and with it. Look at the zener current too.
+5. **Regulation.** In the regulator circuit, set Rx = 54 Ω and note the meters and the shapes of $e_1$ and $e_2$, first without the zener diode (delete it; it goes back to the list of parts) and with it. Look at the zener current too.
 6. Set Rx to 0 and to 1 kΩ, then five values between. Record the current and the direct values of $e_1$ and $e_2$ each time.
 7. See whether the circuit still regulates at 6 V RMS. If not, find a source voltage at which it does.
 

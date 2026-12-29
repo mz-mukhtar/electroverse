@@ -58,7 +58,7 @@ The first drawing is for the DC measurements, the second for the signal tests. T
 1. Open **Experiment** with the DC circuit. Record the ammeter with Rcd short-circuited (set it to the smallest value allowed) and with 70 Ω.
 2. Record the DC potentials of each transistor's base, emitter and collector. The output emitters should be near half the supply.
 3. Apply 1 kHz of at most 100 mV. Record the waveforms at the collector of T1, the emitter of T1, the base of T2 and across the load.
-4. The manual finds the input resistance with a decade resistor between generator and input. Add a resistor there and adjust it until the signal at the input is halved.
+4. The manual finds the input resistance with a decade resistor between generator and input. On **Show circuit**, where every part can be added, put a resistor there and adjust it until the signal at the input is halved.
 5. Raise the input until the output distorts, and note the current.
 6. With 50 mV, sketch the output for Rcd = 0 and for 70 Ω. Then find a value of Rcd that removes the crossover distortion.
 7. The manual's listening tests with a loudspeaker cannot be done here.

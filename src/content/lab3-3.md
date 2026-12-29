@@ -73,7 +73,7 @@ The design aims at $V_{CC}/2$ on the bases, $V_{CC}/4$ across each RC and a tail
 
 1. Open **Experiment** and check the potentials at both bases, both emitters, T3's base and emitter and across TD.
 2. Apply 1 kHz, 40 mV peak to peak, to the first input. Record $v_{o1}$, $v_{o2}$ and their difference, with their phases.
-3. Add a resistor in series with the input and adjust it until the signal at T1 is halved. That is the input resistance.
+3. On **Show circuit**, where every part can be added, put a resistor in series with the input and adjust it until the signal at T1 is halved. That is the input resistance.
 4. Plot $v_o$ against $v_i$ (X-Y), raising the input to about 400 mV peak to peak. Find the gain from the slope of the straight part and note where it bends.
 5. Change the current through the source (the manual puts a variable resistor across R4 and TD) and see how the slope changes.
 6. Apply the same signal to both inputs (sweep VCM) and measure the common-mode outputs.

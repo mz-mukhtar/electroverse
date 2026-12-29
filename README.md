@@ -19,6 +19,9 @@ students who want to prepare for a session at the real bench, or check their wor
 - **12 component and equipment pages.** 7 components, from resistor to op-amp, and 5 pieces of equipment: oscilloscope,
   multimeter, DC power supply, function generator and breadboard. Each piece of equipment has a panel to try, with
   tasks that check themselves, and an animation of how it works.
+- **Build it yourself.** The bench opens with an empty board and only the parts of that circuit. *Check my circuit*
+  compares what is joined to what with the experiment's circuit, and explains at most three problems, by fixed rules.
+  *Show circuit* gives the wired circuit and every part.
 - **A guided tour.** It starts on the first visit, and again from the "Show me around" button.
 - **An Explain button.** It asks Google's Gemini to explain the results of your circuit in words. It is optional.
 
@@ -137,6 +140,9 @@ These parts do not use ngspice:
 
 - **The device models are generic.** The diodes and transistors are textbook-style models and the op-amp is an
   approximation from a datasheet. None is the exact part on your bench.
+- **The check wants the same connections.** Identical parts may stand in for each other, and resistors, capacitors
+  and inductors may be turned round. Another circuit that would work as well, with two parts in series the other way
+  about for instance, is not accepted. A value you have changed is not checked.
 - **Nothing was measured on hardware.** Expected readings come from calculations, so a real circuit will read
   differently.
 - **The written content is a draft.** The manuals, solutions and component pages have not yet been checked by a
