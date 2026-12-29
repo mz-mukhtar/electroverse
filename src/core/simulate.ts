@@ -1,20 +1,29 @@
 import type { Circuit, SimulationResult } from "./circuit";
 
-async function post<T>(url: string, circuit: Circuit, failure: string): Promise<T> {
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+async function post<T>(url: string, circuit: Circuit, failure: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(circuit),
+    signal,
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const detail = body?.detail;
     const message = Array.isArray(detail) ? detail.map((d) => d.msg).join("; ") : detail;
-    throw new Error(message ?? `${failure} (HTTP ${response.status})`);
+    throw new ApiError(message ?? `${failure} (HTTP ${response.status})`, response.status);
   }
   return response.json();
 }
 
 export const simulate = (circuit: Circuit) => post<SimulationResult>("/api/simulate", circuit, "Simulation failed");
 
-export const explain = (circuit: Circuit) => post<{ text: string; model: string }>("/api/explain", circuit, "No explanation");
+/** Gives up after 40 seconds; the server itself allows Gemini 30. */
+export const explain = (circuit: Circuit) =>
+  post<{ text: string; model: string }>("/api/explain", circuit, "No explanation", AbortSignal.timeout(40_000));

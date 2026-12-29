@@ -162,3 +162,18 @@ def test_falls_back_when_the_first_model_is_overloaded(monkeypatch, google):
     response = client.post("/api/explain", json=divider())
     assert response.json()["model"] == explain.MODELS[1]
     assert len(google["sent"]) == 2
+
+
+@needs_ngspice
+def test_the_time_limit_covers_both_models(monkeypatch, google):
+    now, limits = [0.0], []
+    monkeypatch.setattr(explain.time, "monotonic", lambda: now[0])
+
+    def urlopen(request, timeout):
+        limits.append(timeout)
+        now[0] += 31
+        raise urllib.error.HTTPError(explain.URL, 503, "overloaded", {}, None)
+
+    monkeypatch.setattr(explain.urllib.request, "urlopen", urlopen)
+    assert client.post("/api/explain", json=divider()).status_code == 504
+    assert limits == [30]

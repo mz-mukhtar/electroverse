@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { reading, toCircuit } from "../src/core/bench";
 import { MODELS } from "../src/core/circuit";
 import { newPart } from "../src/core/parts";
+import { HINT, needsHint } from "../src/core/hint";
 import { probesOf, stats } from "../src/core/signals";
+import { ApiError } from "../src/core/simulate";
 import { format, parseValue } from "../src/core/units";
 
 describe("values", () => {
@@ -71,4 +73,18 @@ describe("semiconductors", () => {
     const result = { type: "op" as const, nodes: {}, terminals: { "Q1.c": 6, "Q1.e": 1 }, currents: { "Q1.c": 0.002 } };
     expect(reading(part, result)).toBe("CE 5 V, C 2 mA");
   });
+});
+
+describe("explanation fallback", () => {
+  it("shows the hint when Gemini fails or is too slow", () => {
+    for (const status of [500, 502, 503, 504]) expect(needsHint(new ApiError("x", status))).toBe(true);
+    expect(needsHint(new DOMException("slow", "TimeoutError"))).toBe(true);
+    expect(needsHint(new TypeError("Failed to fetch"))).toBe(true);
+  });
+
+  it("does not show it when the request itself was refused", () => {
+    for (const status of [413, 422, 429]) expect(needsHint(new ApiError("x", status))).toBe(false);
+  });
+
+  it("is fixed text with no numbers", () => expect(HINT).not.toMatch(/\d/));
 });

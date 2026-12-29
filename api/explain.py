@@ -30,7 +30,7 @@ from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run
 MODELS = ("gemini-3.8-flash", "gemini-3.6-flash")
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 API_REVISION = "2026-05-20"
-TIMEOUT_SECONDS = 60
+TIMEOUT_SECONDS = 30  # for both models together
 MAX_OUTPUT_TOKENS = 2000  # includes the model's thinking
 
 MAX_PARTS = 60
@@ -170,15 +170,19 @@ class Overloaded(Exception):
 
 def ask(prompt: str, key: str) -> tuple[str, str]:
     """(answer, model that gave it)."""
+    deadline = time.monotonic() + TIMEOUT_SECONDS
     for model in MODELS:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise HTTPException(504, "The explanation took too long.")
         try:
-            return ask_model(model, prompt, key), model
+            return ask_model(model, prompt, key, left), model
         except Overloaded:
             continue
     raise HTTPException(503, "The explanation service is busy. Try again later.")
 
 
-def ask_model(model: str, prompt: str, key: str) -> str:
+def ask_model(model: str, prompt: str, key: str, timeout: float) -> str:
     body = {
         "model": model,
         "system_instruction": SYSTEM,
@@ -191,7 +195,7 @@ def ask_model(model: str, prompt: str, key: str) -> str:
     })
     # Only the status is logged: the reply could repeat the request.
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             reply = json.load(response)
     except urllib.error.HTTPError as error:
         log.warning("Gemini %s replied HTTP %s", model, error.code)

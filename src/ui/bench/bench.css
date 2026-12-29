@@ -25,3 +25,5 @@
 .explain { margin: 0.6rem 0; }
 .explain .answer { border-left: 4px solid #2a78d6; padding: 0.2rem 0.8rem; white-space: pre-wrap; }
 .explain small { display: block; opacity: 0.8; }
+.explain .age { font-size: 0.85rem; }
+.explain .hint { border-left: 4px solid #8888; padding: 0.2rem 0.8rem; }
