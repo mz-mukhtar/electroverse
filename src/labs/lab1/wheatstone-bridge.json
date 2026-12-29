@@ -1,0 +1,497 @@
+{
+  "formatVersion": 1,
+  "id": "lab1-3",
+  "title": "I-3: Resistance measurement with a Wheatstone bridge",
+  "objective": "Balance a DC bridge and find how sensitive it is to a small change in one arm.",
+  "source": "Lab I, Exercise III, figure 2",
+  "setups": [
+    {
+      "id": "galvanometer",
+      "title": "With the galvanometer",
+      "steps": [
+        "R1 = R2 = 100 Ω. R4 is the unknown (200 Ω) and R3 is the decade box. A1 is the galvanometer and RG its resistance.",
+        "Set R3 to other values near 200 Ω, run, and note which way the current changes. Return to 200 Ω to balance.",
+        "Change R4 to 200.1, 200.2, 200.5 and 201 Ω and record the galvanometer current.",
+        "Raise E (V1) and repeat. Plot the current against the change in R4 to find the current sensitivity.",
+        "The manual gives no value for E or RG: 5 V and 100 Ω are assumed. Its series resistor RS (no value given) is left out, matching the manual's R = 0 case."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 200
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 200
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "RG",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RG",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RG",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 180,
+          "y": 20,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 480,
+          "y": 20,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 180,
+          "y": 240,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 0,
+          "y": 320
+        },
+        "RG": {
+          "x": 260,
+          "y": 140
+        },
+        "A1": {
+          "x": 370,
+          "y": 140,
+          "rotate": 180
+        }
+      },
+      "expected": [
+        {
+          "label": "Galvanometer current at balance",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0,
+          "set": {
+            "R4": 200
+          }
+        },
+        {
+          "label": "Galvanometer current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 2.38e-06,
+          "set": {
+            "R4": 200.1
+          }
+        },
+        {
+          "label": "Galvanometer current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 4.76e-06,
+          "set": {
+            "R4": 200.2
+          }
+        },
+        {
+          "label": "Galvanometer current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 1.188e-05,
+          "set": {
+            "R4": 200.5
+          }
+        },
+        {
+          "label": "Galvanometer current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 2.372e-05,
+          "set": {
+            "R4": 201
+          }
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Voltage across the detector",
+      "steps": [
+        "The galvanometer branch is replaced by a voltmeter, so this is the open-circuit voltage.",
+        "Change R4 as before and record the voltage."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 200
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 200
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 180,
+          "y": 20,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 480,
+          "y": 20,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 180,
+          "y": 240,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 480,
+          "y": 240,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 0,
+          "y": 320
+        },
+        "VM1": {
+          "x": 320,
+          "y": 140,
+          "rotate": 180
+        }
+      },
+      "expected": [
+        {
+          "label": "Detector voltage at balance",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0,
+          "set": {
+            "R4": 200
+          }
+        },
+        {
+          "label": "Detector voltage",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.000555,
+          "set": {
+            "R4": 200.1
+          }
+        },
+        {
+          "label": "Detector voltage",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.00111,
+          "set": {
+            "R4": 200.2
+          }
+        },
+        {
+          "label": "Detector voltage",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.002773,
+          "set": {
+            "R4": 200.5
+          }
+        },
+        {
+          "label": "Detector voltage",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.005537,
+          "set": {
+            "R4": 201
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,7 @@ EXPERIMENT = Path(__file__).parent.parent / "src/labs/divider/voltage-divider.js
 
 
 def divider():
-    return json.loads(EXPERIMENT.read_text())["circuit"]
+    return json.loads(EXPERIMENT.read_text())["setups"][0]["circuit"]
 
 
 def wire(a, b):

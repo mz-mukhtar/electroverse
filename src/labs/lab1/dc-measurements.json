@@ -1,0 +1,509 @@
+{
+  "formatVersion": 1,
+  "id": "lab1-1",
+  "title": "I-1: DC measurements and resistor colour code",
+  "objective": "Use meters to measure current and voltage, and read resistor colour codes.",
+  "source": "Lab I, Exercise I, figures 1 and 2",
+  "setups": [
+    {
+      "id": "fig1",
+      "title": "Procedure A (figure 1)",
+      "steps": [
+        "Colour codes: R1 brown black red, R2 brown black orange, R3 brown green orange. Check each value on the bench.",
+        "The circuit opens with E (source V1) at 10 V. Run it, then read A1, VM1 and the voltage and current under each resistor.",
+        "Set V1 to 7 V and run again.",
+        "The manual asks for 6 mA in R2. These resistors need about 70 V for that, and the source is limited to 10 V. Your hand calculations take it as 0.6 mA (E = 7 V).",
+        "Show that KCL holds at the node joining R1, R2 and R3, and KVL around a loop containing E.",
+        "The manual's switch S is not simulated; the circuit is shown with S closed."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 15000
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "R2": {
+          "x": 370,
+          "y": 10
+        },
+        "R3": {
+          "x": 300,
+          "y": 130,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 170,
+          "y": 130,
+          "rotate": 90
+        },
+        "A1": {
+          "x": 480,
+          "y": 130,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 300,
+          "y": 280
+        }
+      },
+      "expected": [
+        {
+          "label": "I1 (through R1)",
+          "measure": {
+            "part": "R1",
+            "quantity": "current"
+          },
+          "value": 0.001,
+          "set": {
+            "V1": 7
+          }
+        },
+        {
+          "label": "I2 (ammeter A1)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.0006,
+          "set": {
+            "V1": 7
+          }
+        },
+        {
+          "label": "I3 (through R3)",
+          "measure": {
+            "part": "R3",
+            "quantity": "current"
+          },
+          "value": 0.0004,
+          "set": {
+            "V1": 7
+          }
+        },
+        {
+          "label": "V1 (across R1)",
+          "measure": {
+            "part": "R1",
+            "quantity": "voltage"
+          },
+          "value": 1.0,
+          "set": {
+            "V1": 7
+          }
+        },
+        {
+          "label": "V2 (across R2)",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage"
+          },
+          "value": 6.0,
+          "set": {
+            "V1": 7
+          }
+        },
+        {
+          "label": "V3 (voltmeter VM1)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 6.0,
+          "set": {
+            "V1": 7
+          }
+        },
+        {
+          "label": "I1 (through R1)",
+          "measure": {
+            "part": "R1",
+            "quantity": "current"
+          },
+          "value": 0.00143,
+          "set": {
+            "V1": 10
+          }
+        },
+        {
+          "label": "I2 (ammeter A1)",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.00086,
+          "set": {
+            "V1": 10
+          }
+        },
+        {
+          "label": "I3 (through R3)",
+          "measure": {
+            "part": "R3",
+            "quantity": "current"
+          },
+          "value": 0.00057,
+          "set": {
+            "V1": 10
+          }
+        },
+        {
+          "label": "V1 (across R1)",
+          "measure": {
+            "part": "R1",
+            "quantity": "voltage"
+          },
+          "value": 1.43,
+          "set": {
+            "V1": 10
+          }
+        },
+        {
+          "label": "V2 (across R2)",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage"
+          },
+          "value": 8.57,
+          "set": {
+            "V1": 10
+          }
+        },
+        {
+          "label": "V3 (voltmeter VM1)",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 8.57,
+          "set": {
+            "V1": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "fig2",
+      "title": "Procedure B (figure 2)",
+      "steps": [
+        "Colour codes: R4 red red red, R5 brown black red, R6 brown green red.",
+        "E1 = 6 V (V1) and E2 = 2.73 V (V2). Run and read I4, I5 and I6 under R4, R5 and R6.",
+        "I4 and I5 are positive from left to right, I6 downwards, as drawn in the manual.",
+        "Calculate the power supplied by each source and the power dissipated in R6."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 6
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 1500
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "V2",
+            "type": "vsource",
+            "value": 2.73
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R5",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V2",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V2",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R4": {
+          "x": 100,
+          "y": 10
+        },
+        "R6": {
+          "x": 240,
+          "y": 130,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 350,
+          "y": 10
+        },
+        "V2": {
+          "x": 480,
+          "y": 130,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 240,
+          "y": 280
+        }
+      },
+      "expected": [
+        {
+          "label": "I4",
+          "measure": {
+            "part": "R4",
+            "quantity": "current"
+          },
+          "value": 0.001558
+        },
+        {
+          "label": "I5",
+          "measure": {
+            "part": "R5",
+            "quantity": "current"
+          },
+          "value": -0.000157
+        },
+        {
+          "label": "I6",
+          "measure": {
+            "part": "R6",
+            "quantity": "current"
+          },
+          "value": 0.001715
+        },
+        {
+          "label": "Voltage across R4",
+          "measure": {
+            "part": "R4",
+            "quantity": "voltage"
+          },
+          "value": 3.427
+        },
+        {
+          "label": "Voltage across R6",
+          "measure": {
+            "part": "R6",
+            "quantity": "voltage"
+          },
+          "value": 2.573
+        }
+      ]
+    }
+  ]
+}

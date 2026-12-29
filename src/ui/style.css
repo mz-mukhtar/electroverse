@@ -2,3 +2,9 @@
 main { max-width: 70rem; margin: 1rem auto; padding: 0 1rem; }
 button:not(.react-flow__controls-button) { font: inherit; padding: 0.4rem 1rem; }
 output { font-weight: 700; }
+nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+nav button[aria-pressed="true"] { outline: 2px solid #2b7de9; font-weight: 700; }
+select { font: inherit; max-width: 100%; }
+table { border-collapse: collapse; margin: 1rem 0; }
+caption { text-align: left; font-weight: 700; }
+th, td { border: 1px solid #8886; padding: 0.2rem 0.6rem; text-align: left; }

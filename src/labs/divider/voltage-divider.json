@@ -3,26 +3,112 @@
   "id": "voltage-divider",
   "title": "Resistive voltage divider",
   "objective": "Measure the output of a 5 V source across two 1 kΩ resistors in series.",
-  "circuit": {
-    "parts": [
-      { "id": "V1", "type": "vsource", "value": 5 },
-      { "id": "R1", "type": "resistor", "value": 1000 },
-      { "id": "R2", "type": "resistor", "value": 1000 },
-      { "id": "GND", "type": "ground" }
-    ],
-    "wires": [
-      { "from": { "part": "V1", "terminal": "+" }, "to": { "part": "R1", "terminal": "a" } },
-      { "from": { "part": "R1", "terminal": "b" }, "to": { "part": "R2", "terminal": "a" } },
-      { "from": { "part": "R2", "terminal": "b" }, "to": { "part": "V1", "terminal": "-" } },
-      { "from": { "part": "V1", "terminal": "-" }, "to": { "part": "GND", "terminal": "gnd" } }
-    ],
-    "analysis": { "type": "op" }
-  },
-  "layout": {
-    "V1": { "x": 40, "y": 100, "rotate": 90 },
-    "R1": { "x": 180, "y": 20 },
-    "R2": { "x": 340, "y": 100, "rotate": 90 },
-    "GND": { "x": 180, "y": 220 }
-  },
-  "probes": [{ "label": "Output", "at": { "part": "R2", "terminal": "a" } }]
+  "source": "ElectroVerse example",
+  "setups": [
+    {
+      "id": "divider",
+      "title": "Divider",
+      "steps": [
+        "Run the simulation and read the voltage across R2."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 40,
+          "y": 100,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 180,
+          "y": 20
+        },
+        "R2": {
+          "x": 340,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 220
+        }
+      },
+      "expected": [
+        {
+          "label": "Output voltage",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage"
+          },
+          "value": 2.5
+        }
+      ]
+    }
+  ]
 }

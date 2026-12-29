@@ -1,0 +1,820 @@
+{
+  "formatVersion": 1,
+  "id": "lab1-2",
+  "title": "I-2: KVL, KCL, Thevenin and Norton",
+  "objective": "Verify Kirchhoff's laws and find the Thevenin and Norton equivalents of a network.",
+  "source": "Lab I, Exercise II, figures 3 and 4",
+  "setups": [
+    {
+      "id": "fig3",
+      "title": "KVL and KCL (figure 3)",
+      "steps": [
+        "Run the simulation and record the voltage and current shown under each resistor.",
+        "Check KCL at each node and KVL around each loop.",
+        "On the bench you have one ammeter: try it in series with one element at a time."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 330
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 560
+          },
+          {
+            "id": "R4",
+            "type": "resistor",
+            "value": 470
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R6",
+            "type": "resistor",
+            "value": 220
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R4",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R5",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R4",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R6",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R5",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R6",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "V1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 110,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 100,
+          "y": 0
+        },
+        "R2": {
+          "x": 220,
+          "y": 110,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 330,
+          "y": 0
+        },
+        "R4": {
+          "x": 460,
+          "y": 110,
+          "rotate": 90
+        },
+        "R5": {
+          "x": 330,
+          "y": 230,
+          "rotate": 180
+        },
+        "R6": {
+          "x": 230,
+          "y": 320,
+          "rotate": 180
+        },
+        "GND": {
+          "x": 0,
+          "y": 330
+        }
+      },
+      "expected": [
+        {
+          "label": "Voltage across 100 Ω (R1)",
+          "measure": {
+            "part": "R1",
+            "quantity": "voltage"
+          },
+          "value": 2.783
+        },
+        {
+          "label": "Current in 100 Ω (R1)",
+          "measure": {
+            "part": "R1",
+            "quantity": "current"
+          },
+          "value": 0.02783
+        },
+        {
+          "label": "Voltage across 330 Ω (R2)",
+          "measure": {
+            "part": "R2",
+            "quantity": "voltage"
+          },
+          "value": 7.217
+        },
+        {
+          "label": "Current in 330 Ω (R2)",
+          "measure": {
+            "part": "R2",
+            "quantity": "current"
+          },
+          "value": 0.02187
+        },
+        {
+          "label": "Voltage across 560 Ω (R3)",
+          "measure": {
+            "part": "R3",
+            "quantity": "voltage"
+          },
+          "value": 3.339
+        },
+        {
+          "label": "Current in 560 Ω (R3)",
+          "measure": {
+            "part": "R3",
+            "quantity": "current"
+          },
+          "value": 0.00596
+        },
+        {
+          "label": "Voltage across 470 Ω (R4)",
+          "measure": {
+            "part": "R4",
+            "quantity": "voltage"
+          },
+          "value": 2.803
+        },
+        {
+          "label": "Current in 470 Ω (R4)",
+          "measure": {
+            "part": "R4",
+            "quantity": "current"
+          },
+          "value": 0.00596
+        },
+        {
+          "label": "Voltage across 1 kΩ (R5)",
+          "measure": {
+            "part": "R5",
+            "quantity": "voltage"
+          },
+          "value": 1.075
+        },
+        {
+          "label": "Current in 1 kΩ (R5)",
+          "measure": {
+            "part": "R5",
+            "quantity": "current"
+          },
+          "value": 0.00108
+        },
+        {
+          "label": "Voltage across 220 Ω (R6)",
+          "measure": {
+            "part": "R6",
+            "quantity": "voltage"
+          },
+          "value": 1.075
+        },
+        {
+          "label": "Current in 220 Ω (R6)",
+          "measure": {
+            "part": "R6",
+            "quantity": "current"
+          },
+          "value": 0.00489
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Figure 4: open circuit",
+      "steps": [
+        "With nothing across a-b, the voltmeter reads the Thevenin voltage. Terminal a is the right end of R3."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 470
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 330
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 220
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "R2": {
+          "x": 200,
+          "y": 130,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 290,
+          "y": 10
+        },
+        "GND": {
+          "x": 200,
+          "y": 280
+        },
+        "VM1": {
+          "x": 420,
+          "y": 130,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Thevenin voltage",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 4.125
+        }
+      ]
+    },
+    {
+      "id": "short",
+      "title": "Figure 4: short circuit",
+      "steps": [
+        "An ammeter across a-b reads the Norton current. The manual does not ask for this measurement; it checks the equivalent.",
+        "Thevenin resistance = open-circuit voltage / short-circuit current. The hand value is 413.9 Ω."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 470
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 330
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 220
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "R2": {
+          "x": 200,
+          "y": 130,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 290,
+          "y": 10
+        },
+        "GND": {
+          "x": 200,
+          "y": 280
+        },
+        "A1": {
+          "x": 420,
+          "y": 130,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Norton current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.00997
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "title": "Figure 4: 100 Ω load",
+      "steps": [
+        "Read the load current and voltage with 100 Ω across a-b.",
+        "Then build the Thevenin equivalent (a 4.125 V source and 413.9 Ω) with the same load and compare."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "V1",
+            "type": "vsource",
+            "value": 10
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 470
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 330
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 220
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "A1",
+            "type": "ammeter"
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "VM1",
+            "type": "voltmeter"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "V1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "A1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "A1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RL",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VM1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "V1": {
+          "x": 0,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 90,
+          "y": 10
+        },
+        "R2": {
+          "x": 200,
+          "y": 130,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 290,
+          "y": 10
+        },
+        "GND": {
+          "x": 200,
+          "y": 280
+        },
+        "A1": {
+          "x": 420,
+          "y": 10
+        },
+        "RL": {
+          "x": 510,
+          "y": 130,
+          "rotate": 90
+        },
+        "VM1": {
+          "x": 660,
+          "y": 130,
+          "rotate": 90
+        }
+      },
+      "expected": [
+        {
+          "label": "Load current",
+          "measure": {
+            "part": "A1",
+            "quantity": "current"
+          },
+          "value": 0.00803
+        },
+        {
+          "label": "Load voltage",
+          "measure": {
+            "part": "VM1",
+            "quantity": "voltage"
+          },
+          "value": 0.803
+        }
+      ]
+    }
+  ]
+}

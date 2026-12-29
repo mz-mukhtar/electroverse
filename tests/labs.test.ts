@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { TERMINALS, type Terminal } from "../src/core/circuit";
+import { TERMINALS } from "../src/core/circuit";
 import divider from "../src/labs/divider";
+import lab1 from "../src/labs/lab1";
 
-describe.each([divider])("lab $id", (lab) => {
+describe.each([divider, lab1])("lab $id", (lab) => {
   it("exports id, title, experiments and a view", () => {
     expect(lab.id).toBeTruthy();
     expect(lab.title).toBeTruthy();
@@ -10,17 +11,18 @@ describe.each([divider])("lab $id", (lab) => {
     expect(lab.View).toBeTypeOf("function");
   });
 
-  it("only refers to terminals that exist", () => {
-    for (const { circuit, probes, formatVersion } of lab.experiments) {
-      expect(formatVersion).toBe(1);
-      const used: Terminal[] = [
-        ...circuit.wires.flatMap((w) => [w.from, w.to]),
-        ...probes.map((p) => p.at),
-      ];
-      for (const { part, terminal } of used) {
-        const found = circuit.parts.find((p) => p.id === part);
-        expect(found, part).toBeDefined();
-        expect(TERMINALS[found!.type]).toContain(terminal);
+  it("has consistent experiment files", () => {
+    for (const experiment of lab.experiments) {
+      expect(experiment.formatVersion).toBe(1);
+      for (const setup of experiment.setups) {
+        const parts = new Map(setup.circuit.parts.map((p) => [p.id, p]));
+        for (const wire of setup.circuit.wires)
+          for (const { part, terminal } of [wire.from, wire.to])
+            expect(TERMINALS[parts.get(part)!.type]).toContain(terminal);
+        expect(Object.keys(setup.layout).sort()).toEqual([...parts.keys()].sort());
+        expect(setup.steps.length).toBeGreaterThan(0);
+        for (const e of setup.expected)
+          for (const id of [e.measure.part, ...Object.keys(e.set ?? {})]) expect(parts.has(id), id).toBe(true);
       }
     }
   });

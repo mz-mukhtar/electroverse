@@ -1,18 +1,19 @@
 import {
   addEdge, Background, ConnectionMode, Controls, ReactFlow, ReactFlowProvider,
-  useEdgesState, useNodesState, useReactFlow, type Connection, type Edge,
+  useEdgesState, useNodesInitialized, useNodesState, useReactFlow, type Connection, type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { newPart, toCircuit } from "../../core/bench";
 import { terminalKey, type PartType, type SimulationResult } from "../../core/circuit";
-import type { Experiment } from "../../core/experiment";
+import type { Setup } from "../../core/experiment";
 import { simulate } from "../../core/simulate";
 import { parseValue } from "../../core/units";
 import "./bench.css";
 import { PartNode, ResultContext, type PartNodeType } from "./PartNode";
 
 const NODE_TYPES = { part: PartNode };
+const FIT = { maxZoom: 1.1, padding: 0.2 };
 
 const PALETTE: [PartType, string][] = [
   ["resistor", "Resistor"],
@@ -22,13 +23,13 @@ const PALETTE: [PartType, string][] = [
   ["ammeter", "Ammeter"],
 ];
 
-const startNodes = ({ circuit, layout }: Experiment): PartNodeType[] =>
+const startNodes = ({ circuit, layout }: Setup): PartNodeType[] =>
   circuit.parts.map((part, i) => {
     const { x, y, rotate = 0 } = layout[part.id] ?? { x: i * 110, y: 0 };
     return { id: part.id, type: "part", position: { x, y }, data: { part, rotate } };
   });
 
-const startEdges = ({ circuit }: Experiment): Edge[] =>
+const startEdges = ({ circuit }: Setup): Edge[] =>
   circuit.wires.map(({ from, to }) => ({
     id: `${terminalKey(from)}--${terminalKey(to)}`,
     source: from.part,
@@ -37,13 +38,21 @@ const startEdges = ({ circuit }: Experiment): Edge[] =>
     targetHandle: to.terminal,
   }));
 
-function Workbench({ experiment, onReset }: { experiment: Experiment; onReset: () => void }) {
-  const [nodes, setNodes, onNodesChange] = useNodesState(startNodes(experiment));
-  const [edges, setEdges, onEdgesChange] = useEdgesState(startEdges(experiment));
+function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
+  const [nodes, setNodes, onNodesChange] = useNodesState(startNodes(setup));
+  const [edges, setEdges, onEdgesChange] = useEdgesState(startEdges(setup));
   const [result, setResult] = useState<SimulationResult>();
   const [error, setError] = useState<string>();
   const [running, setRunning] = useState(false);
-  const { deleteElements } = useReactFlow<PartNodeType, Edge>();
+  const { deleteElements, fitView } = useReactFlow<PartNodeType, Edge>();
+  // Fit once, when every part has been measured; later edits keep the view.
+  const measured = useNodesInitialized();
+  const fitted = useRef(false);
+  useEffect(() => {
+    if (!measured || fitted.current) return;
+    fitted.current = true;
+    fitView(FIT);
+  }, [measured, fitView]);
   // Bumped on every edit so that a late reply cannot label a changed circuit.
   const version = useRef(0);
 
@@ -154,8 +163,6 @@ function Workbench({ experiment, onReset }: { experiment: Experiment; onReset: (
             deleteKeyCode={["Backspace", "Delete"]}
             snapToGrid
             snapGrid={[10, 10]}
-            fitView
-            fitViewOptions={{ maxZoom: 1.25 }}
           >
             <Background gap={20} />
             <Controls showInteractive={false} />
@@ -166,12 +173,12 @@ function Workbench({ experiment, onReset }: { experiment: Experiment; onReset: (
   );
 }
 
-export function Bench({ experiment }: { experiment: Experiment }) {
+export function Bench({ setup }: { setup: Setup }) {
   // Reset remounts the bench, so it opens exactly as it did the first time.
   const [resets, setResets] = useState(0);
   return (
-    <ReactFlowProvider key={`${experiment.id}-${resets}`}>
-      <Workbench experiment={experiment} onReset={() => setResets((n) => n + 1)} />
+    <ReactFlowProvider key={resets}>
+      <Workbench setup={setup} onReset={() => setResets((n) => n + 1)} />
     </ReactFlowProvider>
   );
 }
