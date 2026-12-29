@@ -25,7 +25,7 @@ $$
 V_{oc} = E \left( \frac{R_4}{R_2 + R_4} - \frac{R_3}{R_1 + R_3} \right) \qquad I_G = \frac{V_{oc}}{R_{th} + R_G}
 $$
 
-4. For 1 Ω above balance: $V_{oc} = 5 (201/301 - 200/300) = 5.537$ mV and $I_G = 5.537 / 233.6 = 23.72$ µA.
+4. For 1 Ω above balance: $V_{oc} = 5 (201/301 - 200/300) = 5.537$ mV and $I_G = 5.537 / 233.4 = 23.72$ µA.
 5. Both grow in step with the change in R4 and with E. The sensitivity is about 23.7 µA per ohm and, across the galvanometer, 2.37 mV per ohm.
 
 ## Compared with the simulator

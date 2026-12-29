@@ -6,6 +6,8 @@ reviewed: false
 
 L = 1 mH, C = 680 pF, 100 kΩ from a 600 Ω generator of 5 V peak to peak. The coil's Q is not given: 100 is assumed, a winding of 12.1 Ω.
 
+For the radio question: a signal at 1000 kHz with a bandwidth of 10 kHz, a coil of 500 µH with a Q of 200, and 150 kΩ given as the effective resistance across the parallel LC.
+
 ## Method
 
 Find the resonant frequency and the reactance there. For the parallel circuit, turn the winding resistance into a parallel one and collect every resistance in parallel.
