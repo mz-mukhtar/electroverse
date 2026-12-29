@@ -3,9 +3,15 @@
 import os
 import subprocess
 import tempfile
+import threading
 from pathlib import Path
 
 TIMEOUT_SECONDS = 10
+# How many ngspice processes may run at once, and how long a request waits.
+MAX_RUNS = max(1, int(os.environ.get("MAX_SIMULATIONS", "2")))
+QUEUE_SECONDS = 5
+
+_slots = threading.BoundedSemaphore(MAX_RUNS)
 
 
 class SimulationError(RuntimeError):
@@ -16,8 +22,12 @@ class SimulationTimeout(SimulationError):
     pass
 
 
+class SimulatorBusy(SimulationError):
+    pass
+
+
 def parse_raw(text: str) -> dict[str, float]:
-    """Read node voltages from an ASCII rawfile holding one operating point."""
+    """Read every vector from an ASCII rawfile holding one operating point."""
     lines = text.splitlines()
     start = lines.index("Variables:") + 1
     end = lines.index("Values:")
@@ -26,10 +36,20 @@ def parse_raw(text: str) -> dict[str, float]:
     values = [float(line.split()[-1]) for line in lines[end + 1:] if line.strip()]
     if len(values) != len(names):
         raise SimulationError("Unexpected ngspice output")
-    return {n[2:-1]: v for n, v in zip(names, values) if n.startswith("v(")}
+    return dict(zip(names, values))
 
 
 def run_op(netlist: str) -> dict[str, float]:
+    """Vectors such as v(n1), i(v1) and i(@r1[i])."""
+    if not _slots.acquire(timeout=QUEUE_SECONDS):
+        raise SimulatorBusy("The simulator is busy. Try again in a moment.")
+    try:
+        return _run(netlist)
+    finally:
+        _slots.release()
+
+
+def _run(netlist: str) -> dict[str, float]:
     with tempfile.TemporaryDirectory() as folder:
         Path(folder, "circuit.cir").write_text(netlist)
         try:
@@ -45,4 +65,4 @@ def run_op(netlist: str) -> dict[str, float]:
         raw = Path(folder, "out.raw")
         if done.returncode != 0 or not raw.exists():
             raise SimulationError("ngspice could not solve this circuit")
-        return {"0": 0.0, **parse_raw(raw.read_text())}
+        return parse_raw(raw.read_text())

@@ -3,6 +3,7 @@
 export const TERMINALS = {
   resistor: ["a", "b"],
   vsource: ["+", "-"],
+  ammeter: ["+", "-"],
   ground: ["gnd"],
 } as const;
 
@@ -11,6 +12,7 @@ export type PartType = keyof typeof TERMINALS;
 export type Part =
   | { id: string; type: "resistor"; value: number } // ohms
   | { id: string; type: "vsource"; value: number } // DC volts
+  | { id: string; type: "ammeter" }
   | { id: string; type: "ground" };
 
 export interface Terminal {
@@ -36,6 +38,8 @@ export interface SimulationResult {
   nodes: Record<string, number>;
   /** Voltage at each terminal, keyed by terminalKey(). */
   terminals: Record<string, number>;
+  /** Amperes flowing into the part at each terminal, keyed by terminalKey(). */
+  currents: Record<string, number>;
 }
 
 export const terminalKey = (t: Terminal) => `${t.part}.${t.terminal}`;

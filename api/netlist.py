@@ -53,21 +53,28 @@ def check_grounded(circuit: Circuit, nodes: dict[Terminal, str]) -> None:
         raise CircuitError("Part of the circuit has no path to ground")
 
 
-def build_netlist(circuit: Circuit) -> tuple[str, dict[Terminal, str]]:
+def build_netlist(circuit: Circuit) -> tuple[str, dict[Terminal, str], dict[str, str]]:
+    """Return the netlist, each terminal's node and each part's element name."""
     nodes = assign_nodes(circuit)
     check_grounded(circuit, nodes)
 
     lines = ["ElectroVerse circuit"]
+    elements: dict[str, str] = {}
     counts = {"R": 0, "V": 0}
     for part in circuit.parts:
         if part.type == "ground":
             continue
         letter = "R" if part.type == "resistor" else "V"
         counts[letter] += 1
+        elements[part.id] = name = f"{letter}{counts[letter]}"
         a, b = (nodes[part.id, t] for t in TERMINALS[part.type])
-        dc = "DC " if letter == "V" else ""
-        lines.append(f"{letter}{counts[letter]} {a} {b} {dc}{float(part.value)!r}")
-    if not counts["R"] and not counts["V"]:
+        if part.type == "resistor":
+            value = repr(float(part.value))
+        else:
+            # An ammeter is a 0 V source: ngspice reports the current through it.
+            value = f"DC {float(part.value) if part.type == 'vsource' else 0.0!r}"
+        lines.append(f"{name} {a} {b} {value}")
+    if not elements:
         raise CircuitError("The circuit has nothing to simulate")
-    lines += [".op", ".end", ""]
-    return "\n".join(lines), nodes
+    lines += [".options savecurrents", ".op", ".end", ""]
+    return "\n".join(lines), nodes, elements

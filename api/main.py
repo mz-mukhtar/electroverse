@@ -5,11 +5,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .limits import BodyLimit
 from .models import Circuit
 from .netlist import CircuitError, build_netlist
-from .spice import SimulationError, SimulationTimeout, run_op
+from .results import results
+from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run_op
+
+MAX_BODY_BYTES = 64 * 1024
 
 app = FastAPI(title="ElectroVerse")
+app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
 
 
 @app.exception_handler(RequestValidationError)
@@ -20,23 +25,22 @@ async def invalid_request(_: Request, error: RequestValidationError):
 
 
 @app.get("/api/health")
-def health():
+async def health():
     return {"status": "ok"}
 
 
 @app.post("/api/simulate")
 def simulate(circuit: Circuit):
     try:
-        netlist, terminals = build_netlist(circuit)
-        voltages = run_op(netlist)
+        netlist, nodes, elements = build_netlist(circuit)
+        vectors = run_op(netlist)
+        return results(circuit, nodes, elements, vectors)
+    except SimulatorBusy as error:
+        raise HTTPException(503, str(error), headers={"Retry-After": "5"})
     except SimulationTimeout as error:
         raise HTTPException(504, str(error))
     except (CircuitError, SimulationError) as error:
         raise HTTPException(422, str(error))
-    return {
-        "nodes": voltages,
-        "terminals": {f"{part}.{t}": voltages[node] for (part, t), node in terminals.items()},
-    }
 
 
 # Built web app; mounted last so that it does not hide the API.

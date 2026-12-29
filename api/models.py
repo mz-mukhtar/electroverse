@@ -4,7 +4,12 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-TERMINALS = {"resistor": ("a", "b"), "vsource": ("+", "-"), "ground": ("gnd",)}
+TERMINALS = {
+    "resistor": ("a", "b"),
+    "vsource": ("+", "-"),
+    "ammeter": ("+", "-"),
+    "ground": ("gnd",),
+}
 
 PartId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,32}$")]
 
@@ -25,12 +30,17 @@ class VSource(Model):
     value: float = Field(ge=-1e6, le=1e6)
 
 
+class Ammeter(Model):
+    id: PartId
+    type: Literal["ammeter"]
+
+
 class Ground(Model):
     id: PartId
     type: Literal["ground"]
 
 
-Part = Annotated[Union[Resistor, VSource, Ground], Field(discriminator="type")]
+Part = Annotated[Union[Resistor, VSource, Ammeter, Ground], Field(discriminator="type")]
 
 
 class Terminal(Model):

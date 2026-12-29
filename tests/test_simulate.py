@@ -1,6 +1,8 @@
 import json
 import shutil
 import subprocess
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -27,7 +29,7 @@ def wire(a, b):
 
 
 def test_netlist_uses_generated_names():
-    netlist, _ = build_netlist(Circuit.model_validate(divider()))
+    netlist, _, _ = build_netlist(Circuit.model_validate(divider()))
     assert netlist.splitlines()[1:4] == [
         "V1 n1 0 DC 5.0", "R1 n1 n2 1000.0", "R2 n2 0 1000.0"]
 
@@ -40,6 +42,10 @@ def test_divider_output_is_2v5():
     assert body["terminals"]["R2.a"] == pytest.approx(2.5)
     assert body["terminals"]["R1.a"] == pytest.approx(5.0)
     assert body["nodes"]["0"] == 0
+    assert body["currents"]["R1.a"] == pytest.approx(2.5e-3)
+    assert body["currents"]["R1.b"] == pytest.approx(-2.5e-3)
+    # The source delivers current, so current flows out of its + terminal.
+    assert body["currents"]["V1.+"] == pytest.approx(-2.5e-3)
 
 
 @needs_ngspice
@@ -96,3 +102,52 @@ def test_timeout_returns_504(monkeypatch):
 
     monkeypatch.setattr(spice.subprocess, "run", slow)
     assert client.post("/api/simulate", json=divider()).status_code == 504
+
+
+@needs_ngspice
+def test_ammeter_reads_series_current():
+    circuit = divider()
+    circuit["parts"].append({"id": "A1", "type": "ammeter"})
+    circuit["wires"][1] = wire("R1.b", "A1.+")
+    circuit["wires"].append(wire("A1.-", "R2.a"))
+    body = client.post("/api/simulate", json=circuit).json()
+    assert body["currents"]["A1.+"] == pytest.approx(2.5e-3)
+    assert body["terminals"]["A1.+"] == pytest.approx(body["terminals"]["A1.-"])
+
+
+@pytest.mark.parametrize("count, status", [(101, 422), (5000, 413)])
+def test_oversized_circuits_are_rejected(count, status):
+    circuit = divider()
+    circuit["parts"] = [{"id": f"R{i}", "type": "resistor", "value": 1} for i in range(count)]
+    assert client.post("/api/simulate", json=circuit).status_code == status
+
+
+def test_busy_simulator_returns_503(monkeypatch):
+    slots = threading.BoundedSemaphore(1)
+    slots.acquire()
+    monkeypatch.setattr(spice, "_slots", slots)
+    monkeypatch.setattr(spice, "QUEUE_SECONDS", 0.01)
+    response = client.post("/api/simulate", json=divider())
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "5"
+
+
+def test_runs_are_limited(monkeypatch):
+    lock, running, peak = threading.Lock(), [0], [0]
+
+    def fake(netlist):
+        with lock:
+            running[0] += 1
+            peak[0] = max(peak[0], running[0])
+        time.sleep(0.05)
+        with lock:
+            running[0] -= 1
+        return {}
+
+    monkeypatch.setattr(spice, "_run", fake)
+    threads = [threading.Thread(target=spice.run_op, args=("",)) for _ in range(6)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert peak[0] == spice.MAX_RUNS
