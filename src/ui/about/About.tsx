@@ -1,15 +1,71 @@
+import { available, CATALOGUE } from "../catalogue";
+import { hrefOf } from "../links";
+import { Wire } from "../Wire";
+import "./about.css";
 import digitaljs from "./digitaljs.txt?raw";
 import driverjs from "./driver.txt?raw";
 import fonts from "./fonts.txt?raw";
 import reactFlow from "./react-flow.txt?raw";
 
+const SOFTWARE: { name: string; url: string; use: string; licence: string; text?: string }[] = [
+  {
+    name: "ngspice", url: "https://ngspice.sourceforge.io/", use: "the circuit simulator, on the server",
+    licence: "Mostly 3-clause BSD (copyright the Regents of the University of California and others), with some parts " +
+      "under the LGPL-2, GPL-2+ and other licences; the full list is in the server image at /usr/share/doc/ngspice/copyright",
+  },
+  { name: "React Flow", url: "https://reactflow.dev/", use: "the circuit bench and wiring boards", licence: "MIT licence", text: reactFlow },
+  { name: "DigitalJS", url: "https://github.com/tilk/digitaljs", use: "the logic simulator and gate drawings", licence: "2-clause BSD", text: digitaljs },
+  { name: "JointJS", url: "https://github.com/clientIO/joint", use: "brought by DigitalJS", licence: "MPL-2.0" },
+  { name: "elkjs", url: "https://github.com/kieler/elkjs", use: "brought by DigitalJS", licence: "EPL-2.0" },
+  { name: "jQuery and jQuery UI", url: "https://jquery.com/", use: "brought by DigitalJS", licence: "MIT" },
+  { name: "React", url: "https://react.dev/", use: "the pages", licence: "MIT" },
+  { name: "react-markdown, remark-math, remark-gfm and rehype-katex", url: "https://github.com/remarkjs/react-markdown", use: "the written pages", licence: "MIT" },
+  { name: "KaTeX", url: "https://katex.org/", use: "formulas", licence: "MIT" },
+  { name: "driver.js", url: "https://driverjs.com/", use: "the guide shown on a first visit", licence: "MIT licence", text: driverjs },
+  { name: "Barlow and Source Serif 4", url: "https://github.com/adobe-fonts/source-serif", use: "the fonts, served by this app", licence: "SIL Open Font License 1.1", text: fonts },
+];
+
 export function About() {
+  const labs = CATALOGUE.filter((g) => g.id && available(g).length);
+  const count = labs.reduce((sum, g) => sum + available(g).length, 0);
   return (
     <article>
-      <h2>About ElectroVerse</h2>
-      <p>A virtual laboratory for electrical engineering students.</p>
+      <h1>About ElectroVerse</h1>
 
-      <h3>What the results are, and are not</h3>
+      <h2>What it is, and who it is for</h2>
+      <p>
+        ElectroVerse is a virtual laboratory for electrical engineering students. It follows the course lab manuals,
+        so that you can prepare for a session at the real bench, or check your work after one. It runs in a browser,
+        with no account.
+      </p>
+
+      <h2>How an experiment works</h2>
+      <Wire />
+
+      <h2>What is inside</h2>
+      <p>{count} experiments in {labs.length} groups:</p>
+      <ul>
+        {labs.map((g) => (
+          <li key={g.id}>
+            <a href={hrefOf(g.id!)}>{g.title}</a>: {available(g).length}
+          </li>
+        ))}
+      </ul>
+
+      <h2>How it works</h2>
+      <p>
+        Your browser sends the circuit you wired to the server, as a list of parts, values and wires. The server
+        writes it out for <strong>ngspice</strong>, runs the simulation and sends back voltages and currents, which the
+        browser draws.
+      </p>
+      <ul>
+        <li><strong>Logic circuits</strong> are simulated in the browser by DigitalJS, as ideal logic levels.</li>
+        <li><strong>Lamp wiring</strong> is checked in the browser by following what is connected to what.</li>
+        <li><strong>Bit error rate (BPSK)</strong> is computed in the browser in TypeScript.</li>
+        <li><strong>Explain</strong> sends the circuit and its results to Google's Gemini, only when you ask.</li>
+      </ul>
+
+      <h2>What the results are, and are not</h2>
       <ul>
         <li>
           <strong>The device models are generic.</strong> The diodes, zener and transistors are textbook-style
@@ -24,34 +80,20 @@ export function About() {
         <li>AI explanations can be wrong.</li>
       </ul>
 
-      <h3>Software this is built on</h3>
-      <h4><a href="https://ngspice.sourceforge.io/">ngspice</a></h4>
-      <p>
-        The circuit simulator, run on the server. Mostly under the 3-clause BSD licence (copyright the Regents of
-        the University of California and others), with some parts under the LGPL-2, GPL-2+ and other licences. The
-        full list is in the server image at <code>/usr/share/doc/ngspice/copyright</code>.
-      </p>
-      <h4><a href="https://reactflow.dev/">React Flow</a></h4>
-      <p>The circuit bench and wiring boards. MIT licence.</p>
-      <details><summary>Licence text</summary><pre>{reactFlow}</pre></details>
-      <h4><a href="https://github.com/tilk/digitaljs">DigitalJS</a></h4>
-      <p>The logic simulator and gate drawings. 2-clause BSD licence.</p>
-      <details><summary>Licence text</summary><pre>{digitaljs}</pre></details>
-      <h4><a href="https://driverjs.com/">driver.js</a></h4>
-      <p>The guide shown on a first visit. MIT licence.</p>
-      <details><summary>Licence text</summary><pre>{driverjs}</pre></details>
-      <h4>
-        <a href="https://github.com/jpt/barlow">Barlow</a> and{" "}
-        <a href="https://github.com/adobe-fonts/source-serif">Source Serif 4</a>
-      </h4>
-      <p>The fonts, served by this app. SIL Open Font License 1.1.</p>
-      <details><summary>Licence text</summary><pre>{fonts}</pre></details>
-      <p>
-        DigitalJS brings with it <a href="https://github.com/clientIO/joint">JointJS</a> (MPL-2.0),{" "}
-        <a href="https://github.com/kieler/elkjs">elkjs</a> (EPL-2.0) and jQuery with jQuery UI (MIT). The app also
-        uses React (MIT), and for the manual pages react-markdown, remark-math,
-        remark-gfm and rehype-katex with <a href="https://katex.org/">KaTeX</a> (all MIT).
-      </p>
+      <h2>Who made it</h2>
+      <p>BSc thesis by Mahi and Dagim Getachew, Addis Ababa University.</p>
+
+      <details className="software">
+        <summary>Software and licences</summary>
+        <ul>
+          {SOFTWARE.map((s) => (
+            <li key={s.name}>
+              <a href={s.url}>{s.name}</a>: {s.use}. {s.licence}.
+              {s.text && <details><summary>Licence text</summary><pre>{s.text}</pre></details>}
+            </li>
+          ))}
+        </ul>
+      </details>
     </article>
   );
 }

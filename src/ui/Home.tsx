@@ -3,13 +3,7 @@ import { DividerDemo } from "./DividerDemo";
 import "./home.css";
 import { LabList } from "./LabList";
 import { hrefOf } from "./links";
-
-const STEPS = [
-  ["Read", "The aim, the theory and the steps, on the Manual tab."],
-  ["Predict", "Work out what each meter should show before you run it."],
-  ["Experiment", "Wire the circuit, change its values and run the simulation."],
-  ["Check", "Compare with your prediction and find out why they differ."],
-];
+import { Wire } from "./Wire";
 
 export function Home() {
   const count = CATALOGUE.reduce((sum, group) => sum + available(group).length, 0);
@@ -31,15 +25,7 @@ export function Home() {
       </section>
       <section aria-label="How an experiment works">
         <h2>How an experiment works</h2>
-        <ol className="wire">
-          {STEPS.map(([name, text], i) => (
-            <li key={name}>
-              <span aria-hidden="true">{i + 1}</span>
-              <h3>{name}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
+        <Wire />
       </section>
       <section aria-label="Labs">
         <h2>Choose a lab</h2>
