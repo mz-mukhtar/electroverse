@@ -107,3 +107,25 @@
 .lead-row + .lead-row { margin-top: 0.3rem; }
 .lead-row strong { min-width: 5rem; }
 .meter-note { min-height: 2.6rem; margin: 0.4rem 0 0; font-size: 0.9375rem; line-height: 1.4; }
+.film .now { stroke: var(--action); stroke-width: 4; }
+
+/* Power supply; its drawing style is shared with the function generator. */
+.split-front { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+.wide-drawing.panel-art > svg { min-width: 20rem; }
+.panel-art text { fill: var(--ink); font-size: 15px; }
+.panel-art .case { fill: var(--pad); stroke: var(--ink); stroke-width: 3; }
+.panel-art .lcd { fill: var(--ink); }
+.panel-art .digits { fill: var(--surface); font-size: 42px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.panel-art .unit { fill: var(--surface); font-size: 22px; }
+.panel-art .lamp { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.panel-art .lamp.on { fill: var(--focus); }
+.panel-art .post { stroke: var(--ink); stroke-width: 3; }
+.panel-art .plus { fill: var(--lead); }
+.panel-art .minus { fill: var(--ink); }
+.panel-art .wire { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.panel-art .wire.hot { stroke: var(--lead); }
+.panel-art .piece { fill: var(--resistor); stroke: var(--ink); stroke-width: 3; }
+.panel-art .piece.glowing { fill: var(--focus); stroke: var(--lead); }
+.panel-art .heat { fill: none; stroke: var(--lead); stroke-width: 3; stroke-linecap: round; }
+.split-front .readout { grid-template-columns: auto; margin: 0; }
+@media (max-width: 62rem) { .split-front { grid-template-columns: minmax(0, 1fr); } }
