@@ -129,3 +129,13 @@
 .panel-art .heat { fill: none; stroke: var(--lead); stroke-width: 3; stroke-linecap: round; }
 .split-front .readout { grid-template-columns: auto; margin: 0; }
 @media (max-width: 62rem) { .split-front { grid-template-columns: minmax(0, 1fr); } }
+
+/* Function generator. */
+.crt .ghost { stroke: var(--control); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.readout.four { grid-template-columns: repeat(2, auto); }
+.listen { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.875rem; color: var(--muted); }
+.listen-row { flex: 1; align-self: center; }
+.group .choice { margin-top: 0.4rem; }
+.group > h3 + .choice { margin-top: 0; }
+.gen-note { min-height: 1.4rem; }
+.film .level { fill: var(--lead); }

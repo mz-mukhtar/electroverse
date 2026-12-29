@@ -17,6 +17,7 @@ const INSTRUMENTS: Record<string, ComponentType> = {
   oscilloscope: lazy(() => import("./instruments/Oscilloscope")),
   multimeter: lazy(() => import("./instruments/Multimeter")),
   "power-supply": lazy(() => import("./instruments/PowerSupply")),
+  "function-generator": lazy(() => import("./instruments/FunctionGenerator")),
 };
 
 export const partHref = (id?: string, bench?: boolean) =>
