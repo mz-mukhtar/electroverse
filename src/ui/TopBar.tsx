@@ -12,6 +12,7 @@ export function TopBar({ page }: { page: Route["page"] }) {
       <a className="brand" href="#/"><Mark />ElectroVerse</a>
       <nav aria-label="Main">
         {link("#/", "Home", page === "home")}
+        {link("#/components", "Components", page === "components")}
         {link("#/labs", "Labs", page === "labs" || page === "lab" || page === "experiment")}
         {link("#/about", "About", page === "about")}
       </nav>

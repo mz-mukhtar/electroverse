@@ -46,17 +46,20 @@ describe("routes", () => {
 it("has Home, Labs and About in the top bar", () => {
   const html = renderToStaticMarkup(createElement(TopBar, { page: "lab" }));
   for (const text of ["ElectroVerse", ">Home<", ">About<"]) expect(html).toContain(text);
+  expect(html.indexOf(">Home<")).toBeLessThan(html.indexOf(">Components<"));
+  expect(html.indexOf(">Components<")).toBeLessThan(html.indexOf(">Labs<"));
   expect(html).toContain('<a href="#/labs" aria-current="page">Labs</a>');
 });
 
 describe("home page", () => {
   const html = renderToStaticMarkup(createElement(Home));
 
-  it("has the steps, both ways in and every lab but the divider it already shows", () => {
+  it("has the steps, both ways in and every lab, the divider after them", () => {
     for (const step of ["Read", "Predict", "Experiment", "Check"]) expect(html).toContain(`<h3>${step}</h3>`);
-    expect(html).toContain('href="#/labs/divider/voltage-divider/experiment">Start your first experiment</a>');
+    expect(html).toContain('href="#/components">Meet the components</a>');
     expect(html).toContain('href="#/labs">Browse all labs</a>');
-    for (const lab of LABS.filter((l) => l.id !== "divider")) expect(html).toContain(`class="labrow" href="#/labs/${lab.id}"`);
+    for (const lab of LABS) expect(html).toContain(`class="labrow" href="#/labs/${lab.id}"`);
+    expect(html.indexOf('href="#/labs/comms"')).toBeLessThan(html.indexOf('href="#/labs/divider"'));
   });
 
   it("counts the experiments from the catalogue", () => {
@@ -73,10 +76,9 @@ describe("home page", () => {
 describe("labs page", () => {
   const html = renderToStaticMarkup(createElement(LabsPage, { preview: false }));
 
-  it("puts the divider first, as the place to start", () => {
-    expect(html.indexOf('href="#/labs/divider"')).toBeLessThan(html.indexOf('href="#/labs/lab1"'));
-    expect(count(html, "Start here")).toBe(1);
-    expect(html.indexOf("Start here")).toBeLessThan(html.indexOf('href="#/labs/lab1"'));
+  it("lists the voltage divider after the labs, not as the place to start", () => {
+    expect(html.indexOf('href="#/labs/lab1"')).toBeLessThan(html.indexOf('href="#/labs/divider"'));
+    expect(html).not.toContain("Start here");
   });
 
   it("counts each lab's available experiments", () => {

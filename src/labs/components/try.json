@@ -1,0 +1,833 @@
+{
+  "formatVersion": 1,
+  "id": "try",
+  "title": "Try a component",
+  "objective": "A small circuit that shows how a component behaves.",
+  "source": "ElectroVerse",
+  "setups": [
+    {
+      "id": "capacitor",
+      "title": "Charging",
+      "steps": [
+        "Run it: a 5 V step charges C1 through R1. The time constant is R1 × C1.",
+        "Read the voltage at one time constant. It should be 63 % of the step.",
+        "Change R1 or C1, predict the new time constant and run again."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VST1",
+            "type": "step",
+            "value": 5
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 0.0001
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VST1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VST1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VST1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.5,
+          "step": 0.0005
+        }
+      },
+      "layout": {
+        "VST1": {
+          "x": 40,
+          "y": 100,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 180,
+          "y": 20
+        },
+        "C1": {
+          "x": 340,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 220
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(C1)"
+      }
+    },
+    {
+      "id": "inductor",
+      "title": "Square wave",
+      "steps": [
+        "Run it and look at the voltage across L1: a spike at each edge that dies away with time constant L1 / R1.",
+        "Put the current I(L1) on CH2. It cannot jump.",
+        "Make L1 ten times larger and run again."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VSQ1",
+            "type": "square",
+            "value": 2.5,
+            "frequency": 500,
+            "offset": 2.5
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100
+          },
+          {
+            "id": "L1",
+            "type": "inductor",
+            "value": 0.01
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VSQ1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "L1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "L1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VSQ1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VSQ1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.006,
+          "step": 5e-06
+        }
+      },
+      "layout": {
+        "VSQ1": {
+          "x": 40,
+          "y": 100,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 180,
+          "y": 20
+        },
+        "L1": {
+          "x": 340,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 220
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(L1)",
+        "ch2": "V(VSQ1)"
+      }
+    },
+    {
+      "id": "diode",
+      "title": "Rectifier",
+      "steps": [
+        "Run it: CH1 is the source and CH2 the voltage across R1.",
+        "Only the positive half gets through, less the diode's drop.",
+        "Reduce the source to 1 V peak and see how much is lost."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 5,
+            "frequency": 50
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "k"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.06,
+          "step": 5e-05
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 40,
+          "y": 100,
+          "rotate": 90
+        },
+        "D1": {
+          "x": 180,
+          "y": 20
+        },
+        "R1": {
+          "x": 340,
+          "y": 100,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 180,
+          "y": 220
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(VS1)",
+        "ch2": "V(R1)"
+      }
+    },
+    {
+      "id": "zener",
+      "title": "Limiter",
+      "steps": [
+        "Run it: CH1 is the source and CH2 the voltage across the zener.",
+        "The positive peaks are held near 6.2 V, the negative ones near one diode drop.",
+        "Change R1 or the amplitude and watch the current I(DZ1)."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 10,
+            "frequency": 50
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 470
+          },
+          {
+            "id": "DZ1",
+            "type": "zener",
+            "model": "ZENER6V2"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "DZ1",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "DZ1",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "VS1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.06,
+          "step": 5e-05
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 40,
+          "y": 100,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 180,
+          "y": 20
+        },
+        "DZ1": {
+          "x": 340,
+          "y": 100,
+          "rotate": 270
+        },
+        "GND": {
+          "x": 180,
+          "y": 220
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(VS1)",
+        "ch2": "V(DZ1)"
+      }
+    },
+    {
+      "id": "transistor",
+      "title": "Current gain",
+      "steps": [
+        "Run it. AB reads the small base current and AC the collector current.",
+        "Divide one by the other: that is the current gain.",
+        "Raise VBB until the collector voltage is almost zero: the transistor is saturated and the gain is no longer obeyed."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VBB",
+            "type": "vsource",
+            "value": 2
+          },
+          {
+            "id": "RB",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "AB",
+            "type": "ammeter"
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "RC",
+            "type": "resistor",
+            "value": 470
+          },
+          {
+            "id": "AC",
+            "type": "ammeter"
+          },
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 9
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VBB",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RB",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AB",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AB",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "AC",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "AC",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "Q1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "VBB",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VBB": {
+          "x": 20,
+          "y": 200,
+          "rotate": 90
+        },
+        "RB": {
+          "x": 130,
+          "y": 140
+        },
+        "AB": {
+          "x": 260,
+          "y": 140
+        },
+        "Q1": {
+          "x": 420,
+          "y": 140
+        },
+        "RC": {
+          "x": 300,
+          "y": 20
+        },
+        "AC": {
+          "x": 440,
+          "y": 20
+        },
+        "VCC": {
+          "x": 600,
+          "y": 140,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 400,
+          "y": 300
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "op-amp",
+      "title": "Inverting",
+      "steps": [
+        "Run it: CH1 is the input and CH2 the output, inverted and RF / R1 times larger.",
+        "Raise the input until the output clips.",
+        "Change RF and predict the new gain first."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VS1",
+            "type": "sine",
+            "value": 1,
+            "frequency": 1000
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "RF",
+            "type": "resistor",
+            "value": 47000
+          },
+          {
+            "id": "U1",
+            "type": "opamp",
+            "model": "LM741"
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "VP",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "VN",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "RF",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "RF",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "out"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "out"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "U1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vee"
+            }
+          },
+          {
+            "from": {
+              "part": "RL",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          },
+          {
+            "from": {
+              "part": "VS1",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.003,
+          "step": 2e-06
+        }
+      },
+      "layout": {
+        "VS1": {
+          "x": 0,
+          "y": 250,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 120,
+          "y": 100
+        },
+        "RF": {
+          "x": 340,
+          "y": 20
+        },
+        "U1": {
+          "x": 360,
+          "y": 150
+        },
+        "RL": {
+          "x": 500,
+          "y": 230,
+          "rotate": 90
+        },
+        "VP": {
+          "x": 700,
+          "y": 40,
+          "rotate": 90
+        },
+        "VN": {
+          "x": 700,
+          "y": 320,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 440
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(VS1)",
+        "ch2": "V(RL)"
+      }
+    }
+  ]
+}

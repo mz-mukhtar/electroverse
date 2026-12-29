@@ -18,6 +18,7 @@
   --surface: #ffffff;
   --focus: #e0a100;
   --warning: #7a4d00;
+  --resistor: #e8d3a2;
   --border: var(--line);
   --sans: Barlow, system-ui, sans-serif;
   --serif: "Source Serif 4", Georgia, serif;
@@ -77,7 +78,6 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
 .labrow .what { flex: 1; min-width: 0; }
 .labrow strong { display: block; font-size: 1.25rem; }
 .labrow .what span { color: var(--muted); }
-.labrow em { margin-left: 0.6rem; font-style: normal; font-weight: 700; color: var(--action); white-space: nowrap; }
 .labrow .count { color: var(--muted); white-space: nowrap; }
 @media (max-width: 36rem) { .lablist { grid-template-columns: minmax(0, 1fr); } .labrow .count { display: none; } }
 /* The numbered experiments of one lab. */

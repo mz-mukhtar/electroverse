@@ -5,6 +5,7 @@ import { ExperimentPage } from "./experiment/ExperimentPage";
 import { Home } from "./Home";
 import { LabPage } from "./LabPage";
 import { LabsPage } from "./LabsPage";
+import { Components, TryBench } from "./parts/Components";
 import { parseRoute } from "./route";
 import { TopBar } from "./TopBar";
 
@@ -30,6 +31,9 @@ export function App() {
 
   function content() {
     if (route.page === "about") return <About />;
+    if (route.page === "components") {
+      return route.bench ? <TryBench item={route.item!} /> : <Components item={route.item} />;
+    }
     if (route.page === "labs") return <LabsPage preview={preview} />;
     if (route.page === "lab") return <LabPage lab={route.lab} preview={preview} />;
     if (route.page === "experiment") {
@@ -42,8 +46,8 @@ export function App() {
     return <Home />;
   }
 
-  // An experiment has its own slim header and its own main.
-  if (route.page === "experiment") return content();
+  // A bench has its own slim header and its own main.
+  if (route.page === "experiment" || (route.page === "components" && route.bench)) return content();
 
   return (
     <>

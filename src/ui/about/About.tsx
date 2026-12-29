@@ -1,5 +1,6 @@
 import { available, CATALOGUE } from "../catalogue";
 import { hrefOf } from "../links";
+import { ITEMS } from "../parts/list";
 import { Wire } from "../Wire";
 import "./about.css";
 import digitaljs from "./digitaljs.txt?raw";
@@ -43,7 +44,11 @@ export function About() {
       <Wire />
 
       <h2>What is inside</h2>
-      <p>{count} experiments in {labs.length} groups:</p>
+      <p>
+        <a href="#/components">Pages on {ITEMS.filter((i) => i.kind === "component").length} components and{" "}
+        {ITEMS.filter((i) => i.kind === "equipment").length} pieces of equipment</a>, and {count} experiments
+        in {labs.length} groups:
+      </p>
       <ul>
         {labs.map((g) => (
           <li key={g.id}>

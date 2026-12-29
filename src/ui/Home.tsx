@@ -2,7 +2,6 @@ import { available, CATALOGUE } from "./catalogue";
 import { DividerDemo } from "./DividerDemo";
 import "./home.css";
 import { LabList } from "./LabList";
-import { hrefOf } from "./links";
 import { Wire } from "./Wire";
 
 export function Home() {
@@ -17,7 +16,7 @@ export function Home() {
             lab manuals, so you can practise before the real bench or check your work after it.
           </p>
           <div className="actions">
-            <a className="button" href={hrefOf("divider", "voltage-divider", "experiment")}>Start your first experiment</a>
+            <a className="button" href="#/components">Meet the components</a>
             <a className="more" href="#/labs">Browse all labs</a>
           </div>
         </div>

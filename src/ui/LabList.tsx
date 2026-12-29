@@ -14,8 +14,8 @@ const SYMBOLS: Record<string, ReactNode> = {
 };
 
 /** A row for every lab that has something to open, the whole row being the link. */
-export function LabList({ withDivider = false }: { withDivider?: boolean }) {
-  const groups = CATALOGUE.filter((g) => g.id && available(g).length && (withDivider || g.id !== "divider"));
+export function LabList() {
+  const groups = CATALOGUE.filter((g) => g.id && available(g).length);
   return (
     <ul className="lablist">
       {groups.map((group) => {
@@ -27,7 +27,6 @@ export function LabList({ withDivider = false }: { withDivider?: boolean }) {
               <span className="what">
                 <strong>{group.title}</strong>
                 <span>{group.about}</span>
-                {group.id === "divider" && <em>Start here</em>}
               </span>
               <span className="count">{count} {count === 1 ? "experiment" : "experiments"}</span>
             </a>

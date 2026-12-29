@@ -42,15 +42,15 @@ const planned = (title: string, prefix: string, coming: string, names: string[])
   entries: names.map((name, i) => ({ id: `${prefix}-${i + 1}`, title: `${prefix}-${i + 1}: ${name}`, coming })),
 });
 
-/** In the order the labs are shown; the voltage divider comes first. */
+/** In the order the labs are shown; the voltage divider, an example, comes after them. */
 export const CATALOGUE: Group[] = [
-  built(divider, "A first circuit: two resistors and a source."),
   built(lab1, "Meters, Kirchhoff's laws, bridges, the oscilloscope, transients and resonance."),
   built(lab2, "Diodes, rectifiers, transistors, biasing and frequency response."),
   built(lab3, "Push-pull, feedback and differential amplifiers, op-amps and oscillators."),
   built(digital, "Transistor switching, gates, flip-flops and a digital to analog converter."),
   built(wiring, "Switching lamps from one, two, three and four places."),
   built(comms, "Bits sent through a noisy channel."),
+  built(divider, "A first circuit: two resistors and a source."),
   planned("Electrical machines", "M", "Machine and transformer models are not built yet.", [
     "Single-phase transformer tests", "Three-phase transformer tests", "Transformer connection groups",
     "Parallel operation of transformers", "Three-phase induction motor", "Induction motor tests",

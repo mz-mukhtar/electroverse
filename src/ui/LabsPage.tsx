@@ -7,7 +7,7 @@ export function LabsPage({ preview }: { preview: boolean }) {
   return (
     <>
       <h1>Labs</h1>
-      <LabList withDivider />
+      <LabList />
       <details className="planned">
         <summary>Planned ({coming.length})</summary>
         <ul className="list">

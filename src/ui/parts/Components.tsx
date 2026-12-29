@@ -1,0 +1,134 @@
+import { lazy, Suspense, useState } from "react";
+import components from "../../labs/components";
+import { PartIcon } from "../bench/PartNode";
+import { hrefOf } from "../links";
+import { Mark } from "../Logo";
+import { ColourCode } from "./ColourCode";
+import { PAGES } from "./content";
+import { ITEMS, usedIn, type Item } from "./list";
+import "./parts.css";
+
+// Markdown and the formula fonts are only downloaded for a written page.
+const PartText = lazy(() => import("./PartText"));
+
+export const partHref = (id?: string, bench?: boolean) =>
+  ["#/components", id, id && bench && "try"].filter(Boolean).join("/");
+
+const KINDS = [["component", "Components"], ["equipment", "Equipment"]] as const;
+
+/** The photo from the lab, or a labelled space for it while the file is missing. */
+function Photo({ item }: { item: Item }) {
+  const [missing, setMissing] = useState(false);
+  const file = `photos/${item.id}.jpg`;
+  return (
+    <figure className="photo">
+      {missing ? (
+        <figcaption>Photo of the {item.name.toLowerCase()} from your lab<small>public/{file}</small></figcaption>
+      ) : (
+        <img src={`/${file}`} alt={`${item.name} in the laboratory`} onError={() => setMissing(true)} />
+      )}
+    </figure>
+  );
+}
+
+function Overview() {
+  return (
+    <article>
+      <h1>Components and equipment</h1>
+      <p className="lede">Meet what you will handle before you build with it.</p>
+      {KINDS.map(([kind, heading]) => (
+        <section key={kind}>
+          <h2>{heading}</h2>
+          <ul className="tiles">
+            {ITEMS.filter((i) => i.kind === kind).map((item) => (
+              <li key={item.id}>
+                <a href={partHref(item.id)}>
+                  {item.symbol && <PartIcon type={item.symbol} width={64} height={40} />}
+                  <strong>{item.name}</strong>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </article>
+  );
+}
+
+function Page({ item }: { item: Item }) {
+  const content = PAGES[item.id];
+  const used = usedIn(item);
+  const tried = components.experiments.some((e) => e.id === item.id);
+  return (
+    <article className="part-page">
+      <h1>{item.name}</h1>
+      {!content.reviewed && <p className="draft" role="note">Draft, not yet checked</p>}
+      <div className="pictures">
+        <Photo item={item} />
+        {item.symbol && (
+          <figure className="symbol">
+            <PartIcon type={item.symbol} width={190} height={item.symbol === "resistor" ? 70 : 120} />
+            <figcaption>Its symbol in a circuit</figcaption>
+          </figure>
+        )}
+      </div>
+      {item.id === "resistor" && <ColourCode />}
+      <div className="text" data-tour="part">
+        <Suspense fallback={<p>Loading the page…</p>}>
+          <PartText content={content} />
+        </Suspense>
+      </div>
+      <div className="next">
+        {tried && <a className="button" href={partHref(item.id, true)}>Try it on the bench</a>}
+        <p className="used">
+          {used.length ? "Used in " : "Not used in an experiment yet."}
+          {used.map((e, i) => (
+            <span key={e.id}>{i > 0 && ", "}<a href={hrefOf(e.lab, e.id)}>{e.code}</a></span>
+          ))}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/** #/components and #/components/<id>. */
+export function Components({ item }: { item?: string }) {
+  const chosen = ITEMS.find((i) => i.id === item);
+  return (
+    <div className={chosen ? "parts" : "parts overview"}>
+      {chosen && (
+        <nav className="partlist" aria-label="Components and equipment">
+          {KINDS.map(([kind, heading]) => (
+            <div key={kind}>
+              <h2>{heading}</h2>
+              {ITEMS.filter((i) => i.kind === kind).map((i) => (
+                <a key={i.id} href={partHref(i.id)} aria-current={i.id === chosen.id ? "page" : undefined}>{i.name}</a>
+              ))}
+            </div>
+          ))}
+        </nav>
+      )}
+      {chosen ? <Page key={chosen.id} item={chosen} /> : <Overview />}
+    </div>
+  );
+}
+
+/** #/components/<id>/try: the component's circuit on the whole bench. */
+export function TryBench({ item }: { item: string }) {
+  const chosen = ITEMS.find((i) => i.id === item)!;
+  const View = components.View;
+  return (
+    <>
+      <header className="exbar">
+        <nav className="trail" aria-label="Breadcrumb">
+          <a href="#/" aria-label="ElectroVerse home"><Mark /></a>
+          <a href={partHref(item)} title="Back to the component">{chosen.name}</a>
+        </nav>
+        <h1>Try the {chosen.name.toLowerCase()} on the bench</h1>
+      </header>
+      <main className="bench">
+        <View key={item} selected={item} />
+      </main>
+    </>
+  );
+}
