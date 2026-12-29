@@ -61,7 +61,8 @@ export interface Wire {
 
 export type Analysis =
   | { type: "op" } // DC operating point
-  | { type: "tran"; stop: number; step: number; start?: number } // seconds
+  /** Times in seconds. `accurate` solves to a tighter tolerance: slower, for circuits that need it. */
+  | { type: "tran"; stop: number; step: number; start?: number; accurate?: boolean }
   | { type: "ac"; source: string; start: number; stop: number; points: number; scale?: "log" | "linear" };
 
 export interface Circuit {

@@ -165,6 +165,7 @@ class Transient(Model):
     stop: float = Field(ge=1e-9, le=1e5)  # seconds
     step: float = Field(ge=1e-12, le=1e4)  # spacing of the returned points
     start: float = Field(default=0, ge=0, le=1e5)  # record from this time
+    accurate: bool = False  # tighter tolerance and a steadier method, for slow circuits that switch fast
 
     @model_validator(mode="after")
     def check_size(self):

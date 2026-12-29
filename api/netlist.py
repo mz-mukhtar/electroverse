@@ -157,7 +157,8 @@ def analysis_lines(analysis) -> list[str]:
     if analysis.type == "tran":
         # interp: return points `step` apart however finely ngspice had to solve.
         args = [analysis.step, analysis.stop, analysis.start, analysis.step / 4]
-        return [".options savecurrents interp", ".tran " + " ".join(map(number, args))]
+        options = ".options savecurrents interp" + (" reltol=1e-4 method=gear" if analysis.accurate else "")
+        return [options, ".tran " + " ".join(map(number, args))]
     start, stop = number(analysis.start), number(analysis.stop)
     if analysis.start == analysis.stop:
         return [f".ac lin 1 {start} {stop}"]

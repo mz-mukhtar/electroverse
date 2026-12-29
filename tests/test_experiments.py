@@ -112,8 +112,8 @@ def band(x, size):
     return x[top], size[top], edges[1] - edges[0]
 
 
-def crossing_frequency(x, y):
-    """Frequency from the upward crossings of the middle of the swing."""
+def crossings(x, y):
+    """The times at which y rises through the middle of its swing."""
     low, high = min(y), max(y)
     assert high - low > 0.1, f"It does not oscillate (swing {high - low:.3g} V)"
     middle, margin = (high + low) / 2, (high - low) / 10
@@ -124,7 +124,18 @@ def crossing_frequency(x, y):
             times.append(x[i - 1] + (middle - y[i - 1]) / (y[i] - y[i - 1]) * (x[i] - x[i - 1]))
             armed = False
     assert len(times) > 2, "Too few cycles to measure the frequency"
+    return times
+
+
+def crossing_frequency(x, y):
+    times = crossings(x, y)
     return (len(times) - 1) / (times[-1] - times[0])
+
+
+def steady_period(x, y):
+    """The mean period, leaving out the first, which is start-up."""
+    times = crossings(x, y)
+    return (times[-1] - times[1]) / (len(times) - 2)
 
 
 def cutoff(x, size, middle, direction):
@@ -199,6 +210,7 @@ def measure(circuit: dict, result: dict, spec: dict) -> float:
             "negmean": lambda: -average(x, y),
             "pp": lambda: max(y) - min(y),
             "oscfreq": lambda: crossing_frequency(x, y),
+            "oscperiod": lambda: steady_period(x, y),
             "mean": lambda: average(x, y),
             "rms": lambda: math.sqrt(average(x, y, 2)),
             "acrms": lambda: math.sqrt(average(x, y, 2) - average(x, y) ** 2),

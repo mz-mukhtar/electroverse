@@ -88,8 +88,8 @@ function band(x: number[], gain: number[]) {
   return { frequency: x[top], gain: gain[top], width: high - low };
 }
 
-/** Frequency from the upward crossings of the middle of the swing. */
-function crossingFrequency(x: number[], y: number[]): number {
+/** The times at which y rises through the middle of its swing. */
+function crossings(x: number[], y: number[]): number[] {
   const [low, high] = [min(y), max(y)];
   if (!(high - low > 0.1)) throw new Error("It does not oscillate");
   const [middle, margin] = [(high + low) / 2, (high - low) / 10];
@@ -103,7 +103,18 @@ function crossingFrequency(x: number[], y: number[]): number {
     }
   }
   if (times.length <= 2) throw new Error("Too few cycles to measure the frequency");
+  return times;
+}
+
+function crossingFrequency(x: number[], y: number[]): number {
+  const times = crossings(x, y);
   return (times.length - 1) / (times[times.length - 1] - times[0]);
+}
+
+/** The mean period, leaving out the first, which is start-up. */
+function steadyPeriod(x: number[], y: number[]): number {
+  const times = crossings(x, y);
+  return (times[times.length - 1] - times[1]) / (times.length - 2);
 }
 
 /** Where the gain first falls 3 dB below its value at `middle` hertz. */
@@ -168,6 +179,7 @@ export function measure(circuit: Circuit, result: SimulationResult, spec: Measur
       negmean: () => -average(x, v),
       pp: () => max(v) - min(v),
       oscfreq: () => crossingFrequency(x, v),
+      oscperiod: () => steadyPeriod(x, v),
       mean: () => average(x, v),
       rms: () => Math.sqrt(average(x, v, 2)),
       acrms: () => Math.sqrt(average(x, v, 2) - average(x, v) ** 2),

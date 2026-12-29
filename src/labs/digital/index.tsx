@@ -21,11 +21,6 @@ export const experiments: LabExperiment[] = [
   { id: "V-2", title: "NAND gates and flip-flops", objective: "Try the logic of the 7400 and 7474 circuits." },
   { id: "V-3", title: "4-bit digital to analog converter", objective: dac.objective },
   {
-    id: "V-1-slow",
-    title: "Astable with 470 µF and 150 µF",
-    coming: "The simulated periods are irregular, and there is no calculation or board reading to check them against.",
-  },
-  {
     id: "V-2-timing",
     title: "Schmitt trigger and astable with gates, 74121/74122 and 555 circuits",
     coming: "They depend on the chips' voltage thresholds and timing. There are no 7400, 4011, 74122 or 555 " +

@@ -1021,6 +1021,291 @@
       }
     },
     {
+      "id": "astable-slow",
+      "title": "Astable: C3 and C4",
+      "steps": [
+        "C3 = 470 µF and C4 = 150 µF. The manual starts with these, slow enough to watch on two LEDs.",
+        "The supply switches on at t = 0. Leave out the first period, which is start-up, and measure the next ones.",
+        "The simulated period is a little shorter than 0.693 (RB1 C4 + RB2 C3) = 4.30 s, because each capacitor also has to recharge through a 1 kΩ collector resistor and does not quite reach the supply voltage."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "RB1",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "RB2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "RC2",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "C3",
+            "type": "capacitor",
+            "value": 0.00047
+          },
+          {
+            "id": "C4",
+            "type": "capacitor",
+            "value": 0.00015
+          },
+          {
+            "id": "T1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "T2",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C4",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C4",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C4",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 30,
+          "step": 0.015,
+          "accurate": true
+        }
+      },
+      "layout": {
+        "RC1": {
+          "x": 100,
+          "y": 40,
+          "rotate": 90
+        },
+        "RB1": {
+          "x": 230,
+          "y": 40,
+          "rotate": 90
+        },
+        "RB2": {
+          "x": 390,
+          "y": 40,
+          "rotate": 90
+        },
+        "RC2": {
+          "x": 520,
+          "y": 40,
+          "rotate": 90
+        },
+        "C3": {
+          "x": 130,
+          "y": 150
+        },
+        "C4": {
+          "x": 430,
+          "y": 150
+        },
+        "T1": {
+          "x": 90,
+          "y": 260
+        },
+        "T2": {
+          "x": 510,
+          "y": 260
+        },
+        "VCC": {
+          "x": 700,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 300,
+          "y": 420
+        }
+      },
+      "expected": [
+        {
+          "label": "Period, after the first",
+          "measure": {
+            "part": "T1",
+            "quantity": "voltage",
+            "stat": "oscperiod"
+          },
+          "value": 4.3,
+          "unit": "s",
+          "tolerance": 0.215
+        }
+      ],
+      "plot": {
+        "ch1": "V(T1 CE)",
+        "ch2": "V(T1 BE)"
+      }
+    },
+    {
       "id": "astable-fast",
       "title": "Astable: C1 and C2",
       "steps": [
