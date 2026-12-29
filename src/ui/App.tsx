@@ -13,7 +13,7 @@ function useHash() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
     const changed = () => {
-      const withoutTab = (h: string) => h.replace(/\/(manual|experiment)$/, "");
+      const withoutTab = (h: string) => h.replace(/\/(manual|experiment|solution)$/, "");
       setHash((old) => {
         if (withoutTab(old) !== withoutTab(window.location.hash)) window.scrollTo(0, 0);
         return window.location.hash;

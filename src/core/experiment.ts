@@ -84,6 +84,8 @@ export interface Experiment extends LabExperiment {
 }
 
 export type ViewTab = "manual" | "experiment";
+/** An experiment's address also has a Solution tab, which the page draws itself. */
+export type PageTab = ViewTab | "solution";
 export type LabView = ComponentType<{ selected?: string; tab?: ViewTab }>;
 
 export interface Lab {

@@ -25,6 +25,7 @@ describe("routes", () => {
     expect(parseRoute("#/labs/lab1/lab1-2", false)).toEqual(manual);
     expect(parseRoute("#/labs/lab1/lab1-2/manual", false)).toEqual(manual);
     expect(parseRoute("#/labs/lab1/lab1-2/experiment", false)).toEqual({ ...manual, tab: "experiment" });
+    expect(parseRoute("#/labs/lab1/lab1-2/solution", false)).toEqual({ ...manual, tab: "solution" });
   });
 
   it.each(built.map((e) => [e.lab!, e.id]))("still opens the old link #/%s/%s", (lab, id) => {
@@ -121,6 +122,7 @@ describe("experiment pages", () => {
     const html = show(lab, id, "manual");
     expect(html).toContain(`href="#/labs/${lab}/${id}/manual" aria-current="page" data-tour="manual">Manual</a>`);
     expect(html).toContain(`href="#/labs/${lab}/${id}/experiment" data-tour="experiment">Experiment</a>`);
+    expect(html).toContain(`href="#/labs/${lab}/${id}/solution" data-tour="solution">Solution</a>`);
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toContain('href="#/" aria-label="ElectroVerse home"');
     expect(html).toContain(`href="#/labs/${lab}" title="Back to the lab"`);

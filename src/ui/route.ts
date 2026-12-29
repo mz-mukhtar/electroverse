@@ -1,4 +1,4 @@
-import type { ViewTab } from "../core/experiment";
+import type { PageTab } from "../core/experiment";
 import components from "../labs/components";
 import { CATALOGUE } from "./catalogue";
 import { ITEMS } from "./parts/list";
@@ -11,7 +11,7 @@ export type Route =
   | { page: "about" }
   | { page: "components"; item?: string; bench?: boolean }
   | { page: "lab"; lab: string }
-  | { page: "experiment"; lab: string; experiment: string; tab: ViewTab };
+  | { page: "experiment"; lab: string; experiment: string; tab: PageTab };
 
 /**
  * #/, #/components, #/components/<id>, #/components/<id>/try, #/labs, #/labs/<lab>, #/labs/<lab>/<experiment>/<tab> and #/about. The
@@ -35,5 +35,5 @@ export function parseRoute(hash: string, preview: boolean): Route {
   if (!group) return { page: "labs" };
   const entry = group.entries.find((e) => e.id === experiment);
   if (!entry || (entry.coming && !preview)) return { page: "lab", lab };
-  return { page: "experiment", lab, experiment: entry.id, tab: tab === "experiment" ? "experiment" : "manual" };
+  return { page: "experiment", lab, experiment: entry.id, tab: tab === "experiment" || tab === "solution" ? tab : "manual" };
 }

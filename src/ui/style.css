@@ -107,7 +107,7 @@ main.home footer, main.lab footer, main.labs footer { border-top: 1px solid var(
 .exbar h1 { margin: 0; font-size: 1.375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .exbar .step { flex: none; display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--control); border-radius: 4px; font-size: 1.25rem; line-height: 1; }
 .exbar .step:hover { text-decoration: none; background: var(--pad); }
-.exbar .switch { flex: none; width: 15rem; height: 2.5rem; margin: 0 0 0 auto; }
+.exbar .switch { flex: none; width: 21rem; height: 2.5rem; margin: 0 0 0 auto; }
 .exbar button:not(.react-flow__controls-button) { flex: none; white-space: nowrap; }
 .preview { margin: 0; padding: 0.3rem 1.25rem; }
 /* Narrower screens: less room around the title, so that the longest still fits. */
@@ -115,7 +115,8 @@ main.home footer, main.lab footer, main.labs footer { border-top: 1px solid var(
   .exbar { gap: 0.6rem; padding: 0 0.8rem; }
   .exbar h1 { font-size: 1.0625rem; }
   .exbar .trail { gap: 0.7rem; }
-  .exbar .switch { width: 11.5rem; }
+  .exbar .switch { width: 16.5rem; }
+  .exbar .switch > * { padding: 0 0.35rem; font-size: 0.9375rem; }
   .exbar .outline { padding: 0.5rem 0.6rem; font-size: 0.9375rem; }
 }
 @media (max-width: 1099px) {

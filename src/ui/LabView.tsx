@@ -17,24 +17,28 @@ const Note = ({ text }: { text: string }) => <p className="note" role="note"><st
 const drawn = ({ setups }: Experiment, { circuits }: Content) =>
   circuits ? circuits.map((id) => setups.find((s) => s.id === id)!) : setups;
 
+/** What has to be set, and where to look, for one calculated value. */
+export function settingOf(setup: Setup, { set = {}, analysis, measure, adjust }: Expected): string {
+  const values = Object.entries(set).map(([id, value]) => {
+    const part = setup.circuit.parts.find((p) => p.id === id);
+    if (typeof value === "string") return `${id} = ${value}`;
+    return `${id} = ${format(value, part ? PARTS[part.type].fields[0].unit : "")}`;
+  });
+  if (measure.at !== undefined) {
+    const sweep = (analysis ?? setup.circuit.analysis).type === "ac";
+    values.push(sweep ? `f = ${format(measure.at, "Hz")}` : `t = ${format(measure.at, "s")}`);
+  }
+  if (adjust) {
+    const [letter, unit] = adjust.until.quantity === "current" ? ["I", "A"] : ["V", "V"];
+    values.push(`vary ${adjust.part} until ${letter}(${adjust.until.part}) = ${format(adjust.until.value, unit)}`);
+  }
+  return values.join(", ");
+}
+
+export const unitOf = (e: Expected) => e.unit ?? (e.measure.quantity === "voltage" ? "V" : "A");
+
 export function ExpectedTable({ setup }: { setup: Setup }) {
   if (!setup.expected.length) return <p>This circuit has no calculated readings.</p>;
-  const setting = ({ set = {}, analysis, measure, adjust }: Expected) => {
-    const values = Object.entries(set).map(([id, value]) => {
-      const part = setup.circuit.parts.find((p) => p.id === id);
-      if (typeof value === "string") return `${id} = ${value}`;
-      return `${id} = ${format(value, part ? PARTS[part.type].fields[0].unit : "")}`;
-    });
-    if (measure.at !== undefined) {
-      const sweep = (analysis ?? setup.circuit.analysis).type === "ac";
-      values.push(sweep ? `f = ${format(measure.at, "Hz")}` : `t = ${format(measure.at, "s")}`);
-    }
-    if (adjust) {
-      const [letter, unit] = adjust.until.quantity === "current" ? ["I", "A"] : ["V", "V"];
-      values.push(`vary ${adjust.part} until ${letter}(${adjust.until.part}) = ${format(adjust.until.value, unit)}`);
-    }
-    return values.join(", ");
-  };
   return (
     <table>
       <caption>Expected readings (calculated)</caption>
@@ -43,11 +47,11 @@ export function ExpectedTable({ setup }: { setup: Setup }) {
       </thead>
       <tbody>
         {setup.expected.map((e) => (
-          <tr key={e.label + setting(e)}>
+          <tr key={e.label + settingOf(setup, e)}>
             <td>{e.label}</td>
-            <td>{setting(e) || "as opened"}</td>
+            <td>{settingOf(setup, e) || "as opened"}</td>
             <td>
-              {format(e.value, e.unit ?? (e.measure.quantity === "voltage" ? "V" : "A"))}
+              {format(e.value, unitOf(e))}
               {e.mismatch && <small> — differs: {e.mismatch}</small>}
             </td>
           </tr>

@@ -2,10 +2,8 @@
 // worked out from the experiment data.
 
 import type { PartType } from "../../core/circuit";
-import type { Experiment, Setup } from "../../core/experiment";
-import dac from "../../labs/digital/dac.json";
-import discrete from "../../labs/digital/discrete.json";
-import { LABS } from "../catalogue";
+import type { Setup } from "../../core/experiment";
+import { circuits } from "../setups";
 
 export interface Item {
   id: string;
@@ -38,15 +36,6 @@ export const ITEMS: Item[] = [
   equipment("function-generator", "Function generator", has("sine", "square", "triangle")),
   equipment("oscilloscope", "Oscilloscope", (s) => s.circuit.analysis.type === "tran"),
 ];
-
-/** Every experiment with circuits, by its id. V-1 and V-3 keep theirs in data files of their own. */
-function circuits(): { lab: string; id: string; title: string; setups: Setup[] }[] {
-  const own = { "V-1": discrete as unknown as Experiment, "V-3": dac as unknown as Experiment };
-  return LABS.flatMap((lab) => lab.experiments.flatMap((e) => {
-    const setups = "setups" in e ? (e as Experiment).setups : own[e.id as keyof typeof own]?.setups;
-    return setups && !e.coming ? [{ lab: lab.id, id: e.id, title: e.title, setups }] : [];
-  }));
-}
 
 export const usedIn = (item: Item) => circuits()
   .filter((e) => e.setups.some(item.uses))

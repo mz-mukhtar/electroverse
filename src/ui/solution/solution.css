@@ -1,0 +1,9 @@
+.try-first { max-width: 34rem; margin: 2rem auto; text-align: center; }
+.try-first h2 { font-size: 1.75rem; }
+.try-first p { font-family: var(--serif); font-size: 1.1875rem; line-height: 1.65; }
+.manual table.answers { font-size: 0.9375rem; width: 100%; }
+.manual table.answers caption { padding-bottom: 0.4rem; }
+.answers td:nth-child(3), .answers td:nth-child(4) { white-space: nowrap; }
+.answers tr.far td { background: var(--pad); }
+.answers tr.far strong { color: var(--warning); }
+.answers small { white-space: normal; }
