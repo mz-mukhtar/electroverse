@@ -215,3 +215,126 @@ def test_waveform_averages(setup, mean, rms):
     t, v = waveform(data, "R2")
     assert average(t, v) == pytest.approx(mean * peak, abs=0.01 * peak)
     assert math.sqrt(average(t, v, 2)) == near(rms * peak, 0.01)
+
+
+def degrees(z):
+    return math.degrees(math.atan2(z.imag, z.real))
+
+
+# --- II-1 Basic measurements --------------------------------------------------
+@needs_ngspice
+@pytest.mark.parametrize("setup, across", [("meter-r3", "R3"), ("meter-r2", "R2"), ("meter-r1", "R1")])
+def test_voltmeter_loading(setup, across):
+    p, _, data = bench("lab2/basic-measurements", setup)
+    loop = p["R1"] + p["R2"] + p["R3"] + p["R4"]
+    rth = p[across] * (loop - p[across]) / loop
+    true = p["V1"] * p[across] / loop
+    assert abs(volts(data, "RM")) == near(true * p["RM"] / (p["RM"] + rth))
+
+
+# --- II-2 Diode ----------------------------------------------------------------
+@needs_ngspice
+def test_diode_slope_gives_eta():
+    """Between two small forward currents, V = eta VT ln(I2/I1) with the model's eta of 1.984."""
+    points = []
+    for e in (0.67, 0.8):
+        _, _, data = bench("lab2/diode-characteristics", "forward", V1=e)
+        points.append((volts(data, "VM1", "+", "-"), amps(data, "A1", "+")))
+    (v1, i1), (v2, i2) = points
+    assert (v2 - v1) / (0.025865 * math.log(i2 / i1)) == near(1.984, 0.03)
+
+
+@needs_ngspice
+@pytest.mark.parametrize("setup, breakdown_side", [("oscillogram", -1), ("reversed", 1)])
+def test_oscillogram_signs(setup, breakdown_side):
+    """Y is the voltage across R4: forward current as drawn is positive, and so is breakdown when turned round."""
+    _, _, data = bench("lab2/diode-characteristics", setup, VS=12)
+    _, x = waveform(data, "R3")
+    _, y = waveform(data, "R4")
+    at_top, at_bottom = y[x.index(max(x))], y[x.index(min(x))]
+    if breakdown_side < 0:
+        assert at_top > 0.01  # forward conduction at positive X
+        assert min(x) < -5 and at_bottom < 0  # breakdown needs a large negative X
+    else:
+        assert max(x) > 5 and at_top > 0.001  # breakdown at positive X
+        assert at_bottom < -0.01  # forward conduction at negative X
+
+
+# --- II-3 Power supply ----------------------------------------------------------
+@needs_ngspice
+def test_rectifier_and_filter_formulas():
+    _, _, half = bench("lab2/power-supply", "half")
+    t, v = waveform(half, "R3")
+    peak = max(v)
+    assert average(t, v) == near(peak / math.pi, 0.1)
+
+    p, _, data = bench("lab2/power-supply", "bridge-c1")
+    t, e1 = waveform(data, "VM1", "+", "-")
+    load, c, period = p["R1"] + p["R3"], p["C1"], 0.02
+    # The estimates assume the capacitor discharges for the whole half period, so they err high.
+    ripple = max(e1) * period / (2 * load * c)
+    assert 0.6 * ripple < max(e1) - min(e1) < ripple
+    assert average(t, e1) == near(max(e1) * (1 - period / (4 * load * c)), 0.05)
+
+    p, _, data = bench("lab2/power-supply", "bridge-pi")
+    t, e1 = waveform(data, "VM1", "+", "-")
+    _, e2 = waveform(data, "R3")
+    assert average(t, e2) == near(average(t, e1) * p["R3"] / (p["R1"] + p["R3"]), 0.01)
+
+    def factor(y):
+        return math.sqrt(max(average(t, y, 2) - average(t, y) ** 2, 0)) / average(t, y)
+
+    predicted = factor(e1) / (2 * (2 * math.pi * 50) * p["C2"] * par(p["R1"], p["R3"]))
+    assert factor(e2) == near(predicted, 0.15)
+
+
+# --- II-5 Biasing ---------------------------------------------------------------
+@needs_ngspice
+def test_bias_thevenin_equivalent():
+    p, _, data = bench("lab2/biasing", "divider")
+    ic, ie = amps(data, "RC"), amps(data, "RE")
+    ib = ie - ic
+    vbb = p["VCC"] * p["R2"] / (p["R1"] + p["R2"])
+    vbe = volts(data, "Q1", "b", "e")
+    assert vbb == near(ib * par(p["R1"], p["R2"]) + vbe + ie * p["RE"])
+
+
+# --- II-6 h-parameters ----------------------------------------------------------
+@needs_ngspice
+def test_amplifier_gains_and_their_signs():
+    p, v = ac("lab2/h-parameters", "gain", 1000, "VS")
+    analysis = {"type": "ac", "source": "VS", "start": 1000, "stop": 1000, "points": 1, "scale": "log"}
+    _, _, data = bench("lab2/h-parameters", "gain", analysis)
+    i_in, i_load = data.signal("AI", "current")[0], data.signal("AL", "current")[0]
+    av = v("RL") / v("VMI", "+", "-")
+    rin = v("VMI", "+", "-") / i_in
+    assert abs(degrees(av)) > 170 and abs(degrees(i_load / i_in)) > 170
+    assert i_load / i_in == pytest.approx(av * rin / p["RL"], rel=2e-3)
+    assert v("RL") / v("VS", "+", "-") == pytest.approx(av * rin / (p["RS"] + rin), rel=2e-3)
+
+
+@needs_ngspice
+def test_measuring_hie_and_hfe():
+    """The approximate formulas against the same quantities from the signals themselves."""
+    analysis = {"type": "ac", "source": "VS", "start": 1000, "stop": 1000, "points": 1, "scale": "log"}
+    p, _, data = bench("lab2/h-parameters", "part1", analysis, Rv=353000)
+    es, ei, eo = (phasor(data, a, b) for a, b in (("VS.+", "VS.-"), ("VMI.+", "VMI.-"), ("VMO.+", "VMO.-")))
+    ib = (es - ei) / p["RS"] - ei / (p["Rv"] + p["Rb"])
+    ic = data.signal("AC", "current")[0]
+    assert abs(ei / es * p["RS"]) == near(abs(ei / ib), 0.05)
+    assert abs(eo / es * p["RS"] / p["RC"]) == near(abs(ic / ib), 0.05)
+    assert abs(degrees(eo / es)) > 170
+
+
+# --- II-7 Frequency response -----------------------------------------------------
+@needs_ngspice
+def test_mid_band_and_cut_offs():
+    p, v = ac("lab2/frequency-response", "without", 2000, "VS")
+    mid = v("RL")
+    assert abs(degrees(mid)) > 170
+    # Mid-band gain from the simulated transistor's own input resistance.
+    base = v("Q1", "b", "e")
+    ic_over_vb = abs(mid / base) / par(p["R3"], p["RL"])
+    assert 0.06 < ic_over_vb < 0.09  # gm = q Ic / kT, about 0.078 S at 2 mA
+    _, with_c = ac("lab2/frequency-response", "with", 2000, "VS")
+    assert abs(with_c("RL")) == near(abs(mid), 0.01)
