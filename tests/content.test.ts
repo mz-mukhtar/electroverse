@@ -1,9 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { Experiment } from "../src/core/experiment";
 import { CONTENT, HEADINGS, parseContent } from "../src/ui/experiment/content";
 import ContentManual from "../src/ui/experiment/ContentManual";
-import { CATALOGUE } from "../src/ui/catalogue";
+import { CATALOGUE, LABS } from "../src/ui/catalogue";
 
 const ids = CATALOGUE.flatMap((g) => g.entries).filter((e) => e.lab).map((e) => e.id);
 const render = (content: (typeof CONTENT)[string]) =>
@@ -44,4 +45,12 @@ describe("manual pages", () => {
     expect(CONTENT["lab1-3"].reviewed).toBe(false);
     expect(CONTENT["lab1-3"].sections[2].body).toContain("\\frac{E}{R_1 + R_3}");
   });
+});
+
+it("names only setups that exist, when a page chooses which circuits to draw", () => {
+  const experiments = LABS.flatMap((lab) => lab.experiments);
+  for (const [id, { circuits }] of Object.entries(CONTENT)) {
+    const setups = experiments.flatMap((x) => (x.id === id && "setups" in x ? (x as Experiment).setups.map((s) => s.id) : []));
+    for (const circuit of circuits ?? []) expect(setups, `${id}: ${circuit}`).toContain(circuit);
+  }
 });

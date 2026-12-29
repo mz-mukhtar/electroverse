@@ -4,7 +4,7 @@ import { PARTS } from "../core/parts";
 import { format } from "../core/units";
 import { Bench } from "./bench/Bench";
 import { CircuitDrawing } from "./bench/CircuitDrawing";
-import { CONTENT } from "./experiment/content";
+import { CONTENT, type Content } from "./experiment/content";
 import { Manual } from "./experiment/Manual";
 import { hrefOf } from "./links";
 
@@ -12,6 +12,9 @@ import { hrefOf } from "./links";
 const ContentManual = lazy(() => import("./experiment/ContentManual"));
 
 const Note = ({ text }: { text: string }) => <p className="note" role="note"><strong>Note:</strong> {text}</p>;
+
+const drawn = ({ setups }: Experiment, { circuits }: Content) =>
+  circuits ? circuits.map((id) => setups.find((s) => s.id === id)!) : setups;
 
 export function ExpectedTable({ setup }: { setup: Setup }) {
   if (!setup.expected.length) return <p>This circuit has no calculated readings.</p>;
@@ -82,7 +85,7 @@ export function ExperimentContent({ lab, experiment, tab }: { lab: string; exper
       ) : CONTENT[experiment.id] ? (
         <Suspense fallback={<p>Loading the manual…</p>}>
           <ContentManual content={CONTENT[experiment.id]} start={hrefOf(lab, experiment.id, "experiment")}
-                         circuit={experiment.setups.map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
+                         circuit={drawn(experiment, CONTENT[experiment.id]).map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
         </Suspense>
       ) : (
         <Manual aim={experiment.objective} source={experiment.source}
