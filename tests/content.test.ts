@@ -56,3 +56,8 @@ it("names only setups that exist, when a page chooses which circuits to draw", (
     for (const circuit of circuits ?? []) expect(setups, `${id}: ${circuit}`).toContain(circuit);
   }
 });
+
+it("has a page for every experiment that can be opened, all of them drafts", () => {
+  expect(Object.keys(CONTENT).sort()).toEqual(ids.filter((id) => CATALOGUE.flatMap((g) => g.entries).some((e) => e.id === id && !e.coming)).sort());
+  for (const content of Object.values(CONTENT)) expect(content.reviewed).toBe(false);
+});
