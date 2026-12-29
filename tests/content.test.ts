@@ -17,6 +17,11 @@ describe("manual pages", () => {
     const html = render(content);
     expect(html).not.toContain("katex-error");
     expect(html).not.toContain("$$");
+    // A formula with its $$ on the same line would be set small, as inline maths.
+    const body = content.sections.map((x) => x.body).join("\n");
+    expect(body).not.toMatch(/\$\$[^\n]+\$\$/);
+    const displayed = body.split("\n").filter((line) => line.trim() === "$$").length / 2;
+    expect(html.split('class="katex-display"').length - 1).toBe(displayed);
     // The drawing comes under Circuit, before the next heading.
     expect(html.indexOf('id="drawn"')).toBeGreaterThan(html.indexOf("<h2>Circuit</h2>"));
     expect(html.indexOf('id="drawn"')).toBeLessThan(html.indexOf("<h2>Apparatus</h2>"));
