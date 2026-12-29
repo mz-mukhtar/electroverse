@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import credits from "virtual:photo-credits";
 import components from "../../labs/components";
 import { PartIcon } from "../bench/PartNode";
 import { hrefOf } from "../links";
@@ -17,15 +18,20 @@ export const partHref = (id?: string, bench?: boolean) =>
 
 const KINDS = [["component", "Components"], ["equipment", "Equipment"]] as const;
 
-/** The item's photo, or a space for it while the file is missing. */
+/** The item's photo with its credit, or a space for it while the file is missing. */
 function Photo({ item }: { item: Item }) {
   const [missing, setMissing] = useState(false);
+  const credit = credits[item.id];
+  if (missing) return <figure className="photo"><p>Photo coming soon</p></figure>;
   return (
     <figure className="photo">
-      {missing ? (
-        <figcaption>Photo coming soon</figcaption>
-      ) : (
-        <img src={`/photos/${item.id}.jpg`} alt={item.name} onError={() => setMissing(true)} />
+      <img src={`/photos/${item.id}.jpg`} alt={item.name} onError={() => setMissing(true)} />
+      {credit && (
+        <figcaption>
+          Photo: {credit.author},{" "}
+          {credit.licenceUrl ? <a href={credit.licenceUrl}>{credit.licence}</a> : credit.licence},{" "}
+          <a href={credit.source}>Wikimedia Commons</a>
+        </figcaption>
       )}
     </figure>
   );

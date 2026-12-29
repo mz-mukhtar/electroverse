@@ -2,7 +2,11 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import credits from "virtual:photo-credits";
 import { Components } from "../src/ui/parts/Components";
+import { creditsFor } from "../src/ui/parts/credits";
+import { ITEMS } from "../src/ui/parts/list";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -14,4 +18,33 @@ it("says only that a missing photo is coming", async () => {
   expect(photo.textContent).toBe("Photo coming soon");
   expect(root.querySelector("h1")!.textContent).toBe("DC power supply");
   expect(root.innerHTML).not.toContain("dc power supply");
+});
+
+const LIST = `# Photo credits
+| File | Author | Licence | Source | Fingerprint |
+|---|---|---|---|---|
+| resistor.jpg | Somebody | [CC BY 3.0](https://example.org/by) | [Wikimedia Commons](https://example.org/r) | abc123 |
+| diode.jpg | Someone Else | Public domain | [Wikimedia Commons](https://example.org/d) | def456 |
+`;
+
+it("credits a photo only while it is the downloaded one", () => {
+  const all = creditsFor(LIST, { "resistor.jpg": "abc123ffff", "diode.jpg": "def456ffff" });
+  expect(all.resistor).toEqual({ author: "Somebody", licence: "CC BY 3.0", licenceUrl: "https://example.org/by", source: "https://example.org/r" });
+  expect(all.diode.licenceUrl).toBeUndefined();
+  // The student's own photo in the resistor's place, and no diode photo at all.
+  expect(creditsFor(LIST, { "resistor.jpg": "999999" })).toEqual({});
+});
+
+it("shows the credit under each downloaded photo", async () => {
+  // Fewer are left each time a photo is replaced with one of our own.
+  for (const id of Object.keys(credits)) expect(ITEMS.map((i) => i.id)).toContain(id);
+  for (const { licence, author } of Object.values(credits)) {
+    expect(licence).toMatch(/^(CC0|Public domain|CC BY(-SA)? \d\.\d)$/);
+    expect(author).not.toBe("");
+  }
+  for (const { id } of ITEMS) {
+    const html = renderToStaticMarkup(createElement(Components, { item: id }));
+    if (credits[id]) expect(html).toContain(`Photo: ${credits[id].author}`);
+    else expect(html).not.toContain("Wikimedia Commons");
+  }
 });

@@ -26,7 +26,8 @@ A top-level section at #/components, in the header between Home and Labs.
   voltage divider becomes the resistor's try-it circuit.
 - Text is Markdown in src/content/parts/ with reviewed: false and the draft label.
 - Photos are public/photos/<id>.jpg. Show a labelled placeholder while a file is
-  missing. Do not download or generate images.
+  missing. Downloaded ones come from Wikimedia Commons (CC0, public domain, CC BY
+  or CC BY-SA only) and are credited in public/photos/CREDITS.md.
 
 The components section is now the starting point. Home's main button is "Meet
 the components" (home.mockup.html). Remove "Start here" from the voltage divider
