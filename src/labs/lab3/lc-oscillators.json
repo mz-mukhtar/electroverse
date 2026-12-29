@@ -4,7 +4,6 @@
   "title": "III-6: LC oscillators",
   "objective": "Study Colpitts and Hartley oscillators.",
   "source": "Lab III, Experiment 6, figures 2 to 4",
-  "coming": "The Hartley oscillator does not settle to a steady frequency.",
   "setups": [
     {
       "id": "dc",
@@ -1509,7 +1508,8 @@
       "title": "Hartley",
       "steps": [
         "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
-        "Compared with the formula: RE is fully bypassed, so the loop has far more gain than it needs and the oscillation comes in bursts. The manual says to adjust RE for the best waveform. Even then the frequency stays below 1 / (2π√LC), because that formula leaves out the loading of the coils by RC and the base resistors."
+        "Adjust RE as the manual says, until the oscillation runs steadily with a clean waveform. RE1 (not bypassed) and RE2 (bypassed by CE) are the two sides of that potentiometer, 2.5 kΩ together. They open at 2 kΩ and 500 Ω; with nearly all of RE bypassed the oscillation comes in bursts. The frequencies below are ideal values, 1 / (2π√LC): expect a little less.",
+        "Compared with the formula: 61.6 kHz and the other frequencies are ideal values. With RE adjusted the oscillation is steady, a little below them, because the formula leaves out the loading of the coils by RC and the base resistors."
       ],
       "circuit": {
         "parts": [
@@ -1535,9 +1535,14 @@
             "value": 6800
           },
           {
-            "id": "RE",
+            "id": "RE1",
             "type": "resistor",
-            "value": 2500
+            "value": 2000
+          },
+          {
+            "id": "RE2",
+            "type": "resistor",
+            "value": 500
           },
           {
             "id": "CE",
@@ -1661,17 +1666,7 @@
               "terminal": "e"
             },
             "to": {
-              "part": "RE",
-              "terminal": "a"
-            }
-          },
-          {
-            "from": {
-              "part": "Q1",
-              "terminal": "e"
-            },
-            "to": {
-              "part": "CE",
+              "part": "RE1",
               "terminal": "a"
             }
           },
@@ -1741,7 +1736,7 @@
               "terminal": "gnd"
             },
             "to": {
-              "part": "RE",
+              "part": "RE2",
               "terminal": "b"
             }
           },
@@ -1784,6 +1779,26 @@
               "part": "LB",
               "terminal": "a"
             }
+          },
+          {
+            "from": {
+              "part": "RE1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RE2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RE1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
           }
         ],
         "analysis": {
@@ -1814,14 +1829,19 @@
           "y": 80,
           "rotate": 90
         },
-        "RE": {
+        "RE1": {
           "x": 370,
-          "y": 330,
+          "y": 300,
+          "rotate": 90
+        },
+        "RE2": {
+          "x": 370,
+          "y": 400,
           "rotate": 90
         },
         "CE": {
           "x": 470,
-          "y": 330,
+          "y": 400,
           "rotate": 90
         },
         "Q1": {
@@ -1850,16 +1870,16 @@
         },
         "LA": {
           "x": 590,
-          "y": 440
+          "y": 500
         },
         "LB": {
           "x": 710,
-          "y": 440
+          "y": 500
         }
       },
       "expected": [
         {
-          "label": "f0, both capacitors",
+          "label": "f0, both capacitors (ideal value)",
           "measure": {
             "part": "Q1",
             "quantity": "voltage",
@@ -1871,8 +1891,7 @@
           "set": {
             "R1": 120000,
             "R2": 39000
-          },
-          "mismatch": "cause: circuit and formula. RE is fully bypassed (the manual adjusts it), so the oscillation comes in bursts; the formula also leaves out loading on the tank."
+          }
         }
       ],
       "plot": {
@@ -1884,6 +1903,7 @@
       "title": "Hartley, CA shorted",
       "steps": [
         "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
+        "Adjust RE as the manual says, until the oscillation runs steadily with a clean waveform. RE1 (not bypassed) and RE2 (bypassed by CE) are the two sides of that potentiometer, 2.5 kΩ together. They open at 2 kΩ and 500 Ω; with nearly all of RE bypassed the oscillation comes in bursts. The frequencies below are ideal values, 1 / (2π√LC): expect a little less.",
         "Compared with the formula: the frequency agrees within tolerance: with CA shorted the tank capacitance is large and loading matters little."
       ],
       "circuit": {
@@ -1910,9 +1930,14 @@
             "value": 6800
           },
           {
-            "id": "RE",
+            "id": "RE1",
             "type": "resistor",
-            "value": 2500
+            "value": 2000
+          },
+          {
+            "id": "RE2",
+            "type": "resistor",
+            "value": 500
           },
           {
             "id": "CE",
@@ -2031,17 +2056,7 @@
               "terminal": "e"
             },
             "to": {
-              "part": "RE",
-              "terminal": "a"
-            }
-          },
-          {
-            "from": {
-              "part": "Q1",
-              "terminal": "e"
-            },
-            "to": {
-              "part": "CE",
+              "part": "RE1",
               "terminal": "a"
             }
           },
@@ -2101,7 +2116,7 @@
               "terminal": "gnd"
             },
             "to": {
-              "part": "RE",
+              "part": "RE2",
               "terminal": "b"
             }
           },
@@ -2144,6 +2159,26 @@
               "part": "LB",
               "terminal": "a"
             }
+          },
+          {
+            "from": {
+              "part": "RE1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RE2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RE1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CE",
+              "terminal": "a"
+            }
           }
         ],
         "analysis": {
@@ -2174,14 +2209,19 @@
           "y": 80,
           "rotate": 90
         },
-        "RE": {
+        "RE1": {
           "x": 370,
-          "y": 330,
+          "y": 300,
+          "rotate": 90
+        },
+        "RE2": {
+          "x": 370,
+          "y": 400,
           "rotate": 90
         },
         "CE": {
           "x": 470,
-          "y": 330,
+          "y": 400,
           "rotate": 90
         },
         "Q1": {
@@ -2206,16 +2246,16 @@
         },
         "LA": {
           "x": 590,
-          "y": 440
+          "y": 500
         },
         "LB": {
           "x": 710,
-          "y": 440
+          "y": 500
         }
       },
       "expected": [
         {
-          "label": "f0, CA shorted",
+          "label": "f0, CA shorted (ideal value)",
           "measure": {
             "part": "Q1",
             "quantity": "voltage",
@@ -2239,7 +2279,8 @@
       "title": "Hartley, CB shorted",
       "steps": [
         "The manual's text swaps R1 and R2: it gives R1 = 39 kΩ and R2 = 120 kΩ, which saturates the transistor. Set R1 = 120 kΩ and R2 = 39 kΩ.",
-        "Compared with the formula: RE is fully bypassed, so the loop has far more gain than it needs and the oscillation comes in bursts. The manual says to adjust RE for the best waveform. Even then the frequency stays below 1 / (2π√LC), because that formula leaves out the loading of the coils by RC and the base resistors."
+        "Adjust RE as the manual says, until the oscillation runs steadily with a clean waveform. RE1 (not bypassed) and RE2 (bypassed by CE) are the two sides of that potentiometer, 2.5 kΩ together. They open at 2 kΩ and 500 Ω; with nearly all of RE bypassed the oscillation comes in bursts. The frequencies below are ideal values, 1 / (2π√LC): expect a little less.",
+        "Compared with the formula: 61.6 kHz and the other frequencies are ideal values. With RE adjusted the oscillation is steady, a little below them, because the formula leaves out the loading of the coils by RC and the base resistors."
       ],
       "circuit": {
         "parts": [
@@ -2265,9 +2306,14 @@
             "value": 6800
           },
           {
-            "id": "RE",
+            "id": "RE1",
             "type": "resistor",
-            "value": 2500
+            "value": 2000
+          },
+          {
+            "id": "RE2",
+            "type": "resistor",
+            "value": 500
           },
           {
             "id": "CE",
@@ -2386,17 +2432,7 @@
               "terminal": "e"
             },
             "to": {
-              "part": "RE",
-              "terminal": "a"
-            }
-          },
-          {
-            "from": {
-              "part": "Q1",
-              "terminal": "e"
-            },
-            "to": {
-              "part": "CE",
+              "part": "RE1",
               "terminal": "a"
             }
           },
@@ -2456,7 +2492,7 @@
               "terminal": "gnd"
             },
             "to": {
-              "part": "RE",
+              "part": "RE2",
               "terminal": "b"
             }
           },
@@ -2497,6 +2533,26 @@
             },
             "to": {
               "part": "LB",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RE1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RE2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RE1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "CE",
               "terminal": "a"
             }
           }
@@ -2529,14 +2585,19 @@
           "y": 80,
           "rotate": 90
         },
-        "RE": {
+        "RE1": {
           "x": 370,
-          "y": 330,
+          "y": 300,
+          "rotate": 90
+        },
+        "RE2": {
+          "x": 370,
+          "y": 400,
           "rotate": 90
         },
         "CE": {
           "x": 470,
-          "y": 330,
+          "y": 400,
           "rotate": 90
         },
         "Q1": {
@@ -2561,16 +2622,16 @@
         },
         "LA": {
           "x": 590,
-          "y": 440
+          "y": 500
         },
         "LB": {
           "x": 710,
-          "y": 440
+          "y": 500
         }
       },
       "expected": [
         {
-          "label": "f0, CB shorted",
+          "label": "f0, CB shorted (ideal value)",
           "measure": {
             "part": "Q1",
             "quantity": "voltage",
@@ -2582,8 +2643,7 @@
           "set": {
             "R1": 120000,
             "R2": 39000
-          },
-          "mismatch": "cause: circuit and formula. RE is fully bypassed (the manual adjusts it), so the oscillation comes in bursts; the formula also leaves out loading on the tank."
+          }
         }
       ],
       "plot": {

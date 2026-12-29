@@ -4,7 +4,6 @@
   "title": "II-6: Transistor as an amplifier (h-parameters)",
   "objective": "Find h-parameters and the input and output resistance, voltage gain and current gain.",
   "source": "Lab II, Experiment 6, figures 2 and 6",
-  "coming": "Three hand values in part 1 use a different transistor gain.",
   "setups": [
     {
       "id": "part1",
@@ -387,9 +386,9 @@
             "input": 0.2,
             "over": "VMO"
           },
-          "value": 1.05,
+          "value": 1.21,
           "unit": "V",
-          "tolerance": 0.105,
+          "tolerance": 0.121,
           "analysis": {
             "type": "ac",
             "source": "VS",
@@ -407,8 +406,7 @@
               "quantity": "current",
               "value": 0.002
             }
-          },
-          "mismatch": "cause: calculation. This column was worked with hfe = 300, although the section gives 260 for the bias."
+          }
         },
         {
           "label": "ei for eo = 0.2 Vpp",
@@ -452,9 +450,9 @@
             "input": 0.3,
             "over": "VMO"
           },
-          "value": 1.58,
+          "value": 1.82,
           "unit": "V",
-          "tolerance": 0.158,
+          "tolerance": 0.182,
           "analysis": {
             "type": "ac",
             "source": "VS",
@@ -472,8 +470,7 @@
               "quantity": "current",
               "value": 0.002
             }
-          },
-          "mismatch": "cause: calculation. This column was worked with hfe = 300, although the section gives 260 for the bias."
+          }
         },
         {
           "label": "ei for eo = 0.3 Vpp",
@@ -517,9 +514,9 @@
             "input": 0.4,
             "over": "VMO"
           },
-          "value": 2.1,
+          "value": 2.42,
           "unit": "V",
-          "tolerance": 0.21,
+          "tolerance": 0.242,
           "analysis": {
             "type": "ac",
             "source": "VS",
@@ -537,8 +534,7 @@
               "quantity": "current",
               "value": 0.002
             }
-          },
-          "mismatch": "cause: calculation. This column was worked with hfe = 300, although the section gives 260 for the bias."
+          }
         },
         {
           "label": "ei for eo = 0.4 Vpp",

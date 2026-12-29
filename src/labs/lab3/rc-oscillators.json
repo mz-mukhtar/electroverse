@@ -4,7 +4,6 @@
   "title": "III-5: RC oscillators",
   "objective": "Study phase-shift and Wien bridge oscillators and a square-wave generator.",
   "source": "Lab III, Experiment 5, figures 5 to 14",
-  "coming": "The square-wave generator at 10 kΩ differs from the ideal formula.",
   "setups": [
     {
       "id": "shift",
@@ -1544,7 +1543,8 @@
       "steps": [
         "The supplies switch on at t = 0 to start the oscillation. Read the frequency from the waveform.",
         "Vary Rf and find the lowest and highest frequency. The 741's slew rate rounds the edges above a few kHz.",
-        "Compared with the formula: 1 / (2 RfC ln 3) assumes the output switches instantly between equal positive and negative levels. The 741 takes time to swing (slew rate), which matters little at large Rf and a lot at 10 kΩ."
+        "At 10 kΩ expect about 3.6 kHz because of the slew rate; 4.55 kHz is the ideal value.",
+        "Compared with the formula: 1 / (2 RfC ln 3) is the ideal value: it assumes the output switches instantly. The 741 takes time to swing (slew rate), which matters little at large Rf and a lot at 10 kΩ."
       ],
       "circuit": {
         "parts": [
@@ -1824,13 +1824,12 @@
             "quantity": "voltage",
             "stat": "oscfreq"
           },
-          "value": 4550.0,
+          "value": 3600.0,
           "unit": "Hz",
-          "tolerance": 455.0,
+          "tolerance": 360.0,
           "set": {
             "Rf": 10000
-          },
-          "mismatch": "cause: calculation. The formula assumes an instant op-amp; the 741's slew rate slows it at this frequency."
+          }
         }
       ],
       "plot": {

@@ -4,7 +4,6 @@
   "title": "III-1: Complementary push-pull amplifier",
   "objective": "Study the bias, gain and crossover distortion of a push-pull amplifier.",
   "source": "Lab III, Experiment 1, figure 3",
-  "coming": "Some output and gain readings differ from the hand calculations.",
   "setups": [
     {
       "id": "dc",
@@ -580,6 +579,7 @@
       "title": "Signal and crossover distortion",
       "steps": [
         "VS is a 1 kHz sine of 50 mV peak. Look at the output across R6, then use 100 mV.",
+        "C4 (470 µF) takes about half a second to settle, so the recording starts at 0.48 s.",
         "The manual's 70 Ω leaves both output transistors off, so crossover distortion stays. Use 390 Ω to bias them on (idle current 0.7 mA)."
       ],
       "circuit": {
@@ -973,9 +973,9 @@
         ],
         "analysis": {
           "type": "tran",
-          "stop": 0.1,
-          "step": 5e-06,
-          "start": 0.095
+          "stop": 0.5,
+          "step": 2.5e-05,
+          "start": 0.48
         }
       },
       "layout": {
@@ -1097,8 +1097,7 @@
           "tolerance": 0.013,
           "set": {
             "Rcd": 0.001
-          },
-          "mismatch": "cause: circuit setup. The recording starts before the 470 µF output capacitor has settled."
+          }
         },
         {
           "label": "Output peak to peak, 100 mV in, Rcd = 0 Ω",
@@ -1113,8 +1112,7 @@
           "set": {
             "Rcd": 0.001,
             "VS": 0.1
-          },
-          "mismatch": "cause: circuit setup. The recording starts before the 470 µF output capacitor has settled."
+          }
         },
         {
           "label": "Voltage between bases, Rcd = 70 Ω",
@@ -1144,8 +1142,7 @@
           "tolerance": 0.02,
           "set": {
             "Rcd": 70
-          },
-          "mismatch": "cause: circuit setup. The recording starts before the 470 µF output capacitor has settled."
+          }
         },
         {
           "label": "Output peak to peak, 100 mV in, Rcd = 70 Ω",
@@ -1232,9 +1229,9 @@
             "at": 1000,
             "over": "VS"
           },
-          "value": 10.0,
+          "value": 12.0,
           "unit": "",
-          "tolerance": 1.0,
+          "tolerance": 1.2,
           "analysis": {
             "type": "ac",
             "source": "VS",
@@ -1242,8 +1239,7 @@
             "stop": 1000,
             "points": 1,
             "scale": "log"
-          },
-          "mismatch": "cause: calculation. “About 10” is a rough figure; gm × (R2 ∥ R3 ∥ R5) is about 12."
+          }
         }
       ],
       "plot": {
