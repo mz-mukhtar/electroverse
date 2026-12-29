@@ -1,5 +1,6 @@
 import type { Lab } from "../core/experiment";
 import comms from "../labs/comms";
+import digital from "../labs/digital";
 import divider from "../labs/divider";
 import lab1 from "../labs/lab1";
 import lab2 from "../labs/lab2";
@@ -15,7 +16,7 @@ export interface Entry {
   coming?: string;
 }
 
-export const LABS: Lab[] = [lab1, lab2, lab3, wiring, comms, divider];
+export const LABS: Lab[] = [lab1, lab2, lab3, digital, wiring, comms, divider];
 
 const built = (lab: Lab) => ({
   title: lab.title,
@@ -33,11 +34,7 @@ export const CATALOGUE: { title: string; entries: Entry[] }[] = [
   built(lab3),
   built(wiring),
   built(comms),
-  planned("Lab V: digital circuits", "V", "Digital parts are not simulated yet.", [
-    "Discrete inverter, Schmitt trigger and multivibrators",
-    "Multivibrators with TTL, CMOS and 555 circuits",
-    "4-bit digital to analog converter",
-  ]),
+  built(digital),
   planned("Electrical machines", "M", "Machine and transformer models are not built yet.", [
     "Single-phase transformer tests", "Three-phase transformer tests", "Transformer connection groups",
     "Parallel operation of transformers", "Three-phase induction motor", "Induction motor tests",

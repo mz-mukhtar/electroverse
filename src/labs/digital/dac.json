@@ -1,0 +1,1366 @@
+{
+  "formatVersion": 1,
+  "id": "V-3-ladders",
+  "title": "V-3: the resistor ladders",
+  "objective": "Design and test a 4-bit D/A converter.",
+  "source": "Lab V, Experiment 3, figures 1 and 2",
+  "setups": [
+    {
+      "id": "weighted",
+      "title": "Weighted resistors",
+      "steps": [
+        "Each bit is a source: -8 V for a 1 and 0 V for a 0, as an ideal switch would give.",
+        "R = 25 kΩ, 2R, 4R and 8R feed the summing point; Rf = R/2.",
+        "The manual suggests an LF351 and CMOS gates as switches; an LM741 and ideal switches are used."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "B3",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "B2",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "B1",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "B0",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "U1",
+            "type": "opamp",
+            "model": "LM741"
+          },
+          {
+            "id": "VP",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "VN",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 25000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 50000
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 100000
+          },
+          {
+            "id": "R0",
+            "type": "resistor",
+            "value": 200000
+          },
+          {
+            "id": "Rf",
+            "type": "resistor",
+            "value": 12500
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vee"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "out"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VP",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VN",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B3",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B2",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B0",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "B3",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "B2",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "B1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "B0",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R0",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R0",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "B3": {
+          "x": 40,
+          "y": 260,
+          "rotate": 90
+        },
+        "B2": {
+          "x": 160,
+          "y": 260,
+          "rotate": 90
+        },
+        "B1": {
+          "x": 280,
+          "y": 260,
+          "rotate": 90
+        },
+        "B0": {
+          "x": 400,
+          "y": 260,
+          "rotate": 90
+        },
+        "U1": {
+          "x": 620,
+          "y": 110
+        },
+        "VP": {
+          "x": 850,
+          "y": 40,
+          "rotate": 90
+        },
+        "VN": {
+          "x": 850,
+          "y": 260,
+          "rotate": 90
+        },
+        "RL": {
+          "x": 740,
+          "y": 200,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 420,
+          "y": 420
+        },
+        "R3": {
+          "x": 40,
+          "y": 130,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 160,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 280,
+          "y": 130,
+          "rotate": 90
+        },
+        "R0": {
+          "x": 400,
+          "y": 130,
+          "rotate": 90
+        },
+        "Rf": {
+          "x": 620,
+          "y": 20
+        }
+      },
+      "expected": [
+        {
+          "label": "Vo for 0000",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 0.0,
+          "unit": "V",
+          "tolerance": 0.005,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0001",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 0.5,
+          "unit": "V",
+          "tolerance": 0.005,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0010",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 1.0,
+          "unit": "V",
+          "tolerance": 0.005,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0011",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 1.5,
+          "unit": "V",
+          "tolerance": 0.0075,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0100",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 2.0,
+          "unit": "V",
+          "tolerance": 0.01,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0101",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 2.5,
+          "unit": "V",
+          "tolerance": 0.0125,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0110",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0111",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 3.5,
+          "unit": "V",
+          "tolerance": 0.0175,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 1000",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 4.0,
+          "unit": "V",
+          "tolerance": 0.02,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1001",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 4.5,
+          "unit": "V",
+          "tolerance": 0.0225,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1010",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 5.0,
+          "unit": "V",
+          "tolerance": 0.025,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1011",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 5.5,
+          "unit": "V",
+          "tolerance": 0.0275,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1100",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 6.0,
+          "unit": "V",
+          "tolerance": 0.03,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": -8,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1101",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 6.5,
+          "unit": "V",
+          "tolerance": 0.0325,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": -8,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1110",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 7.0,
+          "unit": "V",
+          "tolerance": 0.035,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": -8,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1111",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 7.5,
+          "unit": "V",
+          "tolerance": 0.0375,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": -8,
+            "B3": -8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ladder",
+      "title": "R-2R ladder",
+      "steps": [
+        "Each bit is a source: -8 V for a 1 and 0 V for a 0, as an ideal switch would give.",
+        "R = 25 kΩ. Only two resistor values are needed.",
+        "The manual suggests an LF351 and CMOS gates as switches; an LM741 and ideal switches are used."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "B3",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "B2",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "B1",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "B0",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "U1",
+            "type": "opamp",
+            "model": "LM741"
+          },
+          {
+            "id": "VP",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "VN",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "RL",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 50000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 50000
+          },
+          {
+            "id": "R1",
+            "type": "resistor",
+            "value": 50000
+          },
+          {
+            "id": "R0",
+            "type": "resistor",
+            "value": 50000
+          },
+          {
+            "id": "RT",
+            "type": "resistor",
+            "value": 50000
+          },
+          {
+            "id": "R01",
+            "type": "resistor",
+            "value": 25000
+          },
+          {
+            "id": "R12",
+            "type": "resistor",
+            "value": 25000
+          },
+          {
+            "id": "R23",
+            "type": "resistor",
+            "value": 25000
+          },
+          {
+            "id": "RS",
+            "type": "resistor",
+            "value": 25000
+          },
+          {
+            "id": "Rf",
+            "type": "resistor",
+            "value": 50000
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VP",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vcc"
+            }
+          },
+          {
+            "from": {
+              "part": "VN",
+              "terminal": "-"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "vee"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "out"
+            }
+          },
+          {
+            "from": {
+              "part": "Rf",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VP",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VN",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RL",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B3",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B2",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "B0",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "B3",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "B2",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "B1",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "B0",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "R0",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R0",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "RT",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R0",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "R01",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R01",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R01",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R12",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R12",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R12",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R23",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R23",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R23",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RS",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Rf",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RS",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "U1",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "RT",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "GND",
+              "terminal": "gnd"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "B3": {
+          "x": 40,
+          "y": 260,
+          "rotate": 90
+        },
+        "B2": {
+          "x": 160,
+          "y": 260,
+          "rotate": 90
+        },
+        "B1": {
+          "x": 280,
+          "y": 260,
+          "rotate": 90
+        },
+        "B0": {
+          "x": 400,
+          "y": 260,
+          "rotate": 90
+        },
+        "U1": {
+          "x": 620,
+          "y": 110
+        },
+        "VP": {
+          "x": 850,
+          "y": 40,
+          "rotate": 90
+        },
+        "VN": {
+          "x": 850,
+          "y": 260,
+          "rotate": 90
+        },
+        "RL": {
+          "x": 740,
+          "y": 200,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 420,
+          "y": 420
+        },
+        "R3": {
+          "x": 40,
+          "y": 130,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 160,
+          "y": 130,
+          "rotate": 90
+        },
+        "R1": {
+          "x": 280,
+          "y": 130,
+          "rotate": 90
+        },
+        "R0": {
+          "x": 400,
+          "y": 130,
+          "rotate": 90
+        },
+        "RT": {
+          "x": 520,
+          "y": 130,
+          "rotate": 90
+        },
+        "R01": {
+          "x": 310,
+          "y": 30,
+          "rotate": 180
+        },
+        "R12": {
+          "x": 190,
+          "y": 30,
+          "rotate": 180
+        },
+        "R23": {
+          "x": 80,
+          "y": 30,
+          "rotate": 180
+        },
+        "RS": {
+          "x": 490,
+          "y": 30
+        },
+        "Rf": {
+          "x": 620,
+          "y": 20
+        }
+      },
+      "expected": [
+        {
+          "label": "Vo for 0000",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 0.0,
+          "unit": "V",
+          "tolerance": 0.005,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0001",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 0.5,
+          "unit": "V",
+          "tolerance": 0.005,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0010",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 1.0,
+          "unit": "V",
+          "tolerance": 0.005,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0011",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 1.5,
+          "unit": "V",
+          "tolerance": 0.0075,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": 0,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0100",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 2.0,
+          "unit": "V",
+          "tolerance": 0.01,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0101",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 2.5,
+          "unit": "V",
+          "tolerance": 0.0125,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0110",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 3.0,
+          "unit": "V",
+          "tolerance": 0.015,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 0111",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 3.5,
+          "unit": "V",
+          "tolerance": 0.0175,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": -8,
+            "B3": 0
+          }
+        },
+        {
+          "label": "Vo for 1000",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 4.0,
+          "unit": "V",
+          "tolerance": 0.02,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1001",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 4.5,
+          "unit": "V",
+          "tolerance": 0.0225,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1010",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 5.0,
+          "unit": "V",
+          "tolerance": 0.025,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1011",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 5.5,
+          "unit": "V",
+          "tolerance": 0.0275,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": 0,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1100",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 6.0,
+          "unit": "V",
+          "tolerance": 0.03,
+          "set": {
+            "B0": 0,
+            "B1": 0,
+            "B2": -8,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1101",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 6.5,
+          "unit": "V",
+          "tolerance": 0.0325,
+          "set": {
+            "B0": -8,
+            "B1": 0,
+            "B2": -8,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1110",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 7.0,
+          "unit": "V",
+          "tolerance": 0.035,
+          "set": {
+            "B0": 0,
+            "B1": -8,
+            "B2": -8,
+            "B3": -8
+          }
+        },
+        {
+          "label": "Vo for 1111",
+          "measure": {
+            "part": "RL",
+            "quantity": "voltage"
+          },
+          "value": 7.5,
+          "unit": "V",
+          "tolerance": 0.0375,
+          "set": {
+            "B0": -8,
+            "B1": -8,
+            "B2": -8,
+            "B3": -8
+          }
+        }
+      ]
+    }
+  ]
+}

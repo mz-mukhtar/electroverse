@@ -1,0 +1,3 @@
+/* DigitalJS draws black on white, so keep a light panel in both themes. */
+.djs-holder { background: #fff; color: #000; color-scheme: light; border: 1px solid #8886; border-radius: 6px; overflow: auto; min-height: 8rem; margin: 0.6rem 0; }
+.djs-holder button { padding: 0; }

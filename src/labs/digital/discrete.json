@@ -1,0 +1,1296 @@
+{
+  "formatVersion": 1,
+  "id": "V-1",
+  "title": "V-1: Discrete digital circuits",
+  "objective": "Study a transistor inverter, a Schmitt trigger and monostable and astable multivibrators.",
+  "source": "Lab V, Experiment 1, figures 5, 7, 9 and 10",
+  "setups": [
+    {
+      "id": "inverter",
+      "title": "Inverter: levels",
+      "steps": [
+        "Set VIN to 0 V and to 5 V and read VMO. Then try values between to plot the transfer characteristic.",
+        "The manual's LED in series with the collector resistor is left out."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "vsource",
+            "value": 0
+          },
+          {
+            "id": "RB1",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RB1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "op"
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RB1": {
+          "x": 130,
+          "y": 180
+        },
+        "Q1": {
+          "x": 280,
+          "y": 180
+        },
+        "RC1": {
+          "x": 290,
+          "y": 40,
+          "rotate": 90
+        },
+        "VCC": {
+          "x": 480,
+          "y": 150,
+          "rotate": 90
+        },
+        "VMO": {
+          "x": 390,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 340
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "switching",
+      "title": "Inverter: switching",
+      "steps": [
+        "VIN is a 0 to 5 V square wave at 10 kHz. Compare the input and output waveforms and their delays.",
+        "The model has no storage time setting, so the delays are smaller than on a real transistor."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "square",
+            "value": 2.5,
+            "frequency": 10000,
+            "offset": 2.5
+          },
+          {
+            "id": "RB1",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "Q1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 5
+          },
+          {
+            "id": "VMO",
+            "type": "voltmeter"
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RB1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "Q1",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VMO",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.0003,
+          "step": 1.5e-07
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "RB1": {
+          "x": 130,
+          "y": 180
+        },
+        "Q1": {
+          "x": 280,
+          "y": 180
+        },
+        "RC1": {
+          "x": 290,
+          "y": 40,
+          "rotate": 90
+        },
+        "VCC": {
+          "x": 480,
+          "y": 150,
+          "rotate": 90
+        },
+        "VMO": {
+          "x": 390,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 200,
+          "y": 340
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(VIN)",
+        "ch2": "V(VMO)"
+      }
+    },
+    {
+      "id": "schmitt",
+      "title": "Schmitt trigger",
+      "steps": [
+        "VIN is a 0 to 5 V triangle wave. Run it, then tick X-Y to see the transfer characteristic.",
+        "Read the two input voltages at which the output switches: they differ (hysteresis).",
+        "The manual gives VB2 = Vc × R3 / (RC1 + R2 + R3). It ignores the current T2 draws, so the threshold you read is lower.",
+        "For step 5.3.3, change VIN to a sine of 3.5 V peak, 1 kHz, with no offset, and read the output pulse width."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "triangle",
+            "value": 2.5,
+            "frequency": 100,
+            "offset": 2.5
+          },
+          {
+            "id": "T1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "T2",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "RC2",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "RE",
+            "type": "resistor",
+            "value": 220
+          },
+          {
+            "id": "VC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "VC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "T1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "T1",
+              "terminal": "e"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RE",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.02,
+          "step": 1e-05
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 200,
+          "rotate": 90
+        },
+        "T1": {
+          "x": 160,
+          "y": 170
+        },
+        "RC1": {
+          "x": 170,
+          "y": 40,
+          "rotate": 90
+        },
+        "R2": {
+          "x": 270,
+          "y": 90
+        },
+        "T2": {
+          "x": 390,
+          "y": 170
+        },
+        "RC2": {
+          "x": 400,
+          "y": 40,
+          "rotate": 90
+        },
+        "R3": {
+          "x": 330,
+          "y": 310,
+          "rotate": 90
+        },
+        "RE": {
+          "x": 210,
+          "y": 310,
+          "rotate": 90
+        },
+        "VC": {
+          "x": 600,
+          "y": 150,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 100,
+          "y": 440
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(VIN)",
+        "ch2": "V(T2 CE)"
+      }
+    },
+    {
+      "id": "monostable",
+      "title": "Monostable multivibrator",
+      "steps": [
+        "A falling edge of VIN makes a short negative pulse at the base of T1, which starts one output pulse.",
+        "Read the pulse width on the collector of T2. The manual gives about 0.7 × RB1 × C.",
+        "D1 is a 1N4001, the only diode modelled; the manual does not name its diode."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "VIN",
+            "type": "square",
+            "value": 6,
+            "frequency": 1000,
+            "offset": 6
+          },
+          {
+            "id": "CX",
+            "type": "capacitor",
+            "value": 1e-10
+          },
+          {
+            "id": "RX",
+            "type": "resistor",
+            "value": 8200
+          },
+          {
+            "id": "D1",
+            "type": "diode",
+            "model": "1N4001"
+          },
+          {
+            "id": "RB1",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "T1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R2",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 4.7e-08
+          },
+          {
+            "id": "T2",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "R3",
+            "type": "resistor",
+            "value": 2200
+          },
+          {
+            "id": "RC2",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "VCC",
+            "type": "vsource",
+            "value": 12
+          },
+          {
+            "id": "VE",
+            "type": "vsource",
+            "value": -5
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VIN",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "CX",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CX",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RX",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "CX",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "D1",
+              "terminal": "k"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "D1",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "R2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "R3",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "R3",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "VE",
+              "terminal": "+"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VIN",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "RX",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VE",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.003,
+          "step": 1.5e-06
+        }
+      },
+      "layout": {
+        "VIN": {
+          "x": 0,
+          "y": 260,
+          "rotate": 90
+        },
+        "CX": {
+          "x": 90,
+          "y": 200
+        },
+        "RX": {
+          "x": 170,
+          "y": 270,
+          "rotate": 90
+        },
+        "D1": {
+          "x": 190,
+          "y": 200,
+          "rotate": 180
+        },
+        "RB1": {
+          "x": 280,
+          "y": 40,
+          "rotate": 90
+        },
+        "RC1": {
+          "x": 390,
+          "y": 40,
+          "rotate": 90
+        },
+        "T1": {
+          "x": 340,
+          "y": 180
+        },
+        "R2": {
+          "x": 460,
+          "y": 150
+        },
+        "C1": {
+          "x": 480,
+          "y": 80
+        },
+        "T2": {
+          "x": 590,
+          "y": 180
+        },
+        "R3": {
+          "x": 560,
+          "y": 300,
+          "rotate": 90
+        },
+        "RC2": {
+          "x": 600,
+          "y": 40,
+          "rotate": 90
+        },
+        "VCC": {
+          "x": 780,
+          "y": 150,
+          "rotate": 90
+        },
+        "VE": {
+          "x": 780,
+          "y": 300,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 300,
+          "y": 440
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(VIN)",
+        "ch2": "V(T2 CE)"
+      }
+    },
+    {
+      "id": "astable-fast",
+      "title": "Astable: C1 and C2",
+      "steps": [
+        "C1 = 47 nF and C2 = 10 nF. Measure t1 and t2 and sketch the base and collector voltages.",
+        "The supply switches on at t = 0, which starts the oscillation.",
+        "A real BC107 breaks down when its base is pulled more than about 6 V below the emitter; the model does not, so a board at 12 V may show shorter periods."
+      ],
+      "circuit": {
+        "parts": [
+          {
+            "id": "RC1",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "RB1",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "RB2",
+            "type": "resistor",
+            "value": 10000
+          },
+          {
+            "id": "RC2",
+            "type": "resistor",
+            "value": 1000
+          },
+          {
+            "id": "C1",
+            "type": "capacitor",
+            "value": 4.7e-08
+          },
+          {
+            "id": "C2",
+            "type": "capacitor",
+            "value": 1e-08
+          },
+          {
+            "id": "T1",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "T2",
+            "type": "bjt",
+            "model": "BC107"
+          },
+          {
+            "id": "VCC",
+            "type": "step",
+            "value": 12,
+            "initial": 0
+          },
+          {
+            "id": "GND",
+            "type": "ground"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RB2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "VCC",
+              "terminal": "+"
+            },
+            "to": {
+              "part": "RC2",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C1",
+              "terminal": "a"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "RB2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C1",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "c"
+            }
+          },
+          {
+            "from": {
+              "part": "RC2",
+              "terminal": "b"
+            },
+            "to": {
+              "part": "C2",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "RB1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "C2",
+              "terminal": "a"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "b"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "T1",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "T2",
+              "terminal": "e"
+            }
+          },
+          {
+            "from": {
+              "part": "GND",
+              "terminal": "gnd"
+            },
+            "to": {
+              "part": "VCC",
+              "terminal": "-"
+            }
+          }
+        ],
+        "analysis": {
+          "type": "tran",
+          "stop": 0.002,
+          "step": 1e-06
+        }
+      },
+      "layout": {
+        "RC1": {
+          "x": 100,
+          "y": 40,
+          "rotate": 90
+        },
+        "RB1": {
+          "x": 230,
+          "y": 40,
+          "rotate": 90
+        },
+        "RB2": {
+          "x": 390,
+          "y": 40,
+          "rotate": 90
+        },
+        "RC2": {
+          "x": 520,
+          "y": 40,
+          "rotate": 90
+        },
+        "C1": {
+          "x": 130,
+          "y": 150
+        },
+        "C2": {
+          "x": 430,
+          "y": 150
+        },
+        "T1": {
+          "x": 90,
+          "y": 260
+        },
+        "T2": {
+          "x": 510,
+          "y": 260
+        },
+        "VCC": {
+          "x": 700,
+          "y": 180,
+          "rotate": 90
+        },
+        "GND": {
+          "x": 300,
+          "y": 420
+        }
+      },
+      "expected": [],
+      "plot": {
+        "ch1": "V(T1 CE)",
+        "ch2": "V(T1 BE)"
+      }
+    }
+  ]
+}

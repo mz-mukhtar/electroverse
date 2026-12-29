@@ -24,7 +24,7 @@ function ExpectedTable({ setup }: { setup: Setup }) {
   };
   return (
     <table>
-      <caption>Expected readings (hand calculations)</caption>
+      <caption>Expected readings (calculated)</caption>
       <thead>
         <tr><th>Reading</th><th>Setting</th><th>Expected</th></tr>
       </thead>
@@ -44,7 +44,7 @@ function ExpectedTable({ setup }: { setup: Setup }) {
   );
 }
 
-function ExperimentView({ experiment }: { experiment: Experiment }) {
+export function ExperimentView({ experiment }: { experiment: Experiment }) {
   const [index, setIndex] = useState(0);
   const setup = experiment.setups[index];
   return (
