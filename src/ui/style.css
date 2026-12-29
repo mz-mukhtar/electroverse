@@ -69,14 +69,33 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
 .topbar nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--action); }
 .topbar .end { margin-left: auto; }
 @media (max-width: 40rem) { .topbar { padding: 0.6rem 1rem; } }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.8rem; padding: 0; list-style: none; counter-reset: step; }
-.steps li { display: grid; gap: 0.3rem; align-content: start; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.8rem; }
-.steps li strong::before { counter-increment: step; content: counter(step) ". "; color: var(--action); }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.8rem; padding: 0; list-style: none; }
-.cards li { display: grid; }
-.card { display: grid; gap: 0.4rem; align-content: start; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.9rem; color: var(--ink); text-decoration: none; }
-.card:hover, .card:focus-visible { border-color: var(--action); }
-.card .start { justify-self: start; font-size: 0.75rem; font-weight: 700; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 0 0.6rem; }
+/* Lab rows on Home and Labs: the whole row is the link. */
+.lablist { display: grid; grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr)); column-gap: 2.5rem; list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.labrow { display: flex; align-items: center; gap: 1.25rem; height: 100%; box-sizing: border-box; padding: 1.1rem 0.5rem; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.labrow:hover, .rows a:hover { background: var(--pad); color: var(--ink); text-decoration: none; }
+.labrow svg { flex: none; fill: none; stroke: var(--ink); stroke-width: 2.4; }
+.labrow .what { flex: 1; min-width: 0; }
+.labrow strong { display: block; font-size: 1.25rem; }
+.labrow .what span { color: var(--muted); }
+.labrow em { margin-left: 0.6rem; font-style: normal; font-weight: 700; color: var(--action); white-space: nowrap; }
+.labrow .count { color: var(--muted); white-space: nowrap; }
+@media (max-width: 36rem) { .lablist { grid-template-columns: minmax(0, 1fr); } .labrow .count { display: none; } }
+/* The numbered experiments of one lab. */
+main.lab, main.labs { max-width: 62.5rem; padding: 2.5rem 3rem 3.5rem; margin: 0 auto; }
+main.lab h1, main.labs h1 { margin: 0.75rem 0 0.4rem; font-size: 2.75rem; font-weight: 700; }
+.back { font-weight: 600; }
+.lede { margin: 0 0 1.75rem; font-size: 1.1875rem; color: var(--muted); }
+.rows { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.rows li { border-bottom: 1px solid var(--rule); }
+.rows a { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.1rem 0.6rem; color: var(--ink); }
+.rows .code { min-width: 3.5rem; font-size: 1.5rem; font-weight: 700; color: var(--lead); white-space: nowrap; }
+.rows .what { flex: 1 1 20rem; }
+.rows strong { display: block; font-size: 1.3125rem; font-weight: 600; }
+.rows .what span { color: var(--muted); }
+.rows .go { font-weight: 600; color: var(--action); }
+main.home { max-width: 73rem; margin: 0 auto; padding: 0 3rem; }
+main.home footer, main.lab footer, main.labs footer { border-top: 1px solid var(--rule); padding: 1.4rem 0; }
+@media (max-width: 40rem) { main.home, main.lab, main.labs { padding-left: 1rem; padding-right: 1rem; } }
 .planned { margin-top: 2rem; }
 .planned summary { cursor: pointer; font-weight: 700; }
 /* React Flow declares "light dark" for itself, which would follow the computer's theme. */
@@ -95,12 +114,7 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
   .exbar { flex-wrap: wrap; height: auto; padding: 0.6rem 1rem; gap: 0.6rem; }
   .exbar h1 { order: 5; flex-basis: 100%; white-space: normal; font-size: 1.2rem; }
 }
-.manual { max-width: 46rem; }
-.manual li { margin-bottom: 0.4rem; }
 .pager { justify-content: space-between; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 0.8rem; }
-.draft { display: inline-block; font-weight: 700; color: var(--warning); border: 1px solid var(--warning); border-radius: 4px; padding: 0.2rem 0.6rem; background: var(--surface); }
-.manual .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
-.manual table { display: block; overflow-x: auto; }
 .drawing { margin: 0.8rem 0; }
 .drawing figcaption { font-weight: 700; margin-bottom: 0.3rem; }
 .drawing .canvas { height: 22rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
@@ -116,3 +130,7 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
 .react-flow__controls { box-shadow: none; border: 1px solid var(--line); }
 main.bench { max-width: none; margin: 0; padding: 0; }
 main.bench[hidden] { display: none; }
+main.read { max-width: 71.875rem; margin: 0 auto; padding: 2.5rem 3rem 3.5rem; }
+@media (max-width: 40rem) { main.read { padding: 1.5rem 1rem; } }
+/* A manual is read on white. */
+body:has(main.read) { background: var(--surface); }

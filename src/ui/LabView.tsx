@@ -79,10 +79,10 @@ export function ExperimentView({ experiment, extra }: { experiment: Experiment; 
 }
 
 /** The page written for an experiment, with the lab's own drawing under Circuit. */
-export function WrittenManual({ lab, id, circuit }: { lab: string; id: string; circuit: ReactNode }) {
+export function WrittenManual({ lab, id, circuit, note }: { lab: string; id: string; circuit: ReactNode; note?: ReactNode }) {
   return (
     <Suspense fallback={<p>Loading the manual…</p>}>
-      <ContentManual content={CONTENT[id]} circuit={circuit} start={hrefOf(lab, id, "experiment")} />
+      <ContentManual content={CONTENT[id]} circuit={circuit} note={note} start={hrefOf(lab, id, "experiment")} />
     </Suspense>
   );
 }
@@ -90,11 +90,12 @@ export function WrittenManual({ lab, id, circuit }: { lab: string; id: string; c
 export function ExperimentContent({ lab, experiment, tab }: { lab: string; experiment: Experiment; tab: ViewTab }) {
   return (
     <>
-      {tab === "manual" && experiment.note && <Note text={experiment.note} />}
+      {/* A written page puts the note in its column. */}
+      {tab === "manual" && !CONTENT[experiment.id] && experiment.note && <Note text={experiment.note} />}
       {tab !== "manual" ? (
         <ExperimentView experiment={experiment} />
       ) : CONTENT[experiment.id] ? (
-        <WrittenManual lab={lab} id={experiment.id}
+        <WrittenManual lab={lab} id={experiment.id} note={experiment.note && <Note text={experiment.note} />}
                        circuit={drawn(experiment, CONTENT[experiment.id]).map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
       ) : (
         <Manual aim={experiment.objective} source={experiment.source}

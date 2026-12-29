@@ -49,11 +49,25 @@ it("has Home, Labs and About in the top bar", () => {
   expect(html).toContain('<a href="#/labs" aria-current="page">Labs</a>');
 });
 
-it("has the steps, the divider button and every lab on the home page", () => {
+describe("home page", () => {
   const html = renderToStaticMarkup(createElement(Home));
-  for (const step of ["Read", "Predict", "Experiment", "Check"]) expect(html).toContain(`<strong>${step}</strong>`);
-  expect(html).toContain('href="#/labs/divider/voltage-divider">Open the voltage divider</a>');
-  for (const lab of LABS) expect(html).toContain(`class="card" href="#/labs/${lab.id}"`);
+
+  it("has the steps, both ways in and every lab but the divider it already shows", () => {
+    for (const step of ["Read", "Predict", "Experiment", "Check"]) expect(html).toContain(`<h3>${step}</h3>`);
+    expect(html).toContain('href="#/labs/divider/voltage-divider/experiment">Start your first experiment</a>');
+    expect(html).toContain('href="#/labs">Browse all labs</a>');
+    for (const lab of LABS.filter((l) => l.id !== "divider")) expect(html).toContain(`class="labrow" href="#/labs/${lab.id}"`);
+  });
+
+  it("counts the experiments from the catalogue", () => {
+    expect(html).toContain(`Its ${CATALOGUE.reduce((n, g) => n + available(g).length, 0)} experiments`);
+  });
+
+  it("shows the divider with no reading of its own before the simulator answers", () => {
+    expect(html).toContain("Resistance of R2");
+    expect(html).toContain("The simulator reads …");
+    expect(html).not.toContain("2.500");
+  });
 });
 
 describe("labs page", () => {
@@ -109,7 +123,7 @@ describe("experiment pages", () => {
     expect(html).toContain('href="#/" aria-label="ElectroVerse home"');
     expect(html).toContain(`href="#/labs/${lab}" title="Back to the lab"`);
     // A written page loads on demand; the others show their aim and steps at once.
-    expect(html).toContain(CONTENT[id] ? "Loading the manual" : "Start the experiment");
+    expect(html).toContain(CONTENT[id] ? "Loading the manual" : "Go to the experiment");
     expect(html).not.toContain("Expected readings");
   });
 

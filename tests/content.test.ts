@@ -25,8 +25,8 @@ describe("manual pages", () => {
     const displayed = body.split("\n").filter((line) => line.trim() === "$$").length / 2;
     expect(html.split('class="katex-display"').length - 1).toBe(displayed);
     // The drawing comes under Circuit, before the next heading.
-    expect(html.indexOf('id="drawn"')).toBeGreaterThan(html.indexOf("<h2>Circuit</h2>"));
-    expect(html.indexOf('id="drawn"')).toBeLessThan(html.indexOf("<h2>Apparatus</h2>"));
+    expect(html.indexOf('id="drawn"')).toBeGreaterThan(html.indexOf(">Circuit</h2>"));
+    expect(html.indexOf('id="drawn"')).toBeLessThan(html.indexOf(">Apparatus</h2>"));
   });
 
   it("is marked as a draft unless the file says it was reviewed", () => {

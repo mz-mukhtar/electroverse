@@ -1,5 +1,5 @@
 import { CATALOGUE } from "./catalogue";
-import { LabCards } from "./LabCards";
+import { LabList } from "./LabList";
 import { hrefOf } from "./links";
 
 export function LabsPage({ preview }: { preview: boolean }) {
@@ -7,7 +7,7 @@ export function LabsPage({ preview }: { preview: boolean }) {
   return (
     <>
       <h1>Labs</h1>
-      <LabCards />
+      <LabList withDivider />
       <details className="planned">
         <summary>Planned ({coming.length})</summary>
         <ul className="list">

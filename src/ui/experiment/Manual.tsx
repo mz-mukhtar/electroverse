@@ -1,3 +1,5 @@
+import { Reading } from "./Reading";
+
 export interface Section {
   title?: string;
   steps: string[];
@@ -8,7 +10,7 @@ export function Manual({ aim, source, about, sections, start }: {
   aim?: string; source?: string; about?: string; sections: Section[]; start: string;
 }) {
   return (
-    <article className="manual">
+    <Reading sections={[]}>
       {aim && (
         <>
           <h2>Aim</h2>
@@ -25,7 +27,7 @@ export function Manual({ aim, source, about, sections, start }: {
         </section>
       ))}
       <p>Before you run anything, write down what you expect the meters to read.</p>
-      <p><a className="button" href={start}>Start the experiment</a></p>
-    </article>
+      <p><a className="button" href={start}>Go to the experiment</a></p>
+    </Reading>
   );
 }

@@ -1,0 +1,43 @@
+/* The home page (design/home.mockup.html). */
+.hero { display: flex; flex-wrap: wrap; align-items: center; gap: 3.5rem; padding: 4rem 0 3.5rem; }
+.pitch { flex: 1 1 26rem; min-width: 0; display: flex; flex-direction: column; gap: 1.4rem; }
+.pitch h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 3.875rem); line-height: 1.04; font-weight: 700; letter-spacing: -0.01em; }
+.pitch p { margin: 0; max-width: 32.5rem; font-family: var(--serif); font-size: 1.25rem; line-height: 1.55; color: var(--intro); }
+.pitch .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding-top: 0.4rem; }
+.pitch .more { padding: 0.9rem 0.5rem; font-size: 1.125rem; font-weight: 600; }
+
+.demo { flex: 1 1 35rem; min-width: 0; border: 1.5px solid var(--pad-line); border-radius: 6px; padding: 1.1rem 1.4rem 1.25rem; background-color: var(--pad); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
+.demo .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 1rem; }
+.demo .head strong { font-size: 1.125rem; }
+.demo .head span { font-size: 0.9375rem; color: var(--pad-text); }
+.demo > svg { width: 100%; height: auto; display: block; }
+.demo .wires { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.demo .wires rect, .demo .wires circle { fill: var(--surface); }
+.demo .wires .lead { stroke: var(--lead); }
+.demo .wires rect.changing { stroke: var(--action); }
+.demo .dots, .demo .words { fill: var(--ink); font-size: 17px; }
+.demo .words .big { font-size: 20px; font-weight: 600; }
+.demo .words .changing { fill: var(--action); font-weight: 600; }
+.demo .pill { fill: var(--ink); }
+.demo .value { fill: var(--surface); font-size: 20px; font-weight: 600; }
+.demo label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9375rem; font-weight: 600; }
+.demo input { width: 100%; height: 1.75rem; border: 0; background: transparent; }
+.demo .working { margin: 0; padding-top: 0.4rem; font-family: var(--serif); font-size: 1.0625rem; }
+
+main.home h2 { font-size: 1.875rem; margin: 0 0 1.5rem; }
+main.home > section + section { padding-bottom: 3.5rem; }
+/* The four steps sit on one wire. */
+.wire { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; list-style: none; margin: 0; padding: 0; }
+.wire::before { content: ""; position: absolute; left: 0; right: 0; top: 1.2rem; height: 3px; background: var(--ink); }
+.wire li { position: relative; }
+.wire span { display: flex; align-items: center; justify-content: center; width: 2.375rem; height: 2.375rem; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 50%; background: var(--surface); font-weight: 700; }
+.wire h3 { margin: 0.9rem 0 0.4rem; font-size: 1.25rem; }
+.wire p { margin: 0; color: var(--muted); line-height: 1.5; }
+@media (max-width: 50rem) {
+  .wire { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wire::before { display: none; }
+}
+@media (max-width: 40rem) {
+  .hero { padding: 2rem 0; }
+  .demo { flex-basis: 100%; padding: 0.8rem; }
+}

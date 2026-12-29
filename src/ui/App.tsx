@@ -48,7 +48,7 @@ export function App() {
   return (
     <>
       <TopBar page={route.page} />
-      <main>
+      <main className={route.page}>
         {content()}
         <footer>Device models are generic and nothing was measured on hardware.</footer>
       </main>

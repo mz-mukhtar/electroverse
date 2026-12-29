@@ -51,7 +51,7 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
       </header>
       {entry.coming && <p className="error preview">Preview of an experiment that is not ready: {entry.coming}</p>}
       {tab === "manual" && (
-        <main>
+        <main className="read">
           <View selected={experiment} tab="manual" />
           <nav className="pager" aria-label="Previous and next experiment">
             {previous ? <a href={hrefOf(lab.id, previous.id)}>← Previous: {previous.title}</a> : <span />}
