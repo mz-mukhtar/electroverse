@@ -1824,7 +1824,7 @@
           "set": {
             "Rf": 10000
           },
-          "mismatch": "the simulation does not agree."
+          "mismatch": "cause: calculation. The formula assumes an instant op-amp; the 741's slew rate slows it at this frequency."
         }
       ],
       "plot": {

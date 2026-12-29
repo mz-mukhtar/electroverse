@@ -4,7 +4,7 @@
   "title": "II-6: Transistor as an amplifier (h-parameters)",
   "objective": "Find h-parameters and the input and output resistance, voltage gain and current gain.",
   "source": "Lab II, Experiment 6, figures 2 and 6",
-  "coming": "The bias resistor needed for 2 mA differs from the hand calculations.",
+  "coming": "Three hand values in part 1 use a different transistor gain.",
   "setups": [
     {
       "id": "part1",
@@ -354,8 +354,7 @@
           },
           "value": 0.0031,
           "unit": "A",
-          "tolerance": 0.00031,
-          "mismatch": "the simulation does not agree."
+          "tolerance": 0.00031
         },
         {
           "label": "Rv for IC = 2 mA",
@@ -376,8 +375,7 @@
               "quantity": "current",
               "value": 0.002
             }
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "es for eo = 0.2 Vpp",
@@ -409,7 +407,8 @@
               "quantity": "current",
               "value": 0.002
             }
-          }
+          },
+          "mismatch": "cause: calculation. This column was worked with hfe = 300, although the section gives 260 for the bias."
         },
         {
           "label": "ei for eo = 0.2 Vpp",
@@ -473,7 +472,8 @@
               "quantity": "current",
               "value": 0.002
             }
-          }
+          },
+          "mismatch": "cause: calculation. This column was worked with hfe = 300, although the section gives 260 for the bias."
         },
         {
           "label": "ei for eo = 0.3 Vpp",
@@ -537,7 +537,8 @@
               "quantity": "current",
               "value": 0.002
             }
-          }
+          },
+          "mismatch": "cause: calculation. This column was worked with hfe = 300, although the section gives 260 for the bias."
         },
         {
           "label": "ei for eo = 0.4 Vpp",
@@ -602,7 +603,7 @@
           {
             "id": "Q1",
             "type": "bjt",
-            "model": "BC107"
+            "model": "BC107-300"
           },
           {
             "id": "R1",
@@ -1044,7 +1045,7 @@
           {
             "id": "Q1",
             "type": "bjt",
-            "model": "BC107"
+            "model": "BC107-300"
           },
           {
             "id": "R1",
@@ -1508,7 +1509,7 @@
           {
             "id": "Q1",
             "type": "bjt",
-            "model": "BC107"
+            "model": "BC107-300"
           },
           {
             "id": "R1",

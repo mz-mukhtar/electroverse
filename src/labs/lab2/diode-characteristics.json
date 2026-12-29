@@ -4,7 +4,6 @@
   "title": "II-2: Diode and zener characteristics",
   "objective": "Measure the characteristics of a 1N4001 and observe a zener diode on the oscilloscope.",
   "source": "Lab II, Experiment 2, figures 5 and 7",
-  "coming": "Some diode and zener readings differ from the hand calculations.",
   "setups": [
     {
       "id": "forward",
@@ -187,8 +186,7 @@
           "tolerance": 0.0005,
           "set": {
             "V1": 0.81
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Forward voltage at 2 mA",
@@ -214,8 +212,7 @@
           "tolerance": 0.0005,
           "set": {
             "V1": 1.04
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Forward voltage at 4 mA",
@@ -228,8 +225,7 @@
           "tolerance": 0.065,
           "set": {
             "V1": 1.04
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Forward current (hand: 10 mA)",
@@ -568,8 +564,7 @@
           "tolerance": 1.4e-09,
           "set": {
             "V1": 2
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Reverse current",
@@ -582,8 +577,7 @@
           "tolerance": 1.4e-09,
           "set": {
             "V1": 4
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Reverse current",
@@ -596,8 +590,7 @@
           "tolerance": 1.4e-09,
           "set": {
             "V1": 6
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Reverse current",
@@ -610,8 +603,7 @@
           "tolerance": 1.4e-09,
           "set": {
             "V1": 8
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Reverse current",
@@ -624,8 +616,7 @@
           "tolerance": 1.4e-09,
           "set": {
             "V1": 10
-          },
-          "mismatch": "the simulation does not agree."
+          }
         }
       ]
     },
@@ -872,8 +863,7 @@
           "tolerance": 0.296,
           "set": {
             "VS": 5.657
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Peak forward current, 4 Vrms",
@@ -887,8 +877,7 @@
           "tolerance": 0.0367,
           "set": {
             "VS": 5.657
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Peak breakdown current, 4 Vrms",
@@ -930,8 +919,7 @@
           "tolerance": 0.451,
           "set": {
             "VS": 8.485
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Peak forward current, 6 Vrms",
@@ -945,8 +933,7 @@
           "tolerance": 0.0623,
           "set": {
             "VS": 8.485
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "Peak breakdown current, 6 Vrms",
@@ -960,8 +947,7 @@
           "tolerance": 0.0005,
           "set": {
             "VS": 8.485
-          },
-          "mismatch": "the simulation does not agree."
+          }
         }
       ],
       "plot": {
@@ -1197,8 +1183,7 @@
           "tolerance": 0.123,
           "set": {
             "VS": 5.657
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "VE maximum, 4 Vrms",
@@ -1254,8 +1239,7 @@
           "tolerance": 0.161,
           "set": {
             "VS": 8.485
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "VE maximum, 6 Vrms",
@@ -1297,8 +1281,7 @@
           "tolerance": 0.0106,
           "set": {
             "VS": 8.485
-          },
-          "mismatch": "the simulation does not agree."
+          }
         }
       ],
       "plot": {

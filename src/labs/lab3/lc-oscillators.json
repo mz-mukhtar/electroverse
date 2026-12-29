@@ -4,7 +4,7 @@
   "title": "III-6: LC oscillators",
   "objective": "Study Colpitts and Hartley oscillators.",
   "source": "Lab III, Experiment 6, figures 2 to 4",
-  "coming": "Two Hartley frequencies differ from the ideal LC formula.",
+  "coming": "The Hartley oscillator does not settle to a steady frequency.",
   "setups": [
     {
       "id": "dc",
@@ -1867,7 +1867,7 @@
             "R1": 120000,
             "R2": 39000
           },
-          "mismatch": "the simulation does not agree."
+          "mismatch": "cause: circuit and formula. RE is fully bypassed (the manual adjusts it), so the oscillation comes in bursts; the formula also leaves out loading on the tank."
         }
       ],
       "plot": {
@@ -2576,7 +2576,7 @@
             "R1": 120000,
             "R2": 39000
           },
-          "mismatch": "the simulation does not agree."
+          "mismatch": "cause: circuit and formula. RE is fully bypassed (the manual adjusts it), so the oscillation comes in bursts; the formula also leaves out loading on the tank."
         }
       ],
       "plot": {

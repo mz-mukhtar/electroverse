@@ -38,8 +38,8 @@ export interface Expected {
   unit?: "V" | "A" | "Ω" | "Hz" | "s" | "°" | "";
   /** Half of the last digit the hand calculation shows, or 0.5% if larger. */
   tolerance?: number;
-  /** Part values that differ from the circuit as it opens. */
-  set?: Record<string, number>;
+  /** Part values, or model names, that differ from the circuit as it opens. */
+  set?: Record<string, number | string>;
   /** Analysis to run, when it differs from the circuit's. */
   analysis?: Analysis;
   /** Set when the simulation is known to disagree with the hand value. */

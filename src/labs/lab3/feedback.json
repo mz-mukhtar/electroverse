@@ -4,7 +4,6 @@
   "title": "III-2: Feedback amplifiers",
   "objective": "Measure how negative feedback changes gain, resistance and bandwidth.",
   "source": "Lab III, Experiment 2, figures 9 and 10",
-  "coming": "Upper cut-off frequencies and the type II bias resistor differ from the hand calculations.",
   "setups": [
     {
       "id": "dc",
@@ -928,8 +927,7 @@
           },
           "value": 708000.0,
           "unit": "Hz",
-          "tolerance": 70800.0,
-          "mismatch": "the simulation does not agree."
+          "tolerance": 70800.0
         }
       ],
       "plot": {
@@ -1797,8 +1795,7 @@
           },
           "value": 12000000.0,
           "unit": "Hz",
-          "tolerance": 1200000.0,
-          "mismatch": "the simulation does not agree."
+          "tolerance": 1200000.0
         }
       ],
       "plot": {
@@ -2666,8 +2663,7 @@
           },
           "value": 1400000.0,
           "unit": "Hz",
-          "tolerance": 140000.0,
-          "mismatch": "the simulation does not agree."
+          "tolerance": 140000.0
         }
       ],
       "plot": {
@@ -3536,8 +3532,7 @@
           },
           "value": 676000.0,
           "unit": "Hz",
-          "tolerance": 67600.0,
-          "mismatch": "the simulation does not agree."
+          "tolerance": 67600.0
         }
       ],
       "plot": {
@@ -4304,8 +4299,7 @@
               "quantity": "voltage",
               "value": 5.0
             }
-          },
-          "mismatch": "the simulation does not agree."
+          }
         },
         {
           "label": "IE at VCE = 5 V",

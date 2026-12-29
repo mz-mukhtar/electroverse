@@ -9,7 +9,7 @@ import shutil
 import pytest
 from fastapi.testclient import TestClient
 
-from api.library import MODELS, ModelFileError, parse
+from api.library import MODELS, PART_MODELS, ModelFileError, parse
 from api.main import app
 
 client = TestClient(app)
@@ -34,12 +34,8 @@ def simulate(parts, nets):
 
 @needs_ngspice
 # Lab II-2 static curve, fed through 100 ohm: (E, IF, VF).
-@pytest.mark.parametrize("e, current, vf", [
-    pytest.param(0.67, 1e-3, 0.57, marks=pytest.mark.xfail(strict=True, reason=(
-        "Known mismatch: the model gives 0.52 V and 1.5 mA. The datasheet curve starts "
-        "at 10 mA, so this point is extrapolated."))),
-    (1.69, 10e-3, 0.69), (10.8, 100e-3, 0.82), (81.0, 800e-3, 0.95),
-])
+@pytest.mark.parametrize("e, current, vf", [(0.67, 1e-3, 0.57), (1.69, 10e-3, 0.69),
+                                            (10.8, 100e-3, 0.82), (81.0, 800e-3, 0.95)])
 def test_1n4001(e, current, vf):
     volts, amps = simulate(
         [part("V1", "vsource", value=e), part("R1", "resistor", value=100),
@@ -127,7 +123,8 @@ def test_lm741_saturates(v1, sign):
 
 
 def test_allowed_models_are_loaded():
-    assert set(MODELS) == {"1N4001", "ZENER6V2", "BC107", "BD237", "BD234", "LM741"}
+    assert set(PART_MODELS.values()) == set(MODELS)
+    assert {"D4001", "DZ", "QN", "Q2", "Q3", "LM741"} <= set(MODELS)
 
 
 @pytest.mark.parametrize("type_, model", [

@@ -6,7 +6,7 @@ generated here, and the only values written are validated floats.
 
 import math
 
-from .library import MODELS
+from .library import MODELS, PART_MODELS
 from .schema import SOURCES, TERMINALS, Circuit
 
 Terminal = tuple[str, str]  # (part id, terminal name)
@@ -197,8 +197,9 @@ def build_netlist(circuit: Circuit) -> tuple[str, dict[Terminal, str], dict[str,
         elif part.type in ("resistor", "capacitor", "inductor"):
             lines.append(" ".join([name, *pins, number(part.value)]))
         else:
-            lines.append(" ".join([name, *pins, part.model]))
-            models.add(part.model)
+            definition = PART_MODELS[part.model]
+            lines.append(" ".join([name, *pins, definition]))
+            models.add(definition)
     if not elements:
         raise CircuitError("The circuit has nothing to simulate")
     points = {"op": 1, "tran": 0, "ac": 0}[circuit.analysis.type]

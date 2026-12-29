@@ -26,7 +26,8 @@ export const SOURCES: PartType[] = ["vsource", "step", "sine", "square", "triang
 export const MODELS = {
   diode: ["1N4001"],
   zener: ["ZENER6V2"],
-  bjt: ["BC107", "BD237", "BD234"],
+  // The numbered BC107s differ only in current gain (260 without a number).
+  bjt: ["BC107", "BC107-160", "BC107-300", "BC107-450", "BD237", "BD234"],
   opamp: ["LM741"],
 } as const;
 

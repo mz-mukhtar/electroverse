@@ -118,7 +118,7 @@ class Zener(Model):
 class Bjt(Model):
     id: PartId
     type: Literal["bjt"]
-    model: Literal["BC107", "BD237", "BD234"]
+    model: Literal["BC107", "BC107-160", "BC107-300", "BC107-450", "BD237", "BD234"]
 
 
 class OpAmp(Model):

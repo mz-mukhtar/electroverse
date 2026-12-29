@@ -1,21 +1,30 @@
 # SPICE models
 
-Every model here was written for this project from published datasheet figures. No
-manufacturer or third-party model file was downloaded or copied, so no outside model licence
-applies. The files are part of this repository and share its terms. All are **approximate**.
+**These are generic models, not the parts in the lab.** A real 1N4001, zener or transistor,
+and especially one from another maker or batch, will read differently.
 
-Datasheets were read on 2026-12-29.
+## Diodes and transistors
 
-| Model | File | Datasheet | Taken from it | Assumed |
-|---|---|---|---|---|
-| 1N4001 | `diodes.lib` | [Vishay 88503](https://www.vishay.com/docs/88503/1n4001.pdf) | forward curve (fig. 4), 50 V rating, 5 µA maximum reverse current, junction capacitance (fig. 6) | breakdown at exactly 50 V |
-| ZENER6V2 | `diodes.lib` | [Vishay BZX55](https://www.vishay.com/docs/85604/bzx55.pdf) (BZX55C6V2) | 6.2 V, dynamic resistance limits | 6.2 V at 1 mA (the Lab II rating), capacitance |
-| BC107 | `transistors.lib` | [Central BC107](https://my.centralsemi.com/datasheets/BC107.PDF) | gain range, VBE, saturation voltage, fT, Cob | BF=290 (Lab III manual), Early voltage, CJE, resistances |
-| BD237 | `transistors.lib` | [onsemi BD237](https://www.onsemi.com/pdf/datasheet/bd237-d.pdf) | minimum gain (40 at 0.15 A), saturation voltage, fT | BF=100, IS, Early voltage, capacitances, resistances |
-| BD234 | `transistors.lib` | the same onsemi sheet | as BD237 | as BD237 |
-| LM741 | `opamps.lib` | [TI LM741](https://www.ti.com/lit/ds/symlink/lm741.pdf) | gain, input resistance and bias current, bandwidth, slew rate, supply current, output swing | 75 Ω output resistance |
+Supplied by the project owner on 2026-12-29 as the models behind the hand calculations, and
+used unchanged. Where their parameters originally came from is not recorded, and no licence
+for them has been established.
 
-The LM741 model leaves out offset voltage, current limiting, common-mode limits and noise.
-Its output current does not come from the supply pins.
+| Name in the app | Model | File | Note |
+|---|---|---|---|
+| 1N4001 | `D4001` | `diodes.lib` | |
+| ZENER6V2 | `DZ` | `diodes.lib` | 6.2 V zener |
+| BC107 | `QN` | `transistors.lib` | BF=260 |
+| BC107-160, BC107-300, BC107-450 | `QN160`, `QN300`, `QN450` | `transistors.lib` | `QN` with only BF changed, for sections of the calculations that use another gain |
+| BD237 | `Q2` | `transistors.lib` | |
+| BD234 | `Q3` | `transistors.lib` | PNP |
 
-Licences of the datasheets themselves belong to their publishers; none are stored here.
+## Op-amp
+
+| Name in the app | File | Source |
+|---|---|---|
+| LM741 | `opamps.lib` | Written for this project from the [TI LM741 datasheet](https://www.ti.com/lit/ds/symlink/lm741.pdf) (read 2026-12-29). Approximate. |
+
+The LM741 macromodel takes gain, input resistance and bias current, bandwidth, slew rate,
+supply current and output swing from the datasheet, and assumes 75 Ω output resistance. It
+leaves out offset voltage, current limiting, common-mode limits and noise, and its output
+current does not come from the supply pins.

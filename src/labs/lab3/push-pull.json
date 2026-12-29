@@ -4,7 +4,7 @@
   "title": "III-1: Complementary push-pull amplifier",
   "objective": "Study the bias, gain and crossover distortion of a push-pull amplifier.",
   "source": "Lab III, Experiment 1, figure 3",
-  "coming": "The first-stage gain differs from the hand calculations.",
+  "coming": "Some output and gain readings differ from the hand calculations.",
   "setups": [
     {
       "id": "dc",
@@ -1097,7 +1097,8 @@
           "tolerance": 0.013,
           "set": {
             "Rcd": 0.001
-          }
+          },
+          "mismatch": "cause: circuit setup. The recording starts before the 470 µF output capacitor has settled."
         },
         {
           "label": "Output peak to peak, 100 mV in, Rcd = 0 Ω",
@@ -1112,7 +1113,8 @@
           "set": {
             "Rcd": 0.001,
             "VS": 0.1
-          }
+          },
+          "mismatch": "cause: circuit setup. The recording starts before the 470 µF output capacitor has settled."
         },
         {
           "label": "Voltage between bases, Rcd = 70 Ω",
@@ -1142,7 +1144,8 @@
           "tolerance": 0.02,
           "set": {
             "Rcd": 70
-          }
+          },
+          "mismatch": "cause: circuit setup. The recording starts before the 470 µF output capacitor has settled."
         },
         {
           "label": "Output peak to peak, 100 mV in, Rcd = 70 Ω",
@@ -1240,7 +1243,7 @@
             "points": 1,
             "scale": "log"
           },
-          "mismatch": "the simulation does not agree."
+          "mismatch": "cause: calculation. “About 10” is a rough figure; gm × (R2 ∥ R3 ∥ R5) is about 12."
         }
       ],
       "plot": {

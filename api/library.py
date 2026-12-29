@@ -54,3 +54,16 @@ def load(folder: Path) -> dict[str, str]:
 
 
 MODELS = load(Path(__file__).parent / "models")
+
+# The names the browser may send, and the definition each one stands for.
+PART_MODELS = {
+    "1N4001": "D4001",
+    "ZENER6V2": "DZ",
+    "BC107": "QN",
+    "BC107-160": "QN160",
+    "BC107-300": "QN300",
+    "BC107-450": "QN450",
+    "BD237": "Q2",
+    "BD234": "Q3",
+    "LM741": "LM741",
+}

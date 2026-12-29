@@ -19,6 +19,7 @@ from collections import deque
 
 from fastapi import APIRouter, HTTPException, Request
 
+from .library import PART_MODELS
 from .netlist import CircuitError, build_netlist
 from .results import results
 from .schema import Circuit
@@ -107,10 +108,14 @@ def number(value: float) -> str:
 def netlist_text(circuit: Circuit, netlist: str, nodes: dict, elements: dict[str, str]) -> str:
     """The element and analysis lines, using the bench's names where they are plain."""
     names = {element: part if SAFE_ID.match(part) else element for part, element in elements.items()}
+    public = {definition: name for name, definition in PART_MODELS.items()}
     lines = []
     for line in netlist.splitlines()[1:]:
         first, _, rest = line.partition(" ")
         if first in names:
+            words = rest.split()
+            if words[-1] in public:
+                rest = " ".join([*words[:-1], public[words[-1]]])
             lines.append(f"{names[first]} {rest}")
         elif first in (".op", ".tran", ".ac"):
             lines.append(line)

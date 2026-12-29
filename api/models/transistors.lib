@@ -1,12 +1,16 @@
-* Approximate transistor models written for ElectroVerse from datasheet values.
-* Not manufacturer models. See SOURCES.md for what is assumed.
+* Generic models used for the hand calculations. They are not the lab's parts.
+* See SOURCES.md.
 
-* BC107 NPN: BF is the typical hfe the Lab III manual quotes; VBE about 0.62 V at 2 mA.
-.model BC107 NPN(IS=7.7e-14 BF=290 BR=4 VAF=100 IKF=0.2 RB=10 RC=1 RE=0.2
-+ CJC=10.8p CJE=11p TF=1n)
+* BC107
+.model QN NPN(IS=1.8e-14 BF=260 VAF=80 RB=10 RC=1 CJE=11p CJC=4p TF=0.6n)
 
-* BD237 NPN and BD234 PNP: a complementary pair.
-.model BD237 NPN(IS=1e-13 BF=100 BR=3 VAF=100 IKF=1 RB=5 RC=0.3 RE=0.1
-+ CJC=40p CJE=100p TF=53n)
-.model BD234 PNP(IS=1e-13 BF=100 BR=3 VAF=100 IKF=1 RB=5 RC=0.3 RE=0.1
-+ CJC=40p CJE=100p TF=53n)
+* BC107 at the other gains some sections of the calculations use: only BF differs.
+.model QN160 NPN(IS=1.8e-14 BF=160 VAF=80 RB=10 RC=1 CJE=11p CJC=4p TF=0.6n)
+.model QN300 NPN(IS=1.8e-14 BF=300 VAF=80 RB=10 RC=1 CJE=11p CJC=4p TF=0.6n)
+.model QN450 NPN(IS=1.8e-14 BF=450 VAF=80 RB=10 RC=1 CJE=11p CJC=4p TF=0.6n)
+
+* BD237
+.model Q2 NPN(IS=1e-13 BF=100 VAF=100 RB=5 RC=0.2 CJE=120p CJC=50p TF=1n)
+
+* BD234
+.model Q3 PNP(IS=1e-13 BF=100 VAF=100 RB=5 RC=0.2 CJE=120p CJC=60p TF=2n)

@@ -4,7 +4,7 @@
   "title": "II-7: Frequency response of a transistor amplifier",
   "objective": "Plot gain and phase from 10 Hz to 1 MHz with and without a capacitor from collector to base.",
   "source": "Lab II, Experiment 7, figure 3(a)",
-  "coming": "The high-frequency response differs from the hand calculations.",
+  "coming": "The high-frequency response differs from the hand formula.",
   "setups": [
     {
       "id": "without",
@@ -33,7 +33,7 @@
           {
             "id": "Q1",
             "type": "bjt",
-            "model": "BC107"
+            "model": "BC107-300"
           },
           {
             "id": "R1",
@@ -412,7 +412,7 @@
           "value": 164000.0,
           "unit": "Hz",
           "tolerance": 16400.0,
-          "mismatch": "the simulation does not agree."
+          "mismatch": "cause: calculation. The formula uses the manual's Cπ = 9 pF and 4 pF at the working voltage; the model's junction values are different."
         },
         {
           "label": "Gain (dB)",
@@ -496,8 +496,7 @@
           },
           "value": 34.0,
           "unit": "",
-          "tolerance": 0.9,
-          "mismatch": "the simulation does not agree."
+          "tolerance": 0.9
         },
         {
           "label": "Gain (dB)",
@@ -510,7 +509,7 @@
           "value": 19.6,
           "unit": "",
           "tolerance": 0.9,
-          "mismatch": "the simulation does not agree."
+          "mismatch": "cause: calculation. The formula uses the manual's Cπ = 9 pF and 4 pF at the working voltage; the model's junction values are different."
         },
         {
           "label": "Phase",
@@ -594,8 +593,7 @@
           },
           "value": 149.0,
           "unit": "°",
-          "tolerance": 10.0,
-          "mismatch": "the simulation does not agree."
+          "tolerance": 10.0
         },
         {
           "label": "Phase",
@@ -640,7 +638,7 @@
           {
             "id": "Q1",
             "type": "bjt",
-            "model": "BC107"
+            "model": "BC107-300"
           },
           {
             "id": "R1",

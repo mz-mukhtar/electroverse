@@ -271,7 +271,7 @@ def read(setup: dict, expected: dict) -> float:
     circuit = copy.deepcopy(setup["circuit"])
     parts = {p["id"]: p for p in circuit["parts"]}
     for part_id, value in expected.get("set", {}).items():
-        parts[part_id]["value"] = value
+        parts[part_id]["model" if isinstance(value, str) else "value"] = value
     setting = adjust(circuit, expected["adjust"]) if "adjust" in expected else None
     if "analysis" in expected:
         circuit["analysis"] = expected["analysis"]

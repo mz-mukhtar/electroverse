@@ -9,6 +9,7 @@ function ExpectedTable({ setup }: { setup: Setup }) {
   const setting = ({ set = {}, analysis, measure, adjust }: Expected) => {
     const values = Object.entries(set).map(([id, value]) => {
       const part = setup.circuit.parts.find((p) => p.id === id);
+      if (typeof value === "string") return `${id} = ${value}`;
       return `${id} = ${format(value, part ? PARTS[part.type].fields[0].unit : "")}`;
     });
     if (measure.at !== undefined) {
