@@ -102,12 +102,19 @@ describe("labs page", () => {
     const [before, planned] = html.split('<details class="planned">');
     expect(planned).toBeDefined();
     expect(html).not.toContain("<details class=\"planned\" open");
-    expect(before).not.toContain("Coming soon");
+    expect(count(before, "Coming soon")).toBe(1); // the card about building your own
     const coming = entries.filter((e) => e.coming);
     expect(planned).toContain(`Coming soon (${coming.length})`);
     expect(planned).toContain("<h2>Electrical Machines</h2>");
     for (const e of coming) expect(count(planned, `<span>${e.title}</span>`), e.title).toBe(1);
     expect(planned).not.toContain("<a ");
+  });
+
+  it("announces the free lab in a card that opens nothing", () => {
+    const card = /<section class="own-lab"[\s\S]*?<\/section>/.exec(html)![0];
+    expect(card.replace(/<[^>]*>/g, "").trim()).toBe(
+      "Build your own lab. Coming soon: choose any parts, build your own circuit and save it to your profile.");
+    for (const control of ["<a", "<button", "href", "tabindex"]) expect(card).not.toContain(control);
   });
 
   it("links the planned experiments only with ?preview", () => {

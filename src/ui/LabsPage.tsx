@@ -9,6 +9,15 @@ export function LabsPage({ preview }: { preview: boolean }) {
     <>
       <h1>Labs</h1>
       <LabList />
+      <section className="own-lab" aria-label="Build your own lab">
+        <svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true">
+          <rect x="4" y="4" width="48" height="28" rx="2" strokeDasharray="5 4" /><path d="M28 11v14M21 18h14" />
+        </svg>
+        <p>
+          <strong>Build your own lab.</strong> Coming soon: choose any parts, build your own circuit and save it to your
+          profile.
+        </p>
+      </section>
       <details className="planned">
         <summary>Coming soon ({planned.reduce((sum, g) => sum + g.entries.length, 0)})</summary>
         {planned.map((group) => (

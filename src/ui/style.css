@@ -78,7 +78,12 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
 .labrow .what span { color: var(--muted); }
 .labrow .count { color: var(--muted); white-space: nowrap; }
 @media (max-width: 36rem) { .lablist { grid-template-columns: minmax(0, 1fr); } .labrow .count { display: none; } }
-/* The numbered experiments of one lab. */
+/* Planned, so it is no link and has no hover. */
+.own-lab { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.5rem; padding: 1.1rem 0.5rem; border: 1.5px dashed var(--control); border-radius: 4px; color: var(--muted); }
+.own-lab svg { flex: none; fill: none; stroke: var(--muted); stroke-width: 2.4; }
+.own-lab p { margin: 0; }
+.own-lab strong { display: block; color: var(--ink); font-size: 1.25rem; }
+/* The experiments of one lab. */
 main.lab, main.labs { max-width: 62.5rem; padding: 2.5rem 3rem 3.5rem; margin: 0 auto; }
 main.lab h1, main.labs h1 { margin: 0.75rem 0 0.4rem; font-size: 2.75rem; font-weight: 700; }
 .back { font-weight: 600; }
