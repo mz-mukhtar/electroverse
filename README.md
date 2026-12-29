@@ -28,7 +28,7 @@ There is no login and no database.
 ## Run it
 
 You need [Git](https://git-scm.com/) and [Docker](https://docs.docker.com/get-docker/) with Docker Compose. The first
-build also needs an internet connection and takes a few minutes.
+build also needs an internet connection. It takes a few minutes, or longer on a slow connection.
 
 ```sh
 git clone https://github.com/mz-mukhtar/electroverse.git
@@ -44,11 +44,12 @@ To stop it:
 docker compose down
 ```
 
-**If port 8000 is busy**, choose another one. Create a file named `.env` in the project folder with this line, run
-`docker compose up -d --build` again, and open <http://localhost:8080>:
+**If port 8000 is busy**, Docker says that the port is already allocated or in use. Choose any free port, such as 8099.
+Create a file named `.env` in the project folder with this line, run `docker compose up -d --build` again, and open
+<http://localhost:8099>. If 8099 is busy too, try another number:
 
 ```
-HOST_PORT=8080
+HOST_PORT=8099
 ```
 
 The app answers only on your own computer, not on the network.
