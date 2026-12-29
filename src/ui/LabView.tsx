@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { Expected, Experiment, Setup, ViewTab } from "../core/experiment";
 import { PARTS } from "../core/parts";
 import { format } from "../core/units";
 import { Bench } from "./bench/Bench";
+import { CircuitDrawing } from "./bench/CircuitDrawing";
+import { CONTENT } from "./experiment/content";
 import { Manual } from "./experiment/Manual";
 import { hrefOf } from "./links";
+
+// Markdown and the formula fonts are only downloaded for a written manual page.
+const ContentManual = lazy(() => import("./experiment/ContentManual"));
 
 export function ExpectedTable({ setup }: { setup: Setup }) {
   if (!setup.expected.length) return <p>This circuit has no calculated readings.</p>;
@@ -69,12 +74,17 @@ export function ExperimentContent({ lab, experiment, tab }: { lab: string; exper
   return (
     <>
       {experiment.note && <p className="note" role="note"><strong>Note:</strong> {experiment.note}</p>}
-      {tab === "manual" ? (
+      {tab !== "manual" ? (
+        <ExperimentView experiment={experiment} />
+      ) : CONTENT[experiment.id] ? (
+        <Suspense fallback={<p>Loading the manual…</p>}>
+          <ContentManual content={CONTENT[experiment.id]} start={hrefOf(lab, experiment.id, "experiment")}
+                         circuit={experiment.setups.map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
+        </Suspense>
+      ) : (
         <Manual aim={experiment.objective} source={experiment.source}
                 sections={experiment.setups.map((s) => ({ title: s.title, steps: s.steps }))}
                 start={hrefOf(lab, experiment.id, "experiment")} />
-      ) : (
-        <ExperimentView experiment={experiment} />
       )}
     </>
   );

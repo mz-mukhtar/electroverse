@@ -38,7 +38,8 @@ export function About() {
       <p>
         DigitalJS brings with it <a href="https://github.com/clientIO/joint">JointJS</a> (MPL-2.0),{" "}
         <a href="https://github.com/kieler/elkjs">elkjs</a> (EPL-2.0) and jQuery with jQuery UI (MIT). The app also
-        uses React (MIT).
+        uses React (MIT), and for the manual pages react-markdown, remark-math,
+        remark-gfm and rehype-katex with <a href="https://katex.org/">KaTeX</a> (all MIT).
       </p>
     </article>
   );

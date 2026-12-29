@@ -16,3 +16,7 @@ it("says the models are generic and nothing was measured", () => {
   expect(page).toContain("The device models are generic.");
   expect(page).toContain("Nothing was measured on hardware.");
 });
+
+it("credits what draws the manual pages", () => {
+  for (const text of ["react-markdown", "remark-math", "rehype-katex", "KaTeX"]) expect(page).toContain(text);
+});

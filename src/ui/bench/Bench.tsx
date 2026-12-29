@@ -5,7 +5,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { reading, toCircuit } from "../../core/bench";
-import { MODELS, terminalKey, type Analysis, type Circuit, type Part, type PartType, type SimulationResult } from "../../core/circuit";
+import { MODELS, type Analysis, type Circuit, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import { simulate } from "../../core/simulate";
 import { fieldValue, newPart, PARTS } from "../../core/parts";
@@ -13,6 +13,7 @@ import { FrequencyResponse, Oscilloscope } from "../plots/Plots";
 import { Layout, SidePanel } from "../experiment/Layout";
 import { AnalysisSelect, AnalysisSettings } from "./AnalysisControls";
 import { Explain } from "./Explain";
+import { startEdges, startNodes } from "./flow";
 import "./bench.css";
 import { PartNode, ResultContext, type PartNodeType } from "./PartNode";
 import { ValueInput } from "./ValueInput";
@@ -37,21 +38,6 @@ export interface BenchProps {
   /** The expected readings, or what to show before the first run. */
   expected: ReactNode;
 }
-
-const startNodes = ({ circuit, layout }: Setup): PartNodeType[] =>
-  circuit.parts.map((part, i) => {
-    const { x, y, rotate = 0 } = layout[part.id] ?? { x: i * 110, y: 0 };
-    return { id: part.id, type: "part", position: { x, y }, data: { part, rotate } };
-  });
-
-const startEdges = ({ circuit }: Setup): Edge[] =>
-  circuit.wires.map(({ from, to }) => ({
-    id: `${terminalKey(from)}--${terminalKey(to)}`,
-    source: from.part,
-    sourceHandle: from.terminal,
-    target: to.part,
-    targetHandle: to.terminal,
-  }));
 
 function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, onReset }: BenchProps & { onReset: () => void }) {
   const [nodes, setNodes, onNodesChange] = useNodesState(startNodes(setup));

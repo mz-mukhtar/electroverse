@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { available, CATALOGUE, LABS } from "../src/ui/catalogue";
+import { CONTENT } from "../src/ui/experiment/content";
 import { ExperimentPage } from "../src/ui/experiment/ExperimentPage";
 import { Home } from "../src/ui/Home";
 import { LabPage } from "../src/ui/LabPage";
@@ -106,7 +107,8 @@ describe("experiment pages", () => {
     expect(html).toContain(`href="#/labs/${lab}/${id}/experiment">Experiment</a>`);
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toContain("Back to the lab");
-    expect(html).toContain("Start the experiment");
+    // A written page loads on demand; the others show their aim and steps at once.
+    expect(html).toContain(CONTENT[id] ? "Loading the manual" : "Start the experiment");
     expect(html).not.toContain("Expected readings");
   });
 

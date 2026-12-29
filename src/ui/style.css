@@ -61,3 +61,11 @@ main.wide { max-width: 90rem; }
 .manual { max-width: 46rem; }
 .manual li { margin-bottom: 0.4rem; }
 .pager { justify-content: space-between; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 0.8rem; }
+.draft { display: inline-block; font-weight: 700; color: var(--warning); border: 1px solid var(--warning); border-radius: 4px; padding: 0.2rem 0.6rem; background: var(--surface); }
+.manual .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+.manual table { display: block; overflow-x: auto; }
+.drawing { margin: 0.8rem 0; }
+.drawing figcaption { font-weight: 700; margin-bottom: 0.3rem; }
+.drawing .canvas { height: 22rem; }
+/* A drawing is for reading: no terminals to drag. */
+.drawing .react-flow__handle { width: 4px; height: 4px; }
