@@ -1,0 +1,35 @@
+FROM node:24-slim AS web
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY index.html tsconfig.json vite.config.ts ./
+COPY src ./src
+COPY tests ./tests
+RUN npm run build
+
+FROM python:3.13-slim AS base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ngspice \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY api/requirements.txt api/
+RUN pip install --no-cache-dir -r api/requirements.txt
+COPY api ./api
+
+# Runs pytest with ngspice: docker compose run --rm --build test
+FROM base AS test
+RUN pip install --no-cache-dir -r api/requirements-dev.txt
+COPY pytest.ini ./
+COPY tests ./tests
+COPY src/labs ./src/labs
+CMD ["pytest", "-p", "no:cacheprovider"]
+
+# Keep this stage last: it is the one built by default.
+FROM base AS runtime
+COPY --from=web /app/dist ./dist
+RUN useradd --system app
+USER app
+ENV PORT=8000
+EXPOSE 8000
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port \"$PORT\""]

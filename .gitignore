@@ -1,0 +1,10 @@
+manuals/
+*.zip
+*.rar
+*.bin
+.env
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/

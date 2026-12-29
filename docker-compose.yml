@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    # One container, so the built-in network is enough.
+    network_mode: bridge
+    environment:
+      PORT: 8000
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+
+  test:
+    build:
+      context: .
+      target: test
+    profiles: [test]
+    network_mode: none

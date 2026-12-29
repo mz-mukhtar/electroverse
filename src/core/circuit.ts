@@ -1,0 +1,41 @@
+// Mirrors the Pydantic models in api/models.py.
+
+export const TERMINALS = {
+  resistor: ["a", "b"],
+  vsource: ["+", "-"],
+  ground: ["gnd"],
+} as const;
+
+export type PartType = keyof typeof TERMINALS;
+
+export type Part =
+  | { id: string; type: "resistor"; value: number } // ohms
+  | { id: string; type: "vsource"; value: number } // DC volts
+  | { id: string; type: "ground" };
+
+export interface Terminal {
+  part: string;
+  terminal: (typeof TERMINALS)[PartType][number];
+}
+
+export interface Wire {
+  from: Terminal;
+  to: Terminal;
+}
+
+export type Analysis = { type: "op" }; // DC operating point
+
+export interface Circuit {
+  parts: Part[];
+  wires: Wire[];
+  analysis: Analysis;
+}
+
+export interface SimulationResult {
+  /** Voltage of each node in volts; node "0" is ground. */
+  nodes: Record<string, number>;
+  /** Voltage at each terminal, keyed by terminalKey(). */
+  terminals: Record<string, number>;
+}
+
+export const terminalKey = (t: Terminal) => `${t.part}.${t.terminal}`;
