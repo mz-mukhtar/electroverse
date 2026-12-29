@@ -139,3 +139,41 @@
 .group > h3 + .choice { margin-top: 0; }
 .gen-note { min-height: 1.4rem; }
 .film .level { fill: var(--lead); }
+
+/* Breadboard; its parts are drawn the same in the animation. */
+.board-tools { margin-bottom: 0.5rem; gap: 0.6rem 0.9rem; }
+.board-note { min-height: 2.7rem; margin: 0 0 0.3rem; font-size: 0.9375rem; line-height: 1.4; }
+.breadboard { user-select: none; border-radius: 6px; }
+.breadboard:focus { outline: none; }
+.breadboard:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.breadboard text { fill: var(--muted); font-size: 14px; }
+.breadboard .column { font-size: 12px; }
+.breadboard .base { fill: var(--pad); stroke: var(--ink); stroke-width: 2; }
+.breadboard .gap { fill: var(--rule); }
+.breadboard .rail { stroke-width: 2.5; }
+.breadboard .rail.plus { stroke: var(--lead); }
+.breadboard .rail.minus { stroke: var(--action); }
+.breadboard [data-hole] { cursor: pointer; }
+.breadboard .hole { fill: var(--ink); opacity: 0.55; }
+.breadboard [data-hole]:hover .hole { opacity: 1; }
+.breadboard .hole.on { fill: var(--focus); stroke: var(--ink); stroke-width: 1.5; opacity: 1; }
+.breadboard .hole.first { fill: var(--action); opacity: 1; }
+.breadboard .cursor { display: none; fill: none; stroke: var(--focus); stroke-width: 3; }
+.breadboard:focus-visible .cursor { display: inline; }
+.part-art { pointer-events: none; }
+.part-art.removable { pointer-events: auto; cursor: pointer; }
+.jumper { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
+.jumper.to-plus { stroke: var(--lead); }
+.jumper.to-minus { stroke: var(--ink); }
+.leg { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.resistor-body { fill: var(--resistor); stroke: var(--ink); stroke-width: 1.5; }
+.resistor-bands { stroke: var(--ink); stroke-width: 3; }
+.led { fill: var(--surface); stroke: var(--lead); stroke-width: 3; }
+.led.lit { fill: var(--focus); }
+.halo { fill: var(--focus); opacity: 0.35; }
+.breadboard .polarity, .film .polarity { fill: var(--ink); font-size: 14px; font-weight: 700; }
+.film .clip { fill: var(--control); stroke: var(--ink); stroke-width: 1.5; }
+.film .clip.chosen { fill: var(--focus); }
+.film .film-hole { fill: var(--ink); }
+.film .spring { fill: none; stroke: var(--muted); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.film .film-leg { stroke: var(--lead); stroke-width: 7; stroke-linecap: round; }

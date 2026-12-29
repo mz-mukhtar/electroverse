@@ -62,8 +62,10 @@ function Fault({ text, onReset }: { text: string; onReset: () => void }) {
 }
 
 /** A "Try it" panel: the instrument, what it is not, and its tasks. */
-export function TryIt<State>({ children, tasks, state, fault, onReset }: {
+export function TryIt<State>({ children, tasks, state, fault, onReset, hint = "Drag a knob, or select it and use the arrow keys." }: {
   children: ReactNode; tasks: Task<State>[]; state: State; fault?: string; onReset: () => void;
+  /** How to work the controls, by mouse and by keyboard. */
+  hint?: string;
 }) {
   return (
     <section className="tryit" aria-label="Try it">
@@ -72,9 +74,7 @@ export function TryIt<State>({ children, tasks, state, fault, onReset }: {
         <div className="front" inert={fault !== undefined}>{children}</div>
         {fault !== undefined && <Fault text={fault} onReset={onReset} />}
       </div>
-      <p className="illustration">
-        A teaching illustration, not a circuit simulation. Drag a knob, or select it and use the arrow keys.
-      </p>
+      <p className="illustration">A teaching illustration, not a circuit simulation. {hint}</p>
       <Tasks tasks={tasks} state={state} />
     </section>
   );

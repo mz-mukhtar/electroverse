@@ -118,7 +118,7 @@ function Panel() {
   );
 
   return (
-    <TryIt tasks={core.TASKS} state={meter} fault={fault}
+    <TryIt tasks={core.TASKS} state={meter} hint="Drag the leads, or use the menus. The dial also turns with the arrow keys." fault={fault}
            onReset={() => setMeter((m) => ({ ...m, red: { ...m.red, spot: undefined }, black: { ...m.black, spot: undefined } }))}>
       <div className="wide-drawing" data-scroll>
         <svg ref={drawing} className="meter" viewBox="0 0 880 450" role="group" aria-label="A multimeter and a test board"

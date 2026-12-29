@@ -18,6 +18,7 @@ const INSTRUMENTS: Record<string, ComponentType> = {
   multimeter: lazy(() => import("./instruments/Multimeter")),
   "power-supply": lazy(() => import("./instruments/PowerSupply")),
   "function-generator": lazy(() => import("./instruments/FunctionGenerator")),
+  breadboard: lazy(() => import("./instruments/Breadboard")),
 };
 
 export const partHref = (id?: string, bench?: boolean) =>
