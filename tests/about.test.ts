@@ -1,0 +1,18 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it } from "vitest";
+import { About } from "../src/ui/about/About";
+
+const page = renderToStaticMarkup(createElement(About));
+
+it("credits the simulators and the bench with their licences", () => {
+  for (const text of ["ngspice", "3-clause BSD", "React Flow", "MIT licence", "DigitalJS", "2-clause BSD"])
+    expect(page).toContain(text);
+  expect(page).toContain("webkid GmbH");
+  expect(page).toContain("Marek Materzok");
+});
+
+it("says the models are generic and nothing was measured", () => {
+  expect(page).toContain("The device models are generic.");
+  expect(page).toContain("Nothing was measured on hardware.");
+});

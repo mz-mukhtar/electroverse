@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { About } from "./about/About";
 import { CATALOGUE, LABS } from "./catalogue";
 import { Menu } from "./Menu";
 
@@ -14,24 +15,34 @@ function useRoute() {
     return () => window.removeEventListener("hashchange", changed);
   }, []);
   const [, lab, experiment] = hash.split("/");
-  return { lab: LABS.find((l) => l.id === lab), experiment };
+  return { page: lab, lab: LABS.find((l) => l.id === lab), experiment };
 }
 
 export function App() {
-  const { lab, experiment } = useRoute();
+  const { page, lab, experiment } = useRoute();
   const entry = CATALOGUE.flatMap((g) => g.entries).find((e) => e.id === experiment);
   const preview = new URLSearchParams(window.location.search).has("preview");
   const open = lab && (!entry?.coming || preview);
   return (
     <main>
       <h1>ElectroVerse</h1>
-      {open ? (
+      {page === "about" ? (
+        <>
+          <p><a href="#/">← All experiments</a></p>
+          <About />
+        </>
+      ) : open ? (
         <>
           <p><a href="#/">← All experiments</a></p>
           <lab.View key={`${lab.id}/${experiment}`} selected={experiment} />
         </>
       ) : (
         <Menu />
+      )}
+      {page !== "about" && (
+        <footer>
+          <a href="#/about">About</a>: generic device models, nothing measured on hardware.
+        </footer>
       )}
     </main>
   );
