@@ -18,7 +18,7 @@ export function SidePanel({ tabs, chosen, onChoose, settings }: {
   const [own, setOwn] = useState(tabs[0].id);
   const shown = chosen ?? own;
   return (
-    <aside className="side" aria-label="Guidance and results">
+    <aside className="side" aria-label="Guidance and results" data-tour="predict">
       <div className="tablist" role="tablist">
         {tabs.map((t) => (
           <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={t.id === shown} aria-controls={`panel-${t.id}`}

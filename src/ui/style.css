@@ -110,6 +110,14 @@ main.home footer, main.lab footer, main.labs footer { border-top: 1px solid var(
 .exbar .switch { flex: none; width: 15rem; height: 2.5rem; margin: 0 0 0 auto; }
 .exbar button:not(.react-flow__controls-button) { flex: none; white-space: nowrap; }
 .preview { margin: 0; padding: 0.3rem 1.25rem; }
+/* Narrower screens: less room around the title, so that the longest still fits. */
+@media (min-width: 1100px) and (max-width: 1280px) {
+  .exbar { gap: 0.6rem; padding: 0 0.8rem; }
+  .exbar h1 { font-size: 1.0625rem; }
+  .exbar .trail { gap: 0.7rem; }
+  .exbar .switch { width: 11.5rem; }
+  .exbar .outline { padding: 0.5rem 0.6rem; font-size: 0.9375rem; }
+}
 @media (max-width: 1099px) {
   .exbar { flex-wrap: wrap; height: auto; padding: 0.6rem 1rem; gap: 0.6rem; }
   .exbar h1 { order: 5; flex-basis: 100%; white-space: normal; font-size: 1.2rem; }

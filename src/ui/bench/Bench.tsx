@@ -299,7 +299,7 @@ function Workbench({ setup, circuits, circuit, onCircuit, onRan, expected, note,
           }
           tabs={[
             { id: "steps", label: "Steps", content: <>{note}<Steps steps={setup.steps} /></> },
-            { id: "readings", label: "Readings", content: <div data-tour="predict">{readings}</div> },
+            { id: "readings", label: "Readings", content: readings },
             {
               id: "explain",
               label: "Explain",

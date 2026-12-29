@@ -83,7 +83,7 @@ export function LogicSetups({ setups }: { setups: LogicSetup[] }) {
             {
               id: "readings",
               label: "Readings",
-              content: <div data-tour="predict">{!tried[setup.id] ? <p>The table appears after you first change an input.</p> : (
+              content: !tried[setup.id] ? <p>The table appears after you first change an input.</p> : (
                 <table>
                   <caption>{truth.caption}</caption>
                   <thead><tr>{truth.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
@@ -91,7 +91,7 @@ export function LogicSetups({ setups }: { setups: LogicSetup[] }) {
                     {truth.rows.map((r, i) => <tr key={i}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}
                   </tbody>
                 </table>
-              )}</div>,
+              ),
             },
           ]}
         />

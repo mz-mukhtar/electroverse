@@ -1,4 +1,5 @@
 import digitaljs from "./digitaljs.txt?raw";
+import driverjs from "./driver.txt?raw";
 import fonts from "./fonts.txt?raw";
 import reactFlow from "./react-flow.txt?raw";
 
@@ -36,6 +37,9 @@ export function About() {
       <h4><a href="https://github.com/tilk/digitaljs">DigitalJS</a></h4>
       <p>The logic simulator and gate drawings. 2-clause BSD licence.</p>
       <details><summary>Licence text</summary><pre>{digitaljs}</pre></details>
+      <h4><a href="https://driverjs.com/">driver.js</a></h4>
+      <p>The guide shown on a first visit. MIT licence.</p>
+      <details><summary>Licence text</summary><pre>{driverjs}</pre></details>
       <h4>
         <a href="https://github.com/jpt/barlow">Barlow</a> and{" "}
         <a href="https://github.com/adobe-fonts/source-serif">Source Serif 4</a>

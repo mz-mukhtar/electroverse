@@ -125,7 +125,7 @@ function Simulator() {
           settings={settings}
           tabs={[
             { id: "steps", label: "Steps", content: <Steps steps={STEPS} /> },
-            { id: "readings", label: "Readings", content: <div data-tour="predict">{results}</div> },
+            { id: "readings", label: "Readings", content: results },
           ]}
         />
       }

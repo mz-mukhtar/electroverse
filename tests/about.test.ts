@@ -25,3 +25,7 @@ it("credits both fonts with their licence", () => {
   for (const text of ["Barlow", "Source Serif 4", "SIL Open Font License 1.1", "The Barlow Project Authors"])
     expect(page).toContain(text);
 });
+
+it("credits the guide", () => {
+  for (const text of ["driver.js", "Kamran Ahmed"]) expect(page).toContain(text);
+});

@@ -31,5 +31,7 @@ it("keeps the bench light on a computer set to dark", () => {
 
 it("rings the focused control, and casts no shadows", () => {
   expect(main).toContain(":focus-visible { outline: 3px solid var(--focus)");
-  for (const [path, css] of Object.entries(sheets)) expect(css, path).not.toMatch(/box-shadow:(?! none)/);
+  // Except the guide card, as design/DESIGN.md allows.
+  for (const [path, css] of Object.entries(sheets))
+    if (!path.endsWith("/tour.css")) expect(css, path).not.toMatch(/box-shadow:(?! none)/);
 });

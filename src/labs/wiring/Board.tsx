@@ -181,7 +181,7 @@ function Workbench({ task }: { task: WiringTask }) {
               id: "readings",
               label: "Readings",
               content: (
-                <div data-tour="predict">
+                <>
                   <ul>{lamps.map((l) => <li key={l.id}><strong>{l.id}</strong>: {state.lit[l.id] ? "ON" : "off"}</li>)}</ul>
                   {!report && <p>Press “Check my wiring” to test every switch position.</p>}
                   {report && (
@@ -191,7 +191,7 @@ function Workbench({ task }: { task: WiringTask }) {
                       {report.warnings.map((w) => <p key={w} className="error">{w}</p>)}
                     </div>
                   )}
-                </div>
+                </>
               ),
             },
           ]}
