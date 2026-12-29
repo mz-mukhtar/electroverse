@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { reading, toCircuit } from "../src/core/bench";
+import { MODELS } from "../src/core/circuit";
 import { newPart } from "../src/core/parts";
-import { stats } from "../src/core/signals";
+import { probesOf, stats } from "../src/core/signals";
 import { format, parseValue } from "../src/core/units";
 
 describe("values", () => {
@@ -53,5 +54,21 @@ describe("waveform figures", () => {
     const s = stats([0, 1, 3, 4], [0, 1, -1, 0]);
     expect(s.mean).toBeCloseTo(0);
     expect(s.rms).toBeCloseTo(1 / Math.sqrt(3));
+  });
+});
+
+describe("semiconductors", () => {
+  it("starts from a model on the allowed list", () => {
+    for (const type of Object.keys(MODELS) as (keyof typeof MODELS)[]) {
+      const part = newPart(type, []);
+      expect("model" in part && (MODELS[type] as readonly string[]).includes(part.model)).toBe(true);
+    }
+  });
+
+  it("measures a transistor between the right terminals", () => {
+    const part = newPart("bjt", []);
+    expect(probesOf(part).map((s) => s.name)).toEqual(["V(Q1 CE)", "V(Q1 BE)", "I(Q1 C)", "I(Q1 B)", "I(Q1 E)"]);
+    const result = { type: "op" as const, nodes: {}, terminals: { "Q1.c": 6, "Q1.e": 1 }, currents: { "Q1.c": 0.002 } };
+    expect(reading(part, result)).toBe("CE 5 V, C 2 mA");
   });
 });

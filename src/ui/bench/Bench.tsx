@@ -5,7 +5,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useEffect, useRef, useState } from "react";
 import { toCircuit } from "../../core/bench";
-import { terminalKey, type Analysis, type Part, type PartType, type SimulationResult } from "../../core/circuit";
+import { MODELS, terminalKey, type Analysis, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import { simulate } from "../../core/simulate";
 import { fieldValue, newPart, PARTS } from "../../core/parts";
@@ -20,7 +20,7 @@ const FIT = { maxZoom: 1.1, padding: 0.2 };
 
 const PALETTE: PartType[] = [
   "resistor", "capacitor", "inductor", "vsource", "step", "sine", "square", "triangle",
-  "ground", "voltmeter", "ammeter",
+  "diode", "zener", "bjt", "opamp", "ground", "voltmeter", "ammeter",
 ];
 
 const startNodes = ({ circuit, layout }: Setup): PartNodeType[] =>
@@ -123,6 +123,18 @@ function Workbench({ setup, onReset }: { setup: Setup; onReset: () => void }) {
             onChange={(value) => edit({ ...part, [field.key]: value } as Part)}
           />
         ))}
+        {part && "model" in part && (
+          <label>
+            {part.id} model{" "}
+            <select value={part.model} onChange={(e) => edit({ ...part, model: e.target.value })}>
+              {MODELS[part.type].map((model) => <option key={model}>{model}</option>)}
+            </select>
+          </label>
+        )}
+        {part?.type === "bjt" && (
+          <small>Where a manual offers BC108, BC109, BC147 or BC148 as an alternative, use BC107.</small>
+        )}
+        {part?.type === "opamp" && <small>Connect both supply pins, for example to +12 V and −12 V.</small>}
         {part?.type === "sine" && (
           <label>
             <input type="checkbox" checked={part.rectify ?? false}

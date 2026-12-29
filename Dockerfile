@@ -23,6 +23,7 @@ RUN pip install --no-cache-dir -r api/requirements-dev.txt
 COPY pytest.ini ./
 COPY tests ./tests
 COPY src/labs ./src/labs
+COPY src/core ./src/core
 CMD ["pytest", "-p", "no:cacheprovider"]
 
 # Keep this stage last: it is the one built by default.

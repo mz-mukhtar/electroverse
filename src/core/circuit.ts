@@ -11,12 +11,26 @@ export const TERMINALS = {
   triangle: ["+", "-"],
   ammeter: ["+", "-"],
   voltmeter: ["+", "-"],
+  diode: ["a", "k"],
+  zener: ["a", "k"],
+  bjt: ["c", "b", "e"],
+  opamp: ["+", "-", "vcc", "vee", "out"],
   ground: ["gnd"],
 } as const;
 
 export type PartType = keyof typeof TERMINALS;
 
 export const SOURCES: PartType[] = ["vsource", "step", "sine", "square", "triangle"];
+
+/** The models the server holds in api/models/. The browser only sends a name. */
+export const MODELS = {
+  diode: ["1N4001"],
+  zener: ["ZENER6V2"],
+  bjt: ["BC107", "BD237", "BD234"],
+  opamp: ["LM741"],
+} as const;
+
+export const PNP = ["BD234"];
 
 type Periodic = {
   id: string;
@@ -31,6 +45,7 @@ export type Part =
   | { id: string; type: "step"; value: number; initial?: number; delay?: number }
   | (Periodic & { type: "sine"; rectify?: boolean })
   | (Periodic & { type: "square" | "triangle" })
+  | { id: string; type: keyof typeof MODELS; model: string }
   | { id: string; type: "ammeter" | "voltmeter" | "ground" };
 
 export interface Terminal {

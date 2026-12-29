@@ -16,7 +16,7 @@ interface Info {
   name: string;
   prefix: string;
   fields: Field[];
-  defaults: Record<string, number>;
+  defaults: Record<string, number | string>;
 }
 
 export const PARTS: Record<PartType, Info> = {
@@ -35,6 +35,10 @@ export const PARTS: Record<PartType, Info> = {
   triangle: { name: "Triangle source", prefix: "VTR", fields: PERIODIC, defaults: { value: 5, frequency: 1000 } },
   ammeter: { name: "Ammeter", prefix: "A", fields: [], defaults: {} },
   voltmeter: { name: "Voltmeter", prefix: "VM", fields: [], defaults: {} },
+  diode: { name: "Diode", prefix: "D", fields: [], defaults: { model: "1N4001" } },
+  zener: { name: "Zener", prefix: "DZ", fields: [], defaults: { model: "ZENER6V2" } },
+  bjt: { name: "Transistor", prefix: "Q", fields: [], defaults: { model: "BC107" } },
+  opamp: { name: "Op-amp", prefix: "U", fields: [], defaults: { model: "LM741" } },
   ground: { name: "Ground", prefix: "GND", fields: [], defaults: {} },
 };
 

@@ -1,7 +1,7 @@
 import { Handle, Position, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import { createContext, useContext, useEffect } from "react";
 import { reading } from "../../core/bench";
-import type { Part, PartType, SimulationResult } from "../../core/circuit";
+import { PNP, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Placement } from "../../core/experiment";
 import { format } from "../../core/units";
 
@@ -11,7 +11,7 @@ export const ResultContext = createContext<SimulationResult | undefined>(undefin
 
 // Clockwise order, so rotating by 90 degrees moves one step along.
 const SIDES = [Position.Left, Position.Top, Position.Right, Position.Bottom];
-const [LEFT, TOP, RIGHT] = [0, 1, 2];
+const [LEFT, TOP, RIGHT, BOTTOM] = [0, 1, 2, 3];
 
 /** Where each terminal is in the unrotated 60 by 60 box: [x, y, side]. */
 type Pins = Record<string, [number, number, number]>;
@@ -19,6 +19,10 @@ const ACROSS = (first: string, second: string): Pins => ({ [first]: [0, 30, LEFT
 
 function pinsOf(type: PartType): Pins {
   if (type === "ground") return { gnd: [30, 0, TOP] };
+  if (type === "diode" || type === "zener") return ACROSS("a", "k");
+  if (type === "bjt") return { b: [0, 30, LEFT], c: [40, 0, TOP], e: [40, 60, BOTTOM] };
+  if (type === "opamp")
+    return { "+": [0, 40, LEFT], "-": [0, 20, LEFT], out: [60, 30, RIGHT], vcc: [30, 0, TOP], vee: [30, 60, BOTTOM] };
   if (type === "resistor" || type === "capacitor" || type === "inductor") return ACROSS("a", "b");
   return ACROSS("+", "-");
 }
@@ -30,7 +34,40 @@ const WAVES: Partial<Record<PartType, string>> = {
   triangle: "M19 30l5.5-7 11 14 5.5-7",
 };
 
-function Symbol({ type }: { type: PartType }) {
+/** Upright text inside a symbol that may be rotated. */
+function Mark({ x, y, turn, children }: { x: number; y: number; turn: number; children: string }) {
+  return (
+    <text x={x} y={y + 4} style={{ transform: `rotate(${-turn}deg)`, transformOrigin: `${x}px ${y}px` }}>
+      {children}
+    </text>
+  );
+}
+
+function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: number }) {
+  if (type === "diode" || type === "zener")
+    return (
+      <>
+        <path d="M0 30H20M40 30H60M20 20L40 30L20 40Z" />
+        <path d={type === "zener" ? "M35 17L40 20V40L45 43" : "M40 20V40"} />
+      </>
+    );
+  if (type === "bjt")
+    return (
+      <>
+        <circle cx="30" cy="30" r="21" />
+        <path d="M0 30H22M22 16V44M22 24L40 12V0M22 36L40 48V60" />
+        {/* The emitter arrow points out of an NPN and into a PNP. */}
+        <path className="solid" d={pnp ? "M24 37.3L33.5 39.6L29.6 45.4Z" : "M37 46L27.5 43.7L31.4 37.9Z"} />
+      </>
+    );
+  if (type === "opamp")
+    return (
+      <>
+        <path d="M12 6L52 30L12 54ZM0 20H12M0 40H12M52 30H60M30 0V17M30 43V60" />
+        <Mark x={19} y={20} turn={turn}>−</Mark>
+        <Mark x={19} y={40} turn={turn}>+</Mark>
+      </>
+    );
   if (type === "ground") return <path d="M30 0V30M12 30H48M19 37H41M26 44H34" />;
   if (type === "capacitor") return <path d="M0 30H25M35 30H60M25 16V44M35 16V44" />;
   if (type === "inductor")
@@ -59,6 +96,10 @@ function description(part: Part): string {
       return `${format(part.value, "V")} pk, ${format(part.frequency, "Hz")}` +
         (part.offset ? `, +${format(part.offset, "V")}` : "") +
         (part.type === "sine" && part.rectify ? ", rectified" : "");
+    case "diode":
+    case "zener":
+    case "bjt":
+    case "opamp": return part.model;
     default: return "";
   }
 }
@@ -70,11 +111,12 @@ export function PartNode({ id, data: { part, rotate }, selected }: NodeProps<Par
 
   const turns = rotate / 90;
   const shown = result && reading(part, result);
-  const vertical = rotate % 180 !== 0;
+  // Text goes beside a part whose terminals are at the top or bottom.
+  const vertical = part.type === "bjt" || part.type === "opamp" || rotate % 180 !== 0;
   return (
     <div className={`part${selected ? " selected" : ""}${vertical ? " vertical" : ""}`}>
       <svg viewBox="0 0 60 60" style={{ transform: `rotate(${rotate}deg)` }}>
-        <Symbol type={part.type} />
+        <Symbol type={part.type} pnp={"model" in part && PNP.includes(part.model)} turn={rotate} />
         {(part.type === "ammeter" || part.type === "voltmeter") && (
           <text x="30" y="36" style={{ transform: `rotate(${-rotate}deg)`, transformOrigin: "30px 30px" }}>
             {part.type === "ammeter" ? "A" : "V"}
@@ -85,7 +127,7 @@ export function PartNode({ id, data: { part, rotate }, selected }: NodeProps<Par
         for (let i = 0; i < turns; i++) [x, y] = [60 - y, x];
         const position = SIDES[(side + turns) % 4];
         const along = position === Position.Left || position === Position.Right ? { top: y } : { left: x };
-        return <Handle key={pin} type="source" id={pin} position={position} style={along} />;
+        return <Handle key={pin} type="source" id={pin} position={position} style={along} title={pin} />;
       })}
       {part.type !== "ground" && (
         <>

@@ -3,46 +3,52 @@
 import { TERMINALS, type AcResult, type Part, type TranResult } from "./circuit";
 
 export interface Signal {
-  name: string; // "V(R1)" or "I(R1)"
+  name: string; // "V(R1)", "I(R1)", "V(Q1 CE)"
   part: string;
   unit: "V" | "A";
+  /** For a voltage: from this terminal to `low` (ground if absent). For a current: into it. */
+  high: string;
+  low?: string;
 }
 
-/** Every voltage and current that can be plotted for this circuit. */
-export function signalsOf(parts: Part[], result: TranResult | AcResult): Signal[] {
-  return parts.flatMap((part): Signal[] => {
-    if (part.type === "ground") return [];
-    const [a] = TERMINALS[part.type];
-    if (!(`${part.id}.${a}` in result.pins)) return [];
-    const voltage: Signal = { name: `V(${part.id})`, part: part.id, unit: "V" };
-    const current: Signal = { name: `I(${part.id})`, part: part.id, unit: "A" };
-    return `${part.id}.${a}` in result.currents ? [voltage, current] : [voltage];
+/** What can be measured on a part, whether or not a result reports it. */
+export function probesOf(part: Part): Signal[] {
+  const { id } = part;
+  const volts = (label: string, high: string, low?: string): Signal => ({
+    name: `V(${label})`, part: id, unit: "V", high: `${id}.${high}`, low: low && `${id}.${low}`,
   });
-}
-
-function pins(part: Part): [string, string] {
+  const amps = (label: string, high: string): Signal => ({ name: `I(${label})`, part: id, unit: "A", high: `${id}.${high}` });
+  if (part.type === "ground") return [];
+  if (part.type === "bjt")
+    return [volts(`${id} CE`, "c", "e"), volts(`${id} BE`, "b", "e"),
+            amps(`${id} C`, "c"), amps(`${id} B`, "b"), amps(`${id} E`, "e")];
+  if (part.type === "opamp") return [volts(`${id} out`, "out")];
   const [a, b] = TERMINALS[part.type];
-  return [`${part.id}.${a}`, `${part.id}.${b}`];
+  return [volts(id, a, b), amps(id, a)];
 }
 
-/** Voltage from the first terminal to the second, or current into the first. */
-export function samples(part: Part, unit: "V" | "A", result: TranResult): number[] {
-  const [a, b] = pins(part);
-  if (unit === "A") return result.currents[a];
-  const high = result.nodes[result.pins[a]];
-  const low = result.nodes[result.pins[b]];
+/** Every voltage and current that can be plotted from this result. */
+export function signalsOf(parts: Part[], result: TranResult | AcResult): Signal[] {
+  return parts.flatMap(probesOf).filter((s) =>
+    s.unit === "A" ? s.high in result.currents : s.high in result.pins && (!s.low || s.low in result.pins));
+}
+
+export function samples(signal: Signal, result: TranResult): number[] {
+  if (signal.unit === "A") return result.currents[signal.high];
+  const high = result.nodes[result.pins[signal.high]];
+  if (!signal.low) return high;
+  const low = result.nodes[result.pins[signal.low]];
   return high.map((v, i) => v - low[i]);
 }
 
-export function phasors(part: Part, unit: "V" | "A", result: AcResult): { re: number; im: number }[] {
-  const [a, b] = pins(part);
-  if (unit === "A") {
-    const current = result.currents[a];
+export function phasors(signal: Signal, result: AcResult): { re: number; im: number }[] {
+  if (signal.unit === "A") {
+    const current = result.currents[signal.high];
     return current.re.map((re, i) => ({ re, im: current.im[i] }));
   }
-  const high = result.nodes[result.pins[a]];
-  const low = result.nodes[result.pins[b]];
-  return high.re.map((re, i) => ({ re: re - low.re[i], im: high.im[i] - low.im[i] }));
+  const high = result.nodes[result.pins[signal.high]];
+  const low = signal.low ? result.nodes[result.pins[signal.low]] : undefined;
+  return high.re.map((re, i) => ({ re: re - (low?.re[i] ?? 0), im: high.im[i] - (low?.im[i] ?? 0) }));
 }
 
 /** Time-weighted figures, correct for any spacing of the samples. */

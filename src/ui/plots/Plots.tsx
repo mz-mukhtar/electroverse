@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { AcResult, Part, TranResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
-import { phasors, samples, signalsOf, stats, type Signal } from "../../core/signals";
+import { phasors, probesOf, samples, signalsOf, stats, type Signal } from "../../core/signals";
 import { format } from "../../core/units";
 import { Chart } from "./Chart";
 
@@ -9,8 +9,6 @@ interface Channels {
   parts: Part[];
   plot: Setup["plot"];
 }
-
-const partOf = (parts: Part[], signal: Signal) => parts.find((p) => p.id === signal.part)!;
 
 function Picker({ label, value, signals, none, onChange }: {
   label: string; value: string; signals: Signal[]; none?: boolean; onChange: (name: string) => void;
@@ -45,7 +43,7 @@ export function Oscilloscope({ result, parts, plot }: { result: TranResult } & C
 
   const chosen = [ch1, ch2].flatMap((name) => signals.find((s) => s.name === name) ?? []);
   if (!chosen.length) return null;
-  const traces = chosen.map((s) => ({ ...s, y: samples(partOf(parts, s), s.unit, result) }));
+  const traces = chosen.map((s) => ({ ...s, y: samples(s, result) }));
   const [first, second] = traces;
   // Volts and amperes never share an axis: they get a chart each.
   const groups = second && first.unit !== second.unit ? [[first], [second]] : [traces];
@@ -100,8 +98,8 @@ export function FrequencyResponse({ result, parts, plot, source }: { result: AcR
   const driver = parts.find((p) => p.id === source);
   if (!signal || !driver) return null;
 
-  const input = phasors(driver, "V", result);
-  const ratio = phasors(partOf(parts, signal), signal.unit, result).map((v, i) => {
+  const input = phasors(probesOf(driver)[0], result);
+  const ratio = phasors(signal, result).map((v, i) => {
     const size = input[i].re ** 2 + input[i].im ** 2;
     return { re: (v.re * input[i].re + v.im * input[i].im) / size, im: (v.im * input[i].re - v.re * input[i].im) / size };
   });
