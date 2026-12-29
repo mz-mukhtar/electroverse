@@ -9,7 +9,7 @@ import { PartNode } from "./PartNode";
 const NODE_TYPES = { part: PartNode };
 
 /** React Flow can only fit the drawing once its parts have been measured. */
-function Fit() {
+export function Fit() {
   const measured = useNodesInitialized();
   const { fitView } = useReactFlow();
   useEffect(() => {

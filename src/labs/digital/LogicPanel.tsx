@@ -42,6 +42,20 @@ export function Drawing({ setup, onChange, onInput }: {
   return <div className="djs-holder" ref={holder} />;
 }
 
+/** The logic circuits to look at, for the manual page. */
+export function LogicDrawings({ setups }: { setups: LogicSetup[] }) {
+  return (
+    <>
+      {setups.map((s) => (
+        <figure className="drawing logic" key={s.id}>
+          <figcaption>{s.title}</figcaption>
+          <div inert><Drawing setup={s} /></div>
+        </figure>
+      ))}
+    </>
+  );
+}
+
 export function LogicSetups({ setups }: { setups: LogicSetup[] }) {
   const [index, setIndex] = useState(0);
   const [resets, setResets] = useState(0);

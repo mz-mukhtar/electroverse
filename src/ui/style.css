@@ -72,3 +72,9 @@ h1.compact { font-size: 1.2rem; margin: 0.3rem 0; }
 .drawing .canvas { height: 22rem; }
 /* A drawing is for reading: no terminals to drag. */
 .drawing .react-flow__handle { width: 4px; height: 4px; }
+.drawing.parts .canvas { height: 18rem; }
+.drawing.parts .flip, .drawing.parts .lamp-state { display: none; }
+.drawing.logic .djs-holder { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.chain { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; list-style: none; padding: 0; }
+.chain li { position: relative; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); padding: 0.4rem 0.7rem; }
+.chain li + li::before { content: "→"; position: absolute; left: -1.15rem; }

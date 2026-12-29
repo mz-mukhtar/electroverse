@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import discrete from "../src/labs/digital/discrete.json";
 import type { Experiment } from "../src/core/experiment";
 import { CONTENT, HEADINGS, parseContent } from "../src/ui/experiment/content";
 import ContentManual from "../src/ui/experiment/ContentManual";
@@ -48,7 +49,8 @@ describe("manual pages", () => {
 });
 
 it("names only setups that exist, when a page chooses which circuits to draw", () => {
-  const experiments = LABS.flatMap((lab) => lab.experiments);
+  // The digital lab keeps V-1's circuits in its data file, under the id V-1.
+  const experiments = [...LABS.flatMap((lab) => lab.experiments).filter((x) => x.id !== "V-1"), discrete as unknown as Experiment];
   for (const [id, { circuits }] of Object.entries(CONTENT)) {
     const setups = experiments.flatMap((x) => (x.id === id && "setups" in x ? (x as Experiment).setups.map((s) => s.id) : []));
     for (const circuit of circuits ?? []) expect(setups, `${id}: ${circuit}`).toContain(circuit);

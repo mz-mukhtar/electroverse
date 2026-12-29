@@ -431,3 +431,47 @@ def test_lc_feedback_is_inverted_and_in_the_stated_ratio():
     ratio = math.sqrt((average(t, back, 2) - mean_back**2) / (average(t, out, 2) - mean_out**2))
     # The base loads the tank, so the running circuit feeds back less than CA/CB, as the page says.
     assert 0.6 * 680e-12 / 10e-9 < ratio < 680e-12 / 10e-9
+
+
+# --- Voltage divider -----------------------------------------------------------
+@needs_ngspice
+def test_voltage_divider():
+    p, _, data = bench("divider/voltage-divider", "divider", R2=3300)
+    assert volts(data, "R2") == near(p["V1"] * p["R2"] / (p["R1"] + p["R2"]))
+
+
+# --- V-1 discrete circuits -----------------------------------------------------
+def rising(t, v, level):
+    return [t[i] for i in range(1, len(v)) if v[i - 1] < level <= v[i]]
+
+
+@needs_ngspice
+def test_inverter_and_astable():
+    for vin, check in ((0, lambda v: v > 4.9), (5, lambda v: v < 0.3)):
+        _, _, data = bench("digital/discrete", "inverter", VIN=vin)
+        assert check(volts(data, "VMO", "+", "-"))
+    p, _, data = bench("digital/discrete", "astable-fast")
+    t, v = data.x, data.voltage("T2.c")
+    edges = rising(t, v, 6)
+    period = (edges[-1] - edges[-4]) / 3
+    ideal = 0.7 * (p["RB1"] * p["C2"] + p["RB2"] * p["C1"])
+    assert period == near(ideal, 0.2)
+
+
+@needs_ngspice
+def test_monostable_width():
+    p, _, data = bench("digital/discrete", "monostable")
+    t, v = data.x, data.voltage("T2.c")
+    low = [i for i in range(1, len(v)) if v[i] < 6 <= v[i - 1]][-2]
+    end = next(i for i in range(low, len(v)) if v[i] >= 6)
+    assert t[end] - t[low] == near(0.7 * p["RB1"] * p["C1"], 0.25)
+
+
+# --- V-3 D/A converter ----------------------------------------------------------
+@needs_ngspice
+@pytest.mark.parametrize("setup", ["weighted", "ladder"])
+@pytest.mark.parametrize("code", [1, 8, 15])
+def test_converter_output(setup, code):
+    bits = {f"B{i}": -8 if code >> i & 1 else 0 for i in range(4)}
+    _, _, data = bench("digital/dac", setup, **bits)
+    assert volts(data, "RL") == pytest.approx(8 * code / 16, abs=0.02)

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import type { Expected, Experiment, Setup, ViewTab } from "../core/experiment";
 import { PARTS } from "../core/parts";
 import { format } from "../core/units";
@@ -76,6 +76,15 @@ export function ExperimentView({ experiment }: { experiment: Experiment }) {
   );
 }
 
+/** The page written for an experiment, with the lab's own drawing under Circuit. */
+export function WrittenManual({ lab, id, circuit }: { lab: string; id: string; circuit: ReactNode }) {
+  return (
+    <Suspense fallback={<p>Loading the manual…</p>}>
+      <ContentManual content={CONTENT[id]} circuit={circuit} start={hrefOf(lab, id, "experiment")} />
+    </Suspense>
+  );
+}
+
 export function ExperimentContent({ lab, experiment, tab }: { lab: string; experiment: Experiment; tab: ViewTab }) {
   return (
     <>
@@ -83,10 +92,8 @@ export function ExperimentContent({ lab, experiment, tab }: { lab: string; exper
       {tab !== "manual" ? (
         <ExperimentView experiment={experiment} />
       ) : CONTENT[experiment.id] ? (
-        <Suspense fallback={<p>Loading the manual…</p>}>
-          <ContentManual content={CONTENT[experiment.id]} start={hrefOf(lab, experiment.id, "experiment")}
-                         circuit={drawn(experiment, CONTENT[experiment.id]).map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
-        </Suspense>
+        <WrittenManual lab={lab} id={experiment.id}
+                       circuit={drawn(experiment, CONTENT[experiment.id]).map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
       ) : (
         <Manual aim={experiment.objective} source={experiment.source}
                 sections={experiment.setups.map((s) => ({ title: s.title, steps: s.steps }))}

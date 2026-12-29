@@ -1,14 +1,14 @@
 import { lazy, Suspense } from "react";
 import type { Experiment, Lab, LabExperiment, ViewTab } from "../../core/experiment";
-import { Manual } from "../../ui/experiment/Manual";
-import { ExperimentContent, ExperimentView } from "../../ui/LabView";
-import { hrefOf } from "../../ui/links";
-import { COUNTER, V2 } from "./circuits";
+import { CircuitDrawing } from "../../ui/bench/CircuitDrawing";
+import { ExperimentContent, ExperimentView, WrittenManual } from "../../ui/LabView";
+import { V2 } from "./circuits";
 import dac from "./dac.json";
 import discrete from "./discrete.json";
 
 // DigitalJS is large, so it is only downloaded when a logic circuit is opened.
 const LogicSetups = lazy(() => import("./LogicPanel").then((m) => ({ default: m.LogicSetups })));
+const LogicDrawings = lazy(() => import("./LogicPanel").then((m) => ({ default: m.LogicDrawings })));
 const DacCounter = lazy(() => import("./DacCounter").then((m) => ({ default: m.DacCounter })));
 
 const discreteCircuits = discrete as unknown as Experiment; // checked by tests
@@ -33,9 +33,6 @@ export const experiments: LabExperiment[] = [
   },
 ];
 
-const V2_AIM = "The logic of the 7400 and 7474 circuits.";
-const V2_ABOUT = "Logic levels only, simulated by DigitalJS: no voltages, currents or propagation times of real chips.";
-
 export const View = ({ selected, tab = "manual" }: { selected?: string; tab?: ViewTab }) => {
   const experiment = experiments.find((e) => e.id === selected) ?? experiments[0];
   if (experiment.coming) return <p>There is nothing to open yet.</p>;
@@ -43,8 +40,9 @@ export const View = ({ selected, tab = "manual" }: { selected?: string; tab?: Vi
 
   if (experiment.id === "V-2")
     return tab === "manual" ? (
-      <Manual aim={V2_AIM} source="Lab V, Experiment 2" about={V2_ABOUT} start={hrefOf(id, "V-2", "experiment")}
-              sections={V2.map((s) => ({ title: s.title, steps: s.steps }))} />
+      <WrittenManual lab={id} id="V-2" circuit={
+        <Suspense fallback={<p>Loading DigitalJS…</p>}><LogicDrawings setups={V2} /></Suspense>
+      } />
     ) : (
       <Suspense fallback={<p>Loading DigitalJS…</p>}>
         <LogicSetups setups={V2} />
@@ -52,9 +50,7 @@ export const View = ({ selected, tab = "manual" }: { selected?: string; tab?: Vi
     );
 
   return tab === "manual" ? (
-    <Manual aim={ladders.objective} source={ladders.source} start={hrefOf(id, "V-3", "experiment")}
-            sections={[...ladders.setups.map((s) => ({ title: s.title, steps: s.steps })),
-                       { title: "With a counter", steps: COUNTER.steps }]} />
+    <WrittenManual lab={id} id="V-3" circuit={ladders.setups.map((s) => <CircuitDrawing key={s.id} setup={s} />)} />
   ) : (
     <>
       <ExperimentView experiment={ladders} />
