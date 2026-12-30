@@ -17,7 +17,7 @@ function spotOf(name: core.Name, bench: core.Bench): { x: number; y: number; wir
     case "loop": return { x: both ? (amps ? 162 : 228) : 195, y: 70, wires: ["", ""], flat: true };
     case "r1": { const y = amps ? 200 : 140; return { x: 325, y, wires: [`M270 70V${y}H304`, `M346 ${y}H380V70`], flat: true }; }
     case "r2": { const x = amps ? 385 : 505; return { x, y: 162, wires: [`M440 100H${x}V141`, `M${x} 183V226H440`], flat: false }; }
-    case "supply": { const x = amps ? 160 : 34; return { x, y: 165, wires: [`M95 100H${x}V144`, `M${x} 186V230H95`], flat: false }; }
+    case "supply": { const x = amps ? 192 : 34; return { x, y: 165, wires: [`M95 100H${x}V144`, `M${x} 186V230H95`], flat: false }; }
   }
   return undefined;
 }

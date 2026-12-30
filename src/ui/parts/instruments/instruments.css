@@ -192,7 +192,7 @@
 .face .scale { fill: none; stroke: var(--ink); stroke-width: 1; }
 .face .scale.main { stroke-width: 2.2; }
 .face text { fill: var(--ink); font-size: 14px; }
-.face .unit { font-size: 20px; font-weight: 600; }
+.face .unit { fill: var(--ink); font-size: 20px; font-weight: 600; }
 .face .needle { transition: transform 0.45s ease-out; }
 .face .needle path { stroke: var(--lead); stroke-width: 2; stroke-linecap: round; }
 .face .hub { fill: var(--ink); }

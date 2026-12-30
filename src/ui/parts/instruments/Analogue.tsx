@@ -29,7 +29,8 @@ export function Face({ figures, between, share, unit, label }: {
           const [x, y] = at(place(i * between), 154);
           return <text key={figure} x={x} y={y + 5} textAnchor="middle">{figure}</text>;
         })}
-        <text className="unit" y="-62" textAnchor="middle">{unit}</text>
+        {/* Beside the hub, below the lowest the pointer can go. */}
+        <text className="unit" x="98" y="-14" textAnchor="middle">{unit}</text>
         <g className="needle" style={{ transform: `rotate(${angleOf(share)}deg)` }}><path d="M0 0V-134" /></g>
         <path className="hub" d="M-24 6A24 24 0 0 1 24 6Z" />
       </g>
