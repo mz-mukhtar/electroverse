@@ -50,7 +50,7 @@ describe("components and equipment", () => {
 
   // The apparatus tables of the manual pages, and what each item is called there.
   const APPARATUS: Record<string, RegExp> = {
-    led: /\bLEDs?\b/, potentiometer: /variable resistor|kΩ variable/, transformer: /\| Transformer/, loudspeaker: /\| Loudspeaker/,
+    led: /\bLEDs?\b/, potentiometer: /variable resistor|kΩ variable|\| Rf \| 0 to /, transformer: /\| Transformer/, loudspeaker: /\| Loudspeaker/,
     "d-flip-flop": /\| SN7474/, counter: /\b4029\b/, lamp: /lamps? and holders?/, switch: /\| .*-way switch(es)? \|/,
     "decade-box": /decade/i, galvanometer: /\| Galvanometer/, "nand-gate": /SN7400/,
   };

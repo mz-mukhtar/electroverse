@@ -5,6 +5,7 @@ import { PartIcon } from "../bench/PartNode";
 import { hrefOf } from "../links";
 import { Mark } from "../Logo";
 import { startTour } from "../tour";
+import { ChipPicture } from "./ChipPicture";
 import { ColourCode } from "./ColourCode";
 import { PAGES } from "./content";
 import { Drawing } from "./Drawing";
@@ -20,6 +21,9 @@ const INSTRUMENTS: Record<string, ComponentType> = {
   "power-supply": lazy(() => import("./instruments/PowerSupply")),
   "function-generator": lazy(() => import("./instruments/FunctionGenerator")),
   breadboard: lazy(() => import("./instruments/Breadboard")),
+  "decade-box": lazy(() => import("./instruments/DecadeBox")),
+  galvanometer: lazy(() => import("./instruments/Galvanometer")),
+  "ammeter-voltmeter": lazy(() => import("./instruments/Meters")),
 };
 
 export const partHref = (id?: string, bench?: boolean) =>
@@ -41,10 +45,12 @@ function Icon({ item: { symbol, drawing }, width, height }: { item: Item; width:
   return drawing ? <Drawing name={drawing} width={width} height={height} /> : null;
 }
 
-/** The item's photo with its credit, or a space for it while the file is missing. */
+/** The item's photo with its credit. While the file is missing: our own drawing of it, or a space. */
 function Photo({ item }: { item: Item }) {
   const [missing, setMissing] = useState(false);
   const credit = credits[item.id];
+  if (missing && item.id === "counter")
+    return <figure className="photo"><ChipPicture /><figcaption>A drawing, not a photo: the 4029 from above. Pin 1 is beside the notch.</figcaption></figure>;
   if (missing) return <figure className="photo"><p>Photo coming soon</p></figure>;
   return (
     <figure className="photo">

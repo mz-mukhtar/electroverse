@@ -43,7 +43,7 @@ const WIRING = ["wiring-10", "wiring-11", "wiring-12", "wiring-13"];
 
 export const ITEMS: Item[] = [
   part(PASSIVE, "resistor", "Resistor", "resistor"),
-  drawn(PASSIVE, "potentiometer", "Variable resistor (potentiometer)", "potentiometer", ["lab3-3", "lab3-6"]),
+  drawn(PASSIVE, "potentiometer", "Variable resistor (potentiometer)", "potentiometer", ["lab3-3", "lab3-5", "lab3-6"]),
   part(PASSIVE, "capacitor", "Capacitor", "capacitor"),
   part(PASSIVE, "inductor", "Inductor", "inductor"),
   drawn(PASSIVE, "transformer", "Transformer", "transformer", ["lab2-3"]),

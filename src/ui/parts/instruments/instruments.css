@@ -177,3 +177,39 @@
 .film .film-hole { fill: var(--ink); }
 .film .spring { fill: none; stroke: var(--muted); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .film .film-leg { stroke: var(--lead); stroke-width: 7; stroke-linecap: round; }
+
+/* Analogue meters and the decade box's dials. */
+.panel-art > svg { display: block; width: 100%; height: auto; }
+.dial-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; }
+.dial-row .knob { width: auto; }
+.sum { margin: 0.4rem 0 0; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.panel-art .wire.thin { stroke-width: 3; }
+.panel-art .piece.idle { fill: var(--surface); opacity: 0.55; }
+.panel-art .piece.now { stroke: var(--action); }
+.panel-art .sign { font-size: 19px; font-weight: 700; }
+.face { display: block; width: 100%; max-width: 24rem; height: auto; margin: 0 auto; }
+.face .case { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.face .scale { fill: none; stroke: var(--ink); stroke-width: 1; }
+.face .scale.main { stroke-width: 2.2; }
+.face text { fill: var(--ink); font-size: 14px; }
+.face .unit { font-size: 20px; font-weight: 600; }
+.face .needle { transition: transform 0.45s ease-out; }
+.face .needle path { stroke: var(--lead); stroke-width: 2; stroke-linecap: round; }
+.face .hub { fill: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .face .needle { transition: none; } }
+.meters-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+.meters-top .meter-note { min-height: 7rem; }
+.circuit-art text { font-size: 17px; }
+.two-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.meter-half { min-width: 0; }
+.meter-half h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; }
+.meter-half .controls { margin-top: 0.6rem; }
+.meter-half label { display: flex; flex-direction: column; gap: 0.2rem; }
+.meter-half .name { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+@media (max-width: 40rem) { .meters-top, .two-meters { grid-template-columns: minmax(0, 1fr); } .meters-top .meter-note { min-height: 0; } }
+.film .pointer { stroke: var(--lead); stroke-width: 3; stroke-linecap: round; }
+.film .hair { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.film .coil { stroke: var(--resistor); stroke-width: 7; }
+.film .coil-edge { stroke: var(--ink); stroke-width: 11; }
+.film .north { fill: color-mix(in srgb, var(--lead) 18%, var(--surface)); }
+.film .south { fill: color-mix(in srgb, var(--action) 18%, var(--surface)); }

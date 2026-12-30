@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import counter from "../src/content/parts/counter.md?raw";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it } from "vitest";
@@ -18,6 +19,21 @@ it("says only that a missing photo is coming", async () => {
   expect(photo.textContent).toBe("Photo coming soon");
   expect(root.querySelector("h1")!.textContent).toBe("DC power supply");
   expect(root.innerHTML).not.toContain("dc power supply");
+});
+
+it("draws the 4029 while there is no photo of it, and says it is a drawing", async () => {
+  const root = document.body.appendChild(document.createElement("div"));
+  await act(async () => createRoot(root).render(createElement(Components, { item: "counter" })));
+  await act(async () => void root.querySelector(".photo img")!.dispatchEvent(new Event("error")));
+  const photo = root.querySelector(".photo")!;
+  expect(photo.querySelector("figcaption")!.textContent).toContain("A drawing, not a photo");
+  expect(photo.textContent).not.toContain("coming soon");
+  // Each pin beside the name the page's table gives it.
+  const names = [...photo.querySelectorAll("g text")].map((t) => t.textContent!);
+  const rows = [...counter.matchAll(/^\| (\d+) \| (.+?) \| (\d+) \| (.+?) \|$/gm)].flatMap(([, a, x, b, y]) => [[a, x], [b, y]]);
+  expect(rows).toHaveLength(16);
+  const plain = (text: string) => text.replace(/ \((1|0|active low)\)/g, "").toLowerCase();
+  for (const [pin, name] of rows) expect(plain(name), pin).toBe(names[Number(pin) - 1].toLowerCase());
 });
 
 const LIST = `# Photo credits

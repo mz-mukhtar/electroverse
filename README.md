@@ -18,8 +18,8 @@ students who want to prepare for a session at the real bench, or check their wor
   wire, change and run the circuit. *Solution* has the worked answer, hidden until you ask for it.
 - **26 component and equipment pages.** 18 components, from resistor to binary counter, and 8 pieces of equipment, from
   breadboard to oscilloscope. Each page says what the part does, how to identify it and how to connect and test it, and
-  links the experiments that use it. The oscilloscope, multimeter, DC power supply, function generator and breadboard
-  also have a panel to try, with tasks that check themselves, and an animation of how it works.
+  links the experiments that use it. Every piece of equipment also has a panel to try, with tasks that check
+  themselves, and an animation of how it works.
 - **Build it yourself.** The bench opens with an empty board and only the parts of that circuit. *Check my circuit*
   compares what is joined to what with the experiment's circuit, and explains at most three problems, by fixed rules.
   *Show circuit* gives the wired circuit and every part.

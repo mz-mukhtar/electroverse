@@ -15,6 +15,13 @@ main.components { max-width: 76.25rem; margin: 0 auto; padding: 2.25rem 3rem 3.5
 /* Every photo has the same frame, with a symbol beside it or not. */
 .pictures .photo { flex: 0 1 34rem; box-sizing: border-box; height: 20rem; overflow: hidden; gap: 0; background: var(--surface); border: 1px solid var(--line); }
 .photo img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.chip-picture { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; padding: 0.5rem; }
+.chip-picture text { fill: var(--ink); font-size: 15px; }
+.chip-picture .pin { fill: var(--line); stroke: var(--ink); stroke-width: 1.5; }
+.chip-picture .package { fill: var(--ink); }
+.chip-picture .dot { fill: var(--surface); }
+.chip-picture .number { fill: var(--surface); font-size: 13px; }
+.chip-picture .marking { fill: var(--surface); font-size: 26px; font-weight: 600; letter-spacing: 3px; }
 .photo p { margin: 0; color: var(--pad-text); }
 .photo figcaption { align-self: stretch; padding: 0.35rem 0.75rem; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--muted); }
 .symbol { flex: 1 1 14rem; padding: 1rem; border: 1.5px solid var(--pad-line); background-color: var(--pad); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
