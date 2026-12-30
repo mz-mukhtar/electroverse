@@ -53,11 +53,11 @@ const MARKED: PartType[] = ["step", "sine", "square", "triangle", "ammeter", "vo
 /** The names inside a chip's box, with its pin numbers. */
 const TIMER: [number, number, string][] = [
   [48, 18, "RST 4"], [74, 18, "VCC 8"], [24, 20, "7 DIS"], [24, 50, "6 THR"], [24, 80, "2 TRG"], [75, 50, "OUT 3"],
-  [75, 80, "CTL 5"], [50, 86, "GND 1"],
+  [75, 80, "CTL 5"], [50, 83, "GND 1"],
 ];
 const ONE_SHOT: [number, number, string][] = [
   [26, 18, "Cx 10"], [60, 18, "RCx 11"], [94, 18, "VCC 14"], [21, 32, "5 B"], [23, 60, "3 A1"], [23, 100, "4 A2"],
-  [96, 32, "Ri 9"], [98, 60, "Q 6"], [98, 100, "Q̅ 1"], [60, 105, "GND 7"],
+  [96, 32, "Ri 9"], [98, 60, "Q 6"], [98, 100, "Q̅ 1"], [60, 102, "GND 7"],
 ];
 
 const WAVES: Partial<Record<PartType, string>> = {

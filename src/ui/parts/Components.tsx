@@ -7,7 +7,8 @@ import { Mark } from "../Logo";
 import { startTour } from "../tour";
 import { ColourCode } from "./ColourCode";
 import { PAGES } from "./content";
-import { ITEMS, usedIn, type Item } from "./list";
+import { Drawing } from "./Drawing";
+import { groupsOf, ITEMS, usedIn, type Item } from "./list";
 import "./parts.css";
 
 // Markdown and the formula fonts are only downloaded for a written page.
@@ -24,7 +25,21 @@ const INSTRUMENTS: Record<string, ComponentType> = {
 export const partHref = (id?: string, bench?: boolean) =>
   ["#/components", id, id && bench && "try"].filter(Boolean).join("/");
 
+/** Symbols with pin names inside. */
+const CHIPS = new Set(["timer-555", "d-flip-flop", "one-shot", "counter"]);
+/** Captions for more than one symbol. */
+const SYMBOLS: Record<string, string> = {
+  switch: "One-way, two-way and intermediate switches",
+  "ammeter-voltmeter": "Their symbols in a circuit",
+};
+
 const KINDS = [["component", "Components"], ["equipment", "Equipment"]] as const;
+
+/** The item's circuit symbol, if it has one. */
+function Icon({ item: { symbol, drawing }, width, height }: { item: Item; width: number; height: number }) {
+  if (symbol) return <PartIcon type={symbol} width={width} height={height} />;
+  return drawing ? <Drawing name={drawing} width={width} height={height} /> : null;
+}
 
 /** The item's photo with its credit, or a space for it while the file is missing. */
 function Photo({ item }: { item: Item }) {
@@ -53,16 +68,21 @@ function Overview() {
       {KINDS.map(([kind, heading]) => (
         <section key={kind}>
           <h2>{heading}</h2>
-          <ul className="tiles">
-            {ITEMS.filter((i) => i.kind === kind).map((item) => (
-              <li key={item.id}>
-                <a href={partHref(item.id)}>
-                  {item.symbol && <PartIcon type={item.symbol} width={64} height={40} />}
-                  <strong>{item.name}</strong>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {groupsOf(kind).map((group) => (
+            <section key={group}>
+              <h3>{group}</h3>
+              <ul className="tiles">
+                {ITEMS.filter((i) => i.group === group).map((item) => (
+                  <li key={item.id} className={CHIPS.has(item.id) ? "chip" : undefined}>
+                    <a href={partHref(item.id)}>
+                      <Icon item={item} width={64} height={40} />
+                      <strong>{item.name}</strong>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </section>
       ))}
     </article>
@@ -78,12 +98,12 @@ function Page({ item }: { item: Item }) {
     <article className="part-page">
       <h1>{item.name}</h1>
       {!content.reviewed && <p className="draft" role="note">Draft, not yet checked</p>}
-      <div className={item.kind === "equipment" ? "pictures equipment" : "pictures"} data-tour="part">
+      <div className="pictures" data-tour="part">
         <Photo item={item} />
-        {item.symbol && (
-          <figure className="symbol">
-            <PartIcon type={item.symbol} width={190} height={item.symbol === "resistor" ? 70 : 120} />
-            <figcaption>Its symbol in a circuit</figcaption>
+        {(item.symbol || item.drawing) && (
+          <figure className={CHIPS.has(item.id) ? "symbol chip" : "symbol"}>
+            <Icon item={item} width={190} height={item.symbol === "resistor" ? 70 : item.id === "switch" || (item.symbol && CHIPS.has(item.id)) ? 190 : 120} />
+            <figcaption>{SYMBOLS[item.id] ?? "Its symbol in a circuit"}</figcaption>
           </figure>
         )}
       </div>

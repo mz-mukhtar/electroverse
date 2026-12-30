@@ -12,14 +12,23 @@ main.components { max-width: 76.25rem; margin: 0 auto; padding: 2.25rem 3rem 3.5
 .parts .draft { margin: 0 0 1rem; font-size: 0.9375rem; font-weight: 600; color: var(--warning); }
 .pictures { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1.75rem; }
 .pictures figure { margin: 0; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; }
-.pictures .photo { flex: 1 1 20rem; height: 20rem; overflow: hidden; gap: 0; background: var(--surface); border: 1px solid var(--line); }
+/* Every photo has the same frame, with a symbol beside it or not. */
+.pictures .photo { flex: 0 1 34rem; box-sizing: border-box; height: 20rem; overflow: hidden; gap: 0; background: var(--surface); border: 1px solid var(--line); }
 .photo img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-.pictures.equipment .photo { height: auto; min-height: 180px; }
-.pictures.equipment .photo img { flex: none; height: 180px; }
 .photo p { margin: 0; color: var(--pad-text); }
 .photo figcaption { align-self: stretch; padding: 0.35rem 0.75rem; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--muted); }
 .symbol { flex: 1 1 14rem; padding: 1rem; border: 1.5px solid var(--pad-line); background-color: var(--pad); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
-.symbol figcaption { font-weight: 600; }
+.symbol figcaption { font-weight: 600; text-align: center; }
+.icon.drawn { stroke-width: 1.8; }
+.icon.drawn .other { stroke-dasharray: 3 2; }
+.icon.drawn .small { font-size: 12px; }
+/* Small, a symbol needs thicker lines, and a chip's pin names cannot be read. */
+.tiles .icon.drawn { stroke-width: 2.8; }
+.tiles .chip text { display: none; }
+/* The 555 and the 74121 are the bench's own drawings, on a larger grid than the rest. */
+.tiles .chip .icon:not(.drawn) { stroke-width: 4.5; }
+.symbol.chip .icon:not(.drawn) { stroke-width: 1.5; }
+.symbol.chip .icon:not(.drawn) text { font-size: 9px; }
 .colour { margin-bottom: 1.75rem; }
 .parts h2 { margin: 1.5rem 0 0.6rem; font-size: 1.625rem; }
 .colour h2 { margin-top: 0; }
@@ -33,12 +42,15 @@ main.components { max-width: 76.25rem; margin: 0 auto; padding: 2.25rem 3rem 3.5
 .part-page .text { max-width: 42.5rem; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.65; }
 .part-page .text h2 { font-family: var(--sans); }
 .part-page .text .katex-display { overflow-x: auto; overflow-y: hidden; padding: 1rem; background: var(--pad); border-radius: 4px; }
+.part-page .text table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; margin-top: 1.75rem; }
 .used { margin: 0; flex: 1 1 18rem; color: var(--muted); }
 .used summary { cursor: pointer; font-weight: 600; }
 .used ul { margin: 0.4rem 0 0; padding-left: 1.2rem; columns: 18rem; }
+.parts h3 { margin: 1.25rem 0 0.6rem; font-size: 1.0625rem; font-weight: 600; color: var(--muted); }
+.parts h2 + section h3 { margin-top: 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
-.tiles a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; height: 7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.tiles a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; height: 7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); text-align: center; line-height: 1.25; }
 .tiles a:hover { border-color: var(--action); background: var(--pad); text-decoration: none; }
 @media (max-width: 62rem) { .partlist { flex-basis: 100%; } .partlist div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; } .partlist h2 { flex-basis: 100%; } }
-@media (max-width: 40rem) { main.components { padding: 1.5rem 1rem; } .parts h1 { font-size: 2rem; } }
+@media (max-width: 40rem) { .tiles { grid-template-columns: 1fr 1fr; } .tiles a { padding: 0 0.4rem; } main.components { padding: 1.5rem 1rem; } .parts h1 { font-size: 2rem; } }
