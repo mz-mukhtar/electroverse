@@ -1,5 +1,5 @@
 // H: the component and equipment pages, their panels, tasks and animations.
-import { button, run } from "./support/bench";
+import { run } from "./support/bench";
 import { expect, test } from "./support/test";
 import type { Locator, Page } from "@playwright/test";
 
@@ -71,11 +71,45 @@ const choose = (page: Page, group: string, name: string) =>
   page.locator(".tryit").getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true }).click();
 const done = (page: Page, task: number) => expect(page.locator(".tryit .tasks li").nth(task)).toHaveClass("done");
 
+/** Turns a knob that clicks through a list until it shows `text`. */
+async function notch(page: Page, name: string, text: string | RegExp) {
+  const slider = page.getByRole("slider", { name, exact: true });
+  await slider.press("Home");
+  const matches = async () => {
+    const shown = (await slider.getAttribute("aria-valuetext"))!;
+    return typeof text === "string" ? shown === text : text.test(shown);
+  };
+  for (let i = 0; i < 60 && !(await matches()); i++) await slider.press("ArrowUp");
+  await expect(slider).toHaveAttribute("aria-valuetext", text);
+}
+async function ohms(page: Page, value: number) {
+  const digits = String(value).padStart(4, "0");
+  // The hundreds first, so that the box is never all zeros: a short circuit.
+  for (const [dial, at] of [["× 100", 1], ["× 1000", 0], ["× 10", 2], ["× 1", 3]] as const) await knob(page, dial, Number(digits[at]));
+}
+const press = (page: Page, name: string) => page.locator(".tryit").getByRole("button", { name, exact: true }).click();
+
+/** All three tasks of each instrument, worked on its panel. */
 const TASKS: Record<string, (page: Page) => Promise<void>> = {
   breadboard: async (page) => {
-    await page.locator('.tryit [data-hole="b8"]').click();
+    const hole = (at: string) => page.locator(`.tryit [data-hole="${at}"]`).click();
+    await hole("b8");
     await done(page, 0);
-    await button(page, "Clear the board").click();
+    await choose(page, "Tool", "Jumper");
+    await hole("P5");
+    await hole("a5");
+    await done(page, 1);
+    await choose(page, "Tool", "Resistor");
+    await hole("P10");
+    await hole("a10");
+    await choose(page, "Tool", "LED");
+    await hole("b10");
+    await hole("b12");
+    await choose(page, "Tool", "Jumper");
+    await hole("c12");
+    await hole("N12");
+    await press(page, "Check the circuit");
+    await done(page, 2);
   },
   "power-supply": async (page) => {
     await choose(page, "Connected to the terminals", "1 kΩ");
@@ -83,55 +117,113 @@ const TASKS: Record<string, (page: Page) => Promise<void>> = {
     await knob(page, "Current limit", 0.05);
     await choose(page, "Output", "On");
     await done(page, 0);
+    await knob(page, "Voltage", 10);
+    await choose(page, "Connected to the terminals", "100 Ω");
+    await done(page, 1);
+    await choose(page, "Connected to the terminals", "Short");
+    await knob(page, "Current limit", 0.2);
+    await done(page, 2);
   },
   "decade-box": async (page) => {
-    for (const [dial, to] of [["× 1000", 0], ["× 100", 2], ["× 10", 3], ["× 1", 5]] as const) {
-      // Never through all zeros, which is a short circuit.
-      if (dial === "× 1000") await knob(page, "× 100", 2);
-      await knob(page, dial, to);
-    }
+    await ohms(page, 235);
     await done(page, 0);
+    await ohms(page, 500); // 10 V / 20 mA
+    await done(page, 1);
+    await choose(page, "In the circuit", "Unknown resistor");
+    await choose(page, "In the circuit", "Decade box");
+    await ohms(page, 680);
+    await done(page, 2);
   },
   "function-generator": async (page) => {
     await knob(page, "Amplitude", 2);
     await knob(page, "Dial", 10);
     await done(page, 0);
+    await choose(page, "Connected to the 50 Ω output", "50 Ω");
+    await knob(page, "Amplitude", 10);
+    await done(page, 1);
+    await choose(page, "Connected to the 50 Ω output", "Open");
+    await choose(page, "Shape", "Square");
+    await choose(page, "Range", "×1k");
+    await knob(page, "Amplitude", 5);
+    await knob(page, "Offset", 2.5);
+    await done(page, 2);
   },
   multimeter: async (page) => {
     const dial = page.getByRole("slider", { name: "Dial" });
-    for (let i = 0; i < 7 && (await dial.getAttribute("aria-valuetext")) !== "V DC"; i++) await dial.press("ArrowRight");
-    for (let i = 0; i < 7 && (await dial.getAttribute("aria-valuetext")) !== "V DC"; i++) await dial.press("ArrowLeft");
-    await expect(dial).toHaveAttribute("aria-valuetext", "V DC");
-    const lead = (name: string) => page.locator(".lead-row", { hasText: name }).getByRole("combobox", { name: "touching" });
-    await lead("Red lead").selectOption("C");
-    await lead("Black lead").selectOption("G");
+    const turn = async (to: string) => {
+      for (const arrow of ["ArrowRight", "ArrowLeft"])
+        for (let i = 0; i < 7 && (await dial.getAttribute("aria-valuetext")) !== to; i++) await dial.press(arrow);
+      await expect(dial).toHaveAttribute("aria-valuetext", to);
+    };
+    const row = (lead: string) => page.locator(".lead-row", { hasText: lead });
+    const touch = (lead: string, spot: string) => row(lead).getByRole("combobox", { name: "touching" }).selectOption(spot);
+    await turn("V DC");
+    await touch("Red lead", "C");
+    await touch("Black lead", "G");
     await done(page, 0);
+    await turn("Ω");
+    await choose(page, "Board power", "Off");
+    await touch("Red lead", "B");
+    await touch("Black lead", "C");
+    await done(page, 1);
+    // The probes are lifted before the meter is set for current.
+    await touch("Red lead", "");
+    await touch("Black lead", "");
+    await turn("mA");
+    await row("Red lead").getByRole("combobox", { name: "plugged into" }).selectOption("ma");
+    await choose(page, "Link", "Out");
+    await choose(page, "Board power", "On");
+    await touch("Red lead", "P");
+    await touch("Black lead", "B");
+    await done(page, 2);
   },
   galvanometer: async (page) => {
-    await knob(page, "× 100", 2);
-    await knob(page, "× 10", 3);
-    await knob(page, "× 1", 7);
+    await ohms(page, 237);
     await done(page, 0);
+    await choose(page, "Protection resistor", "Out");
+    await done(page, 1);
+    await choose(page, "Protection resistor", "In");
+    await choose(page, "R4", "Unknown 2");
+    await ohms(page, 512);
+    await choose(page, "Protection resistor", "Out");
+    await done(page, 2);
   },
   "ammeter-voltmeter": async (page) => {
-    const meter = page.getByRole("group", { name: /ammeter/i }).first();
-    await meter.locator("select").selectOption("loop");
-    await meter.getByRole("button", { name: "5 mA", exact: true }).click();
-    await meter.getByRole("textbox").fill("3.1");
+    const meter = (name: RegExp) => page.locator(".tryit .meter-half").filter({ has: page.getByRole("heading", { name }) });
+    const [ammeter, voltmeter] = [meter(/^Ammeter/), meter(/^Voltmeter/)];
+    await ammeter.locator("select").selectOption("loop");
+    await ammeter.getByRole("button", { name: "5 mA", exact: true }).click();
+    await ammeter.getByRole("textbox").fill("3.1");
     await done(page, 0);
+    await voltmeter.locator("select").selectOption("r2");
+    await voltmeter.getByRole("button", { name: "10 V", exact: true }).click();
+    await voltmeter.getByRole("textbox").fill("6.8");
+    await done(page, 1);
+    await press(page, "Set up a reversed meter");
+    await ammeter.getByRole("button", { name: "Swap the leads" }).click();
+    await done(page, 2);
   },
   oscilloscope: async (page) => {
+    await notch(page, "Volts/div", "500 mV");
+    await notch(page, "Time/div", "200 µs");
+    await done(page, 0);
     await choose(page, "Trigger slope", "Falling");
     await knob(page, "Trigger level", 0.5);
     await done(page, 1);
+    await choose(page, "Display", "X-Y");
+    await notch(page, "Y frequency", /2/);
+    await knob(page, "Y phase", 0);
+    await done(page, 2);
   },
 };
 
 for (const [id, work] of Object.entries(TASKS))
-  test(`H: the ${id} panel takes a task to done`, async ({ page }) => {
+  test(`H: all three tasks on the ${id} panel can be done`, async ({ page }) => {
     await page.goto(`/#/components/${id}`);
     await expect(page.locator(".tryit .tasks li.done")).toHaveCount(0);
     await work(page);
+    await expect(page.locator(".tryit .tasks li.done")).toHaveCount(3);
+    await expect(page.locator(".tryit .fault")).toHaveCount(0);
   });
 
 test("H: the knobs turn by dragging, and the breadboard works by keyboard", async ({ page }) => {
