@@ -260,6 +260,22 @@ describe("a project", () => {
     expect(aim().value).toBe("Unsaved");
   });
 
+  it("switches to the branch that is chosen", async () => {
+    const two = { ...VIEW, branches: [{ id: 5, name: "main" }, { id: 6, name: "other" }] };
+    const asked = server({
+      "GET /api/projects/3": () => [200, two],
+      "PATCH /api/projects/3": (body) => [200, { ...two, branch: { ...two.branch, id: body.branch, name: "other" } }],
+    });
+    await mount(createElement(ProjectPage, { id: 3 }));
+    const select = page.querySelector<HTMLSelectElement>(".versions select")!;
+    await act(async () => {
+      select.value = "6";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(asked.at(-1)).toEqual(["PATCH /api/projects/3", { branch: 6 }]);
+    expect(page.querySelector("h1")!.textContent).toBe("Bridge (other)");
+  });
+
   it("answers for someone else's project as for none", async () => {
     server({});
     await mount(createElement(ProjectPage, { id: 99 }));

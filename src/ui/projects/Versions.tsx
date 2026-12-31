@@ -96,7 +96,11 @@ export function Versions({ project, act, busy }: { project: ProjectView; act: Ac
     <div className="versions">
       <label>
         Branch
-        <select value={branch.id} disabled={busy} onChange={(e) => void act(() => switchBranch(id, Number(e.target.value)), true)}>
+        <select value={branch.id} disabled={busy} onChange={(e) => {
+          // Read now: the request waits for the draft to be saved, and by then the box shows this branch again.
+          const to = Number(e.target.value);
+          void act(() => switchBranch(id, to), true);
+        }}>
           {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
       </label>
