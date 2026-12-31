@@ -130,6 +130,11 @@ MIGRATIONS = [
             PRIMARY KEY (project_id, user_id)
         )""",
     ],
+    # 6: account roles. Set only by python -m api.roles.
+    [
+        "ALTER TABLE users ADD COLUMN admin INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN instructor INTEGER NOT NULL DEFAULT 0",
+    ],
 ]
 
 

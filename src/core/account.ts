@@ -4,6 +4,9 @@ import { ApiError, post } from "./simulate";
 export interface User {
   name: string;
   email: string;
+  /** Roles, for what the pages show. The server checks them itself. */
+  admin?: true;
+  instructor?: true;
 }
 
 type Who = { user: User | null };

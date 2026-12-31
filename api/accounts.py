@@ -183,8 +183,14 @@ def current_user(request: Request) -> sqlite3.Row:
 User = Annotated[sqlite3.Row, Depends(current_user)]
 
 
+ROLES = ("admin", "instructor")  # columns of users, set only by roles.py
+
+
 def shown(user: sqlite3.Row | None) -> dict:
-    return {"user": {"name": user["name"], "email": user["email"]} if user else None}
+    """The account, for its own owner. A role is named only by those who have it."""
+    if not user:
+        return {"user": None}
+    return {"user": {"name": user["name"], "email": user["email"], **{role: True for role in ROLES if user[role]}}}
 
 
 def not_kept(response: Response) -> None:

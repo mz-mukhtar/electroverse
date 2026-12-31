@@ -8,7 +8,7 @@ import type { ProjectBoard } from "../src/core/board";
 import { Documentation } from "../src/ui/projects/Documentation";
 import { OpenLab } from "../src/ui/projects/OpenLab";
 import { ProjectPage } from "../src/ui/projects/ProjectPage";
-import Preview from "../src/ui/projects/Preview";
+import Preview, { safeAddress } from "../src/ui/projects/Preview";
 import { SessionContext } from "../src/ui/session";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -310,6 +310,31 @@ describe("documentation", () => {
     expect(page.querySelector("strong")!.textContent).toBe("bold");
     expect(page.querySelector("img, script")).toBeNull();
     expect(page.querySelector("a")!.getAttribute("href")).toBe("");
+  });
+
+  it("shows an image as a link, and never loads it", async () => {
+    await mount(createElement(Preview, { text: [
+      "![the board](https://elsewhere.example/a.png)", "![](http://elsewhere.example/b.png)", "![odd](data:image/png;base64,AAAA)",
+      "[![inside](https://elsewhere.example/c.png)](https://example.org/)", "![ref][r]", "$\\includegraphics{https://elsewhere.example/d.png}$",
+      "", "[r]: https://elsewhere.example/e.png", ].join("\n\n") }));
+    expect(page.querySelector("img, image, picture, video, audio, iframe, object, embed, [style*='url'], [srcset]")).toBeNull();
+    const links = [...page.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href"), a.rel]);
+    expect(links).toEqual([
+      ["Image: the board", "https://elsewhere.example/a.png", "noopener noreferrer"],
+      ["Image: http://elsewhere.example/b.png", "http://elsewhere.example/b.png", "noopener noreferrer"],
+      ["Image: odd", "", ""],
+      ["Image: inside", "https://example.org/", "noopener noreferrer"],
+      ["Image: ref", "https://elsewhere.example/e.png", "noopener noreferrer"],
+    ]);
+    expect(page.querySelector("a a")).toBeNull();
+  });
+
+  it("follows http, https and mailto, and no other kind of address", () => {
+    for (const url of ["https://example.org/", "http://example.org/", "HTTPS://example.org/", "mailto:a@example.org", "#fn-1", "/#/about", "//example.org/x"])
+      expect(safeAddress(url), url).toBe(url);
+    for (const url of ["javascript:alert(1)", "JaVaScript:alert(1)", "java\nscript:alert(1)", " javascript:alert(1)", "data:text/html,x", "vbscript:x",
+      "file:///etc/passwd", "ftp://example.org/", "tel:123", "irc://example.org", "xmpp:a@example.org", "blob:http://x/1", "http://["])
+      expect(safeAddress(url), url).toBe("");
   });
 
   it("opens ordinary links in a tab of their own, and leaves unsafe ones dead", async () => {

@@ -22,10 +22,46 @@ function goTo(event: MouseEvent<HTMLAnchorElement>, id: string) {
   place.focus({ preventScroll: true }); // Tab goes on from there
 }
 
+/** An address to follow: a place in the text, or http, https or mailto, however it is written. Anything else is emptied. */
+export function safeAddress(url: string): string {
+  if (url.startsWith("#")) return url;
+  try {
+    return ["http:", "https:", "mailto:"].includes(new URL(url, "http://here.invalid/").protocol) ? url : "";
+  } catch {
+    return "";
+  }
+}
+
+interface HtmlNode {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  children?: HtmlNode[];
+  value?: string;
+}
+
+/**
+ * Every image becomes a link to it. Loaded, it would tell the site it is on
+ * who is reading. An image inside a link is only its words.
+ */
+const imagesAsLinks = () => (tree: HtmlNode) => {
+  const walk = (node: HtmlNode, linked: boolean) => {
+    for (const child of node.children ?? []) {
+      if (child.tagName === "img") {
+        const { src, alt } = child.properties ?? {};
+        child.tagName = linked ? "span" : "a";
+        child.properties = linked ? {} : { href: src };
+        child.children = [{ type: "text", value: `Image: ${alt || src || "no address"}` }];
+      } else walk(child, linked || child.tagName === "a");
+    }
+  };
+  walk(tree, false);
+};
+
 /** Raw HTML is off: it is left out. */
 export default function Preview({ text }: { text: string }) {
   return (
-    <Markdown skipHtml remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} components={{
+    <Markdown skipHtml urlTransform={safeAddress} remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[imagesAsLinks, rehypeKatex]} components={{
       // A link opens in a tab of its own, so that the project stays. An unsafe address is emptied, and an empty
       // link, followed, would load the app afresh: it does nothing, by any button.
       a: ({ node, href, ...link }) => href?.startsWith("#")
