@@ -213,10 +213,10 @@ describe("a value the server refuses as too small", () => {
   }
 
   it.each([
-    [{ id: "R1", type: "resistor", value: 0 }, "value", "0.001", "R1: the resistance must be at least 1 mΩ"],
-    [{ id: "C2", type: "capacitor", value: 0 }, "value", "1e-15", "C2: the capacitance must be at least 1 fF"],
-    [{ id: "L1", type: "inductor", value: 0 }, "value", "1e-12", "L1: the inductance must be at least 1 pH"],
-    [{ id: "VSQ1", type: "square", value: 1, frequency: 1, duty: 0 }, "duty", "1", "VSQ1: the duty cycle must be at least 1 %"],
+    [{ id: "R1", type: "resistor", value: 0 }, "value", "0.001", "R1: the resistance should be at least 1 mΩ"],
+    [{ id: "C2", type: "capacitor", value: 0 }, "value", "1e-15", "C2: the capacitance should be at least 1 fF"],
+    [{ id: "L1", type: "inductor", value: 0 }, "value", "1e-12", "L1: the inductance should be at least 1 pH"],
+    [{ id: "VSQ1", type: "square", value: 1, frequency: 1, duty: 0 }, "duty", "1", "VSQ1: the duty cycle should be at least 1 %"],
   ])("is said in plain words: %o", async (part, key, least, words) => {
     expect(await refused(part, part.type, key, least)).toBe(words);
   });

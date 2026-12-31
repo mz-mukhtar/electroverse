@@ -38,7 +38,7 @@ function tooSmall(part: Part, key: string, msg: string): string | undefined {
   // format() reads anything under a picounit as zero, and a capacitor may be as small as 1 fF.
   const shown = unit === "%" ? `${least} %`
     : least && Math.abs(least) < 1e-12 ? `${least * 1e15} f${unit}` : format(least, unit);
-  return `${part.id}: the ${label} must be at least ${shown}`;
+  return `${part.id}: the ${label} should be at least ${shown}`;
 }
 
 /** Names the part a refused value belongs to. */

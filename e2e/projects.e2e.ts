@@ -83,7 +83,7 @@ test("C: a value the server refuses is said in plain words", async ({ page, acco
   const { id } = await createProject(page, "Zero", divider());
   await openProject(page, id);
   await setValue(page, "R1", "resistance", "0");
-  await expect(saveState(page)).toHaveText("Not saved: R1: the resistance must be at least 1 mΩ");
+  await expect(saveState(page)).toHaveText("Not saved: R1: the resistance should be at least 1 mΩ");
   await setValue(page, "R1", "resistance", "10");
   await expect(saveState(page)).toHaveText("Saved");
 });

@@ -28,7 +28,7 @@ def amount(value: float, unit: str) -> str:
 
 
 def out_of_range(error: dict, part: str | None) -> str | None:
-    """"R1: the resistance must be at least 1 mΩ", or None for any other refusal."""
+    """"R1: the resistance should be at least 1 mΩ", or None for any other refusal."""
     loc = error["loc"]
     bound = BOUNDS.get(error["type"])
     if not bound or len(loc) < 3:
@@ -38,5 +38,5 @@ def out_of_range(error: dict, part: str | None) -> str | None:
         return None
     key, words = bound
     name, unit = number
-    said = f"the {name} must be {words} {amount(error['ctx'][key], unit)}"
+    said = f"the {name} should be {words} {amount(error['ctx'][key], unit)}"
     return f"{part}: {said}" if part else said[0].upper() + said[1:]
