@@ -27,6 +27,7 @@ def backup(destination: Path | None = None) -> Path:
         sys.exit(f"{destination} already exists.")
     with closing(sqlite3.connect(source)) as original, closing(sqlite3.connect(destination)) as copy:
         original.backup(copy)
+        copy.execute("PRAGMA journal_mode = DELETE")  # one file, with nothing beside it to bring along
     return destination
 
 

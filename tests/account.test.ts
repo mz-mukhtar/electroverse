@@ -167,7 +167,7 @@ describe("Explain", () => {
   it("is in the About page only when it is on", () => {
     const off = renderToStaticMarkup(createElement(About));
     expect(off).not.toMatch(/Gemini|Explain|AI explanations/);
-    expect(off).toContain("Every page works without an account.");
+    expect(off).toContain("Everything but saving a project works without an account.");
     const on = explaining(createElement(About));
     expect(on).toContain("Google&#x27;s Gemini, only when you ask.");
     expect(on).toContain("AI explanations can be wrong.");

@@ -8,7 +8,10 @@ import { Home } from "./Home";
 import { LabPage } from "./LabPage";
 import { LabsPage } from "./LabsPage";
 import { Components, TryBench } from "./parts/Components";
-import { isAccountPage, parseRoute } from "./route";
+import { OpenLab } from "./projects/OpenLab";
+import { ProjectPage } from "./projects/ProjectPage";
+import { ProjectsPage } from "./projects/ProjectsPage";
+import { isWorkPage, parseRoute } from "./route";
 import { ExplainContext, SessionContext } from "./session";
 import { TopBar } from "./TopBar";
 import { openTour } from "./tour";
@@ -49,19 +52,21 @@ export function App() {
   const { session, explaining } = useServer();
 
   // The guide, on a first visit to any page, once that page is drawn. It waits
-  // while an account page is open, rather than take someone away from its form.
-  const onForm = isAccountPage(route);
+  // while someone is at work, on a form or a board of their own, rather than take them away.
+  const working = isWorkPage(route);
   useEffect(() => {
-    if (onForm) return;
+    if (working) return;
     const timer = setTimeout(openTour, 500);
     return () => clearTimeout(timer);
-  }, [onForm]);
+  }, [working]);
 
   function content() {
     if (route.page === "about") return <About />;
     if (route.page === "signin") return <SignInPage />;
     if (route.page === "signup") return <SignUpPage />;
     if (route.page === "account") return <AccountPage />;
+    if (route.page === "open") return <OpenLab />;
+    if (route.page === "projects") return route.project ? <ProjectPage key={route.project} id={route.project} /> : <ProjectsPage />;
     if (route.page === "components") {
       return route.bench ? <TryBench item={route.item!} /> : <Components item={route.item} />;
     }
@@ -78,7 +83,8 @@ export function App() {
   }
 
   // A bench has its own slim header and its own main.
-  const bench = route.page === "experiment" || (route.page === "components" && route.bench);
+  const bench = route.page === "experiment" || (route.page === "components" && route.bench)
+    || route.page === "open" || (route.page === "projects" && route.project !== undefined);
 
   return (
     <SessionContext.Provider value={session}>

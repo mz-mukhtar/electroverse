@@ -1,0 +1,91 @@
+import { useContext, useEffect, useState, type FormEvent } from "react";
+import { createProject, deleteProject, listProjects, renameProject, type ProjectSummary } from "../../core/projects";
+import { ApiError } from "../../core/simulate";
+import { SessionContext } from "../session";
+import { SignInHere } from "./Dialog";
+import "./projects.css";
+
+export const failureOf = (e: unknown) => (e instanceof ApiError ? e.message : "The server could not be reached.");
+
+const day = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+const nameIn = (event: FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
+  return String(new FormData(event.currentTarget).get("name") ?? "");
+};
+
+export function ProjectsPage() {
+  const { user } = useContext(SessionContext);
+  const [projects, setProjects] = useState<ProjectSummary[]>();
+  const [failure, setFailure] = useState<string>();
+  const [renaming, setRenaming] = useState<number>();
+
+  const load = () => listProjects().then(setProjects, (e) => setFailure(failureOf(e)));
+  useEffect(() => {
+    if (user) void load();
+  }, [user?.email]);
+
+  async function act(run: () => Promise<unknown>) {
+    setFailure(undefined);
+    try {
+      await run();
+    } catch (e) {
+      setFailure(failureOf(e));
+    }
+  }
+
+  if (user === undefined) return <p>Loading…</p>;
+  if (!user)
+    return (
+      <>
+        <h1>My projects</h1>
+        <p>Sign in to see your projects. The <a href="#/open">open lab</a> works without an account.</p>
+        <SignInHere />
+      </>
+    );
+
+  return (
+    <>
+      <h1>My projects</h1>
+      <form className="named" onSubmit={(e) => {
+        const name = nameIn(e);
+        void act(async () => { window.location.hash = `#/projects/${(await createProject(name)).id}`; });
+      }}>
+        <label>New project <input name="name" required maxLength={80} placeholder="Name" /></label>
+        <button className="run">Create</button>
+      </form>
+      {failure && <p className="error" role="alert">{failure}</p>}
+      {!projects && !failure && <p>Loading…</p>}
+      {projects?.length === 0 && <p>You have no projects yet. Name one above, or save a board from the <a href="#/open">open lab</a>.</p>}
+      <ul className="rows projects">
+        {projects?.map((p) => (
+          <li key={p.id}>
+            {renaming === p.id ? (
+              <form className="named" onSubmit={(e) => {
+                const name = nameIn(e);
+                void act(async () => {
+                  await renameProject(p.id, name);
+                  setRenaming(undefined);
+                  await load();
+                });
+              }}>
+                <input name="name" aria-label={`New name for ${p.name}`} defaultValue={p.name} required maxLength={80} autoFocus />
+                <button>Save name</button>
+                <button type="button" onClick={() => setRenaming(undefined)}>Cancel</button>
+              </form>
+            ) : (
+              <>
+                <a href={`#/projects/${p.id}`}><span className="what"><strong>{p.name}</strong><span>Changed {day(p.updated_at)}</span></span></a>
+                <button onClick={() => setRenaming(p.id)}>Rename</button>
+                <button onClick={() => {
+                  if (window.confirm(`Delete “${p.name}” with all its versions? This cannot be undone.`))
+                    void act(async () => { await deleteProject(p.id); await load(); });
+                }}>Delete</button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

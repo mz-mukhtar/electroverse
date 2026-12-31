@@ -57,10 +57,27 @@ HOST_PORT=8099
 
 The app answers only on your own computer, not on the network.
 
+## Open lab and projects
+
+The **open lab** (`#/open`, linked from the Labs page) is an empty board with every part and all three analyses. It has
+undo and redo (Ctrl+Z, Ctrl+Shift+Z), and works without an account.
+
+Signed in, **Save as project** keeps the board, and *My projects* lists what you have. A project:
+
+- saves itself shortly after each change. A second tab cannot overwrite the first: it is told, and offers to reload;
+- has **versions**, named points with a note that are never edited. Restoring one first saves unsaved work as a version;
+- has **branches**, each started from a version with a draft of its own. Branches cannot be merged;
+- **compares** two versions: parts, values, wires, and the readings, by simulating both again. No readings are stored;
+- has a **Documentation** tab (aim, parts, steps, theory, observations) in Markdown, saved and versioned with the circuit.
+
+One account holds up to 100 projects, and a project up to 200 versions and 20 branches. Each documentation field holds
+5,000 characters. A whole project must also fit in one 64 KB request, so five full fields of a non-Latin script would
+not.
+
 ## Accounts
 
 Anyone who can reach the app can sign up, with a name, an email address and a password of at least 8 characters. No
-email is sent, so an address is not checked. An account does not save circuits or readings yet.
+email is sent, so an address is not checked. An account is needed only to save projects.
 
 Accounts are kept in an SQLite database in the Docker volume `data`. They stay when you rebuild, restart or run
 `docker compose down`. **`docker compose down -v` deletes them.**
@@ -99,7 +116,7 @@ private. To put a backup back, which replaces every account now in the database:
 
 ```sh
 docker compose stop app
-docker compose run --rm -T app sh -c 'cat > /data/electroverse.db' < electroverse-YYYYmmdd-HHMMSS.db
+docker compose run --rm -T app sh -c 'rm -f /data/electroverse.db-wal /data/electroverse.db-shm && cat > /data/electroverse.db' < electroverse-YYYYmmdd-HHMMSS.db
 docker compose start app
 ```
 
@@ -169,7 +186,7 @@ some circuits, and their solutions say so.
 flowchart LR
     B["Browser<br>React and TypeScript"] -- "circuit as JSON" --> A["FastAPI<br>checks it and writes the netlist"]
     B -- "sign up, sign in" --> A
-    A -- "accounts and sessions" --> D[("SQLite")]
+    A -- "accounts, sessions, projects" --> D[("SQLite")]
     A -- "netlist" --> N["ngspice"]
     N -- "voltages and currents" --> A
     A -- "results" --> B
@@ -196,7 +213,7 @@ These parts do not use ngspice:
 | `src/labs/` | One folder for each lab, with its circuits as JSON |
 | `src/ui/` | The pages, the circuit bench, the guide and the styles |
 | `src/content/` | The written manuals, solutions and component pages, in Markdown |
-| `api/` | The FastAPI server: netlist builder, ngspice runner, accounts, Explain and the device models |
+| `api/` | The FastAPI server: netlist builder, ngspice runner, accounts, projects, Explain and the device models |
 | `public/photos/` | The component and equipment photos, with their credits |
 | `tests/` | JavaScript tests (`*.test.ts`) and Python tests (`test_*.py`) |
 | `design/` | Design notes and page mock-ups |

@@ -42,9 +42,11 @@ export function About() {
         the real bench, or to check your work after one. It runs in a browser.
       </p>
       <p>
-        Every page works without an account. If you <a href="#/signup">sign up</a>, this server keeps your name, your
-        email address, a scrambled (hashed) form of your password and the time you signed up, and your browser keeps
-        a cookie that keeps you signed in for up to 30 days. Your circuits and readings are not saved.
+        Everything but saving a project works without an account. If you <a href="#/signup">sign up</a>, this server
+        keeps your name, your email address, a scrambled (hashed) form of your password and the time you signed up, and
+        your browser keeps a cookie that keeps you signed in for up to 30 days. A project you save in the{" "}
+        <a href="#/open">open lab</a> keeps its circuit and your notes until you delete it. Readings are never saved:
+        they come from the simulator each time.
       </p>
 
       <h2>How an experiment works</h2>

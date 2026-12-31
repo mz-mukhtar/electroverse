@@ -59,19 +59,43 @@ function SignedIn({ name }: { name: string }) {
   );
 }
 
+/** The fields to sign in with. The page or the dialog round them says what happens next. */
+export function SignInForm({ onDone }: { onDone?: () => void }) {
+  const { setUser } = useContext(SessionContext);
+  return (
+    <Form button="Sign in" send={async (field) => {
+      setUser(await signIn(field("email"), field("password")));
+      onDone?.();
+    }}>
+      <Field label="Email" name="email" type="email" autoComplete="username" required maxLength={254} />
+      <Field label="Password" name="password" {...PASSWORD} autoComplete="current-password" />
+    </Form>
+  );
+}
+
+export function SignUpForm({ onDone }: { onDone?: () => void }) {
+  const { setUser } = useContext(SessionContext);
+  return (
+    <Form button="Sign up" send={async (field) => {
+      setUser(await signUp(field("name"), field("email"), field("password")));
+      onDone?.();
+    }}>
+      <Field label="Name" name="name" autoComplete="name" required maxLength={80} />
+      <Field label="Email" name="email" type="email" autoComplete="username" required maxLength={254} />
+      <Field label="Password" name="password" {...NEW_PASSWORD} note="At least 8 characters." />
+    </Form>
+  );
+}
+
+const home = () => { window.location.hash = "#/"; };
+
 export function SignInPage() {
-  const { user, setUser } = useContext(SessionContext);
+  const { user } = useContext(SessionContext);
   if (user) return <SignedIn name={user.name} />;
   return (
     <>
       <h1>Sign in</h1>
-      <Form button="Sign in" send={async (field) => {
-        setUser(await signIn(field("email"), field("password")));
-        window.location.hash = "#/";
-      }}>
-        <Field label="Email" name="email" type="email" autoComplete="username" required maxLength={254} />
-        <Field label="Password" name="password" {...PASSWORD} autoComplete="current-password" />
-      </Form>
+      <SignInForm onDone={home} />
       <p>No account yet? <a href="#/signup">Sign up</a></p>
       <p><small>Forgotten your password? Ask whoever runs this server to reset it.</small></p>
     </>
@@ -79,20 +103,13 @@ export function SignInPage() {
 }
 
 export function SignUpPage() {
-  const { user, setUser } = useContext(SessionContext);
+  const { user } = useContext(SessionContext);
   if (user) return <SignedIn name={user.name} />;
   return (
     <>
       <h1>Sign up</h1>
-      <p>An account is optional: every page works without one.</p>
-      <Form button="Sign up" send={async (field) => {
-        setUser(await signUp(field("name"), field("email"), field("password")));
-        window.location.hash = "#/";
-      }}>
-        <Field label="Name" name="name" autoComplete="name" required maxLength={80} />
-        <Field label="Email" name="email" type="email" autoComplete="username" required maxLength={254} />
-        <Field label="Password" name="password" {...NEW_PASSWORD} note="At least 8 characters." />
-      </Form>
+      <p>An account is optional: every lab works without one. It lets you save projects of your own.</p>
+      <SignUpForm onDone={home} />
       <p>Already have an account? <a href="#/signin">Sign in</a></p>
     </>
   );

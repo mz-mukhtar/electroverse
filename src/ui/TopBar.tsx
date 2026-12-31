@@ -21,9 +21,12 @@ export function TopBar({ page }: { page: Route["page"] }) {
       <div className="end">
         {/* Nothing until the server has said who it is, so that "Sign in" does not flash by. */}
         {user && (
-          <a className="who" href="#/account" title="Your account" aria-current={page === "account" ? "page" : undefined}>
-            {user.name}
-          </a>
+          <>
+            {link("#/projects", "My projects", page === "projects")}
+            <a className="who" href="#/account" title="Your account" aria-current={page === "account" ? "page" : undefined}>
+              {user.name}
+            </a>
+          </>
         )}
         {user === null && link("#/signin", "Sign in", page === "signin" || page === "signup")}
         <button className="outline" onClick={startTour}>Show me around</button>

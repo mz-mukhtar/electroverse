@@ -1,8 +1,9 @@
 // A setup's circuit as React Flow nodes and edges.
 
 import type { Edge } from "@xyflow/react";
-import { terminalKey, type Part } from "../../core/circuit";
-import type { Link } from "../../core/bench";
+import { toCircuit, type Link } from "../../core/bench";
+import type { Drawing } from "../../core/board";
+import { terminalKey, type Analysis, type Part, type Wire } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import type { PartNodeType } from "./PartNode";
 
@@ -12,7 +13,7 @@ export const startNodes = ({ circuit, layout }: Setup): PartNodeType[] =>
     return { id: part.id, type: "part", position: { x, y }, data: { part, rotate } };
   });
 
-export const startEdges = ({ circuit }: Setup): Edge[] =>
+export const startEdges = ({ circuit }: { circuit: { wires: Wire[] } }): Edge[] =>
   circuit.wires.map(({ from, to }) => ({
     id: `${terminalKey(from)}--${terminalKey(to)}`,
     source: from.part,
@@ -20,6 +21,20 @@ export const startEdges = ({ circuit }: Setup): Edge[] =>
     target: to.part,
     targetHandle: to.terminal,
   }));
+
+/** What of a board is saved: not React Flow's own objects, nor what is selected. */
+export const drawingOf = ({ nodes, edges, analysis }: { nodes: PartNodeType[]; edges: Link[]; analysis: Analysis }): Drawing => ({
+  parts: nodes.map(({ position: { x, y }, data: { part, rotate } }) => ({ part, x, y, rotate })),
+  wires: toCircuit([], edges).wires,
+  analysis,
+});
+
+/** And back to a board. */
+export const boardOf = ({ parts, wires, analysis }: Drawing) => ({
+  nodes: parts.map(({ part, x, y, rotate }): PartNodeType => ({ id: part.id, type: "part", position: { x, y }, data: { part, rotate } })),
+  edges: startEdges({ circuit: { wires } }),
+  analysis,
+});
 
 /**
  * The wires that are positive leads: everything on the node of a DC or step

@@ -43,8 +43,9 @@
 .tray-empty { margin: 0; color: var(--muted); }
 .palette .carried { position: fixed; z-index: 9000; display: block; transform: translate(-50%, -50%); pointer-events: none; color: var(--action); }
 
-.tablist { display: flex; border-bottom: 1px solid var(--line); }
-.tablist button:not(.react-flow__controls-button) { flex: 1; min-height: 3.25rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-weight: 500; }
+/* A project has one tab more than an experiment, with longer names, so they may take two rows. */
+.tablist { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.tablist button:not(.react-flow__controls-button) { flex: 1 0 auto; padding: 0 0.6rem; min-height: 3.25rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-weight: 500; }
 .tablist button[aria-selected="true"]:not(.react-flow__controls-button) { border-bottom-color: var(--action); font-weight: 700; }
 .panels { flex: 1; min-height: 0; overflow: auto; line-height: 1.45; }
 .tabpanel { padding: 1.1rem 1.25rem; }

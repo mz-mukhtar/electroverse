@@ -10,6 +10,7 @@ from .accounts import router as account_router
 from .limits import BodyLimit
 from .schema import Circuit
 from .netlist import CircuitError, build_netlist
+from .projects import router as project_router
 from .results import results
 from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run
 
@@ -18,6 +19,7 @@ MAX_BODY_BYTES = 64 * 1024
 app = FastAPI(title="ElectroVerse")
 app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
 app.include_router(account_router)
+app.include_router(project_router)
 app.include_router(explain.router)
 
 
