@@ -1,7 +1,7 @@
 Project: ElectroVerse, a browser virtual lab for electrical engineering students.
 Stack: React, TypeScript, Vite, @xyflow/react, Python, FastAPI, ngspice, Docker.
 One container: FastAPI in api/ serves the web app, /api/simulate, /api/account,
-/api/projects, /api/attempts, /api/features and /api/explain.
+/api/projects, /api/invites, /api/attempts, /api/features and /api/explain.
 The browser sends circuit JSON, never netlist text. The server builds the
 netlist from allowed part types and numeric values only.
 Accounts are allowed and optional: every page works signed out. The database is
@@ -9,8 +9,19 @@ SQLite (Python's sqlite3, no other database package) in DATA_DIR, default /data.
 Passwords are hashed with scrypt, only the hash of a session token is stored, and
 account and project requests from another origin are refused. Keep it that way.
 The database upgrades itself: add to MIGRATIONS in api/db.py, never edit one.
-The open lab (src/ui/projects) reuses the bench; do not write a second one. A
-project is only its owner's: others get 404. Readings are never stored.
+The open lab (src/ui/projects) reuses the bench; do not write a second one.
+Readings are never stored.
+A project has an owner, editors and viewers. Every route on one goes through
+access() in api/projects.py: others get 404, a member without the right 403 in
+plain words. Pages only hide or disable. A new route goes into the table in
+tests/test_groups.py. Members see names, never emails or tokens.
+A project with members is edited over the WebSocket in api/live.py: small
+changes (api/ops.py, mirrored in src/core/ops.ts), checked and ordered by the
+server, which picks the part ids. Origin and session are checked before
+accepting, the role in the database on every change. A route that changes a
+project calls notices.changed(). SQLite never runs on the event loop. The app is
+one process: rooms are in memory.
+Merging (api/merge.py) is on the server only.
 Error codes are one list, src/core/errors.json, read by the pages and the server;
 each has a help page. Every /api/simulate error has a code, in plain words,
 never ngspice's text. A circuit warning never blocks Run.

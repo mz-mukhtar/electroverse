@@ -14,13 +14,17 @@ export const partsList = (parts: PlacedPart[]) =>
   parts.map(({ part }) => [`- ${part.id}: ${PARTS[part.type].name}`, description(part)].filter(Boolean).join(", ")).join("\n")
     .slice(0, DOC_LIMIT);
 
-export function Documentation({ docs, board, onChange, locked }: {
+export function Documentation({ docs, board, onChange, locked, writing = {}, onEnter, onLeave }: {
   docs: Docs;
   /** The list made from the board as it is now. */
   board: string;
   onChange: (docs: Docs) => void;
   /** It can be read but not written. */
   locked?: boolean;
+  /** On a live board: who else is writing in a field. Nobody can type there meanwhile. */
+  writing?: Partial<Record<keyof Docs, string>>;
+  onEnter?: (field: keyof Docs) => void;
+  onLeave?: (field: keyof Docs) => void;
 }) {
   const [reading, setReading] = useState(false);
   return (
@@ -40,10 +44,12 @@ export function Documentation({ docs, board, onChange, locked }: {
                 {text ? <Suspense fallback={<p>Loading…</p>}><Preview text={text} /></Suspense> : <small>Nothing written.</small>}
               </div>
             ) : (
-              <textarea aria-labelledby={`doc-${field}`} rows={field === "aim" ? 3 : 6} maxLength={DOC_LIMIT} readOnly={locked}
+              <textarea aria-labelledby={`doc-${field}`} rows={field === "aim" ? 3 : 6} maxLength={DOC_LIMIT} readOnly={locked || !!writing[field]}
+                        onFocus={() => !locked && !writing[field] && onEnter?.(field)} onBlur={() => onLeave?.(field)}
                         value={text} onChange={(e) => onChange({ ...docs, [field]: e.target.value })} />
             )}
-            {field === "parts" && !reading && !locked && (
+            {writing[field] && <small className="writing" role="status">{writing[field]} is writing</small>}
+            {field === "parts" && !reading && !locked && !writing.parts && (
               docs.parts === null ? <small>Filled from the board, and follows it until you edit it.</small>
                 : <button className="link" onClick={() => onChange({ ...docs, parts: null })}>Fill from the board again</button>
             )}

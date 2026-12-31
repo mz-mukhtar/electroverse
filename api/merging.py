@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field, ValidationError
 
+from . import notices
 from .accounts import User, not_kept, same_origin
 from .db import connect
 from .merge import Merged, merge
@@ -90,4 +91,9 @@ def merge_into_main(project_id: InPath, branch_id: InPath, body: Merge, user: Us
                    (now, now, version, int(bool(result.renamed)), branch["id"]))
         set_opened(db, project, user, main["id"])
         touch(db, project_id)
-        return {"project": view(db, project, main["id"]), "renamed": result.renamed, "dropped": result.dropped}
+        done = {"project": view(db, project, main["id"]), "renamed": result.renamed, "dropped": result.dropped}
+    notices.changed(project_id, main["id"], f"{user['name']} merged “{branch['name']}” into this branch.")
+    if result.renamed:
+        notices.changed(project_id, branch["id"], f"{user['name']} merged this branch. " + ", ".join(
+            f"{was} is now {name}" for was, name in result.renamed.items()) + ".")
+    return done

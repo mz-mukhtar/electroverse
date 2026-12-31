@@ -7,6 +7,14 @@ import { format } from "../../core/units";
 
 export type PartNodeType = Node<{ part: Part; rotate: NonNullable<Placement["rotate"]> }, "part">;
 
+/** Who else has a part selected, on a live board. */
+export interface Holder {
+  id: number;
+  name: string;
+  colour: string;
+}
+export const HoldersContext = createContext<Map<string, Holder[]> | undefined>(undefined);
+
 export const ResultContext = createContext<SimulationResult | undefined>(undefined);
 
 // Clockwise order, so rotating by 90 degrees moves one step along.
@@ -180,6 +188,7 @@ export function description(part: Part): string {
 
 export function PartNode({ id, data: { part, rotate }, selected, isConnectable }: NodeProps<PartNodeType>) {
   const result = useContext(ResultContext);
+  const holders = useContext(HoldersContext)?.get(id);
   const updateInternals = useUpdateNodeInternals();
   useEffect(() => updateInternals(id), [id, rotate, updateInternals]);
 
@@ -202,6 +211,11 @@ export function PartNode({ id, data: { part, rotate }, selected, isConnectable }
         const along = position === Position.Left || position === Position.Right ? { top: y } : { left: x };
         return <Handle key={pin} type="source" id={pin} position={position} style={along} title={pin} isConnectable={isConnectable} />;
       })}
+      {holders && (
+        <span className="held" style={{ borderColor: holders[0].colour }}>
+          <span className="by" style={{ background: holders[0].colour }}>{holders.map((h) => h.name).join(", ")}</span>
+        </span>
+      )}
       {part.type !== "ground" && (
         <>
           <span className="label">{part.id} {description(part)}</span>

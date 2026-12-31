@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import AfterValidator
 
+from . import notices
 from .accounts import User, not_kept, same_origin
 from .db import connect
 from .limits import RateLimit, take_turn
@@ -67,7 +68,9 @@ def add(project_id: InPath, version_id: InPath, body: NewComment, user: User):
         take_turn([(_limit, str(user["id"]))], "Too many comments at once. Wait a minute and try again.")
         db.execute("INSERT INTO comments (version_id, user_id, text, created_at) VALUES (?, ?, ?, ?)",
                    (version_id, user["id"], body.text, int(time.time())))
-        return listed(db, version_id, user)
+        now = listed(db, version_id, user)
+    notices.changed(project_id)
+    return now
 
 
 @router.delete("/{comment_id}")
@@ -82,4 +85,6 @@ def delete(project_id: InPath, version_id: InPath, comment_id: InPath, user: Use
         if comment["user_id"] != user["id"] and project["role"] != "owner":
             raise HTTPException(403, "Only its author or the project's owner can delete a comment.")
         db.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
-        return listed(db, version_id, user)
+        now = listed(db, version_id, user)
+    notices.changed(project_id)
+    return now

@@ -3,7 +3,7 @@ import {
   useEdgesState, useNodesInitialized, useNodesState, useReactFlow, type Connection, type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { reading, toCircuit } from "../../core/bench";
 import type { Drawing } from "../../core/board";
 import { checkCircuit, type Report } from "../../core/check";
@@ -12,6 +12,7 @@ import { codesOf, findFaults } from "../../core/faults";
 import { MODELS, type Analysis, type Circuit, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import { ApiError, simulate } from "../../core/simulate";
+import type { LiveBoard } from "../../core/live";
 import { begin, record, redo, seal, typingIn, undo, type History } from "../../core/history";
 import { fieldValue, newPart, PARTS } from "../../core/parts";
 import { FrequencyResponse, Oscilloscope } from "../plots/Plots";
@@ -22,9 +23,9 @@ import { HelpLink } from "../help/Help";
 import { AttemptContext, ExplainContext } from "../session";
 import { Steps } from "../experiment/Steps";
 import { minZoom } from "../phone";
-import { boardOf, drawingOf, leads, startEdges, startNodes } from "./flow";
+import { boardOf, drawingOf, leads, patchBoard, startEdges, startNodes } from "./flow";
 import "./bench.css";
-import { PartIcon, PartNode, ResultContext, sizeOf, type PartNodeType } from "./PartNode";
+import { HoldersContext, PartIcon, PartNode, ResultContext, type Holder, sizeOf, type PartNodeType } from "./PartNode";
 import { Tray } from "./Tray";
 import { ValueInput } from "./ValueInput";
 
@@ -54,7 +55,15 @@ export interface OpenBench {
   tabs?: Tab[];
   /** The board can be looked at and run, but not changed. */
   locked?: boolean;
+  /** The board is shared: it is told what is done here, tells what others do, and keeps the steps of undo. */
+  live?: LiveBoard;
+  /** The parts that others have selected. */
+  holders?: Map<string, Holder[]>;
+  /** The panel tab on screen. */
+  onTab?: (id: string) => void;
 }
+
+const NOTHING = () => () => {};
 
 export interface BenchProps {
   setup: Setup;
@@ -107,11 +116,15 @@ function Workbench({
   /** The board has changed since the report was made. */
   const [stale, setStale] = useState(false);
   useEffect(() => onBoard?.({ nodes, edges, analysis }), [nodes, edges, analysis, onBoard]);
+  /** The readings on screen are of the board as it was. Only on a live board: elsewhere a change takes them away. */
+  const [old, setOld] = useState(false);
   const [error, setError] = useState<{ message: string; code?: string }>();
   const [running, setRunning] = useState(false);
   const explaining = useContext(ExplainContext);
   const log = useContext(AttemptContext);
   const [tab, setTab] = useState(open ? "readings" : "steps");
+  const onTab = open?.onTab;
+  useEffect(() => onTab?.(tab), [tab, onTab]);
   const [view, setView] = useState("circuit");
   /** On a phone, the box of the selected part's settings may be folded out of the way. */
   const [folded, setFolded] = useState(false);
@@ -133,6 +146,24 @@ function Workbench({
   // The circuit of the result on screen; only that one can be explained.
   const [solved, setSolved] = useState<Circuit>();
 
+  const live = open?.live;
+  const now = () => live?.state;
+  const liveState = useSyncExternalStore(live?.subscribe ?? NOTHING, now, now);
+  /** How many of the changes made elsewhere are on this board. */
+  const [absorbed, setAbsorbed] = useState(() => live?.taken ?? 0);
+  const lastPatch = useRef(absorbed);
+  useEffect(() => live?.patchesTo((patch, count) => {
+    if (count <= lastPatch.current) return;
+    lastPatch.current = count;
+    const to = patchBoard(patch);
+    setNodes(to.nodes);
+    setEdges(to.edges);
+    setAnalysis(to.analysis);
+    setAbsorbed(count);
+    // Where a part sits changes no reading.
+    if (Object.keys(patch.renamed).length || patch.ops.some((op) => op.op !== "move")) changed();
+  }), [live]);
+
   const undoable = !!open;
   const [history, setHistory] = useState<History<Drawing>>();
   /** Bumped by undo and redo, so that the value boxes show what came back. */
@@ -142,14 +173,18 @@ function Workbench({
     () => (undoable && !nodes.some((n) => n.dragging) ? drawingOf({ nodes, edges, analysis }) : undefined),
     [undoable, nodes, edges, analysis]);
   useEffect(() => {
-    if (snapshot) setHistory((h) => (h ? record(h, snapshot, typingIn(h.present, snapshot)) : begin(snapshot)));
-  }, [snapshot]);
+    if (live) {
+      if (snapshot) live.shows(snapshot, absorbed);
+    } else if (snapshot) setHistory((h) => (h ? record(h, snapshot, typingIn(h.present, snapshot)) : begin(snapshot)));
+  }, [snapshot, absorbed, live]);
   /** Leaving a field ends the step that typing in it makes. */
-  const leftField = () => setHistory((h) => h && seal(h));
+  const leftField = () => (live ? live.seal() : setHistory((h) => h && seal(h)));
 
   function changed() {
     version.current++;
-    setResult(undefined);
+    // Others may change a live board at any moment: readings stay to be read, marked old.
+    if (live) setOld(true);
+    else setResult(undefined);
     setError(undefined);
     setStale(true);
   }
@@ -161,6 +196,12 @@ function Workbench({
   }, [report]);
 
   function travel(step: typeof undo<Drawing>) {
+    if (live) {
+      if (step === undo) live.undo();
+      else live.redo();
+      setTravels((t) => t + 1);
+      return;
+    }
     if (!history) return;
     const next = step(history);
     if (next === history) return;
@@ -193,17 +234,22 @@ function Workbench({
 
   const selected = nodes.filter((n) => n.selected);
   const part = selected.length === 1 ? selected[0].data.part : undefined;
+  const selectedIds = selected.map((n) => n.id).join();
+  useEffect(() => live?.select(selectedIds ? selectedIds.split(",") : []), [live, selectedIds]);
   const anySelected = selected.length > 0 || edges.some((e) => e.selected);
 
   async function run() {
     const sent = ++version.current;
+    // On a live board an answer still counts when someone has changed something meanwhile: it is old, not wrong.
+    const wanted = () => !!live || version.current === sent;
     setRunning(true);
     setResult(undefined);
     setError(undefined);
     try {
       const request = toCircuit(nodes.map((n) => n.data.part), edges, analysis);
       const reply = await simulate(request);
-      if (version.current === sent) {
+      if (wanted()) {
+        setOld(version.current !== sent);
         setSolved(request);
         setResult(reply);
         setTab("readings");
@@ -214,7 +260,7 @@ function Workbench({
     } catch (e) {
       const code = e instanceof ApiError ? e.code : undefined;
       if (place && code) log?.(place, "run", [code]);
-      if (version.current === sent) {
+      if (wanted()) {
         setError({ message: e instanceof Error ? e.message : String(e), code });
         // On a board of one's own, a run that fails brings up what looks wrong. Run stays as it is.
         if (open) {
@@ -317,7 +363,9 @@ function Workbench({
   }
 
   const parts = nodes.map((n) => n.data.part);
-  const measured_ = result ? parts.flatMap((p) => {
+  // Old readings are of the circuit that was simulated, whatever has been added or removed since.
+  const read = result && old && solved ? solved : { parts, analysis };
+  const measured_ = result ? read.parts.flatMap((p) => {
     const shown = reading(p, result);
     return shown ? [[p.id, shown]] : [];
   }) : [];
@@ -371,8 +419,8 @@ function Workbench({
     <>
       {open && (
         <>
-          <button onClick={() => travel(undo)} disabled={locked || !history?.past.length} title="Undo (Ctrl+Z)">Undo</button>
-          <button onClick={() => travel(redo)} disabled={locked || !history?.future.length} title="Redo (Ctrl+Shift+Z)">Redo</button>
+          <button onClick={() => travel(undo)} disabled={locked || !(live ? liveState?.canUndo : history?.past.length)} title="Undo (Ctrl+Z)">Undo</button>
+          <button onClick={() => travel(redo)} disabled={locked || !(live ? liveState?.canRedo : history?.future.length)} title="Redo (Ctrl+Shift+Z)">Redo</button>
           {/* Undo brings it all back, so it asks nothing first. */}
           <button disabled={locked || !nodes.length} onClick={() => { changed(); setNodes([]); setEdges([]); }}>Clear</button>
         </>
@@ -449,7 +497,7 @@ function Workbench({
     </div>
   );
 
-  const meters = parts.filter((p) => p.type === "voltmeter" || p.type === "ammeter");
+  const meters = read.parts.filter((p) => p.type === "voltmeter" || p.type === "ammeter");
   const others = measured_.filter(([id]) => !meters.some((m) => m.id === id));
   const readings = (
     <>
@@ -467,6 +515,7 @@ function Workbench({
         ))}
       </dl>
       {!result && <p><small>Press Run circuit to take readings.</small></p>}
+      {result && old && <p className="old" role="status">Old readings: the board has changed since. Run the circuit again.</p>}
       {result && result.type !== "op" && <p><small>The plots are over the circuit: use the Circuit and Plots switch.</small></p>}
       {others.length > 0 && <ul>{others.map(([id, shown]) => <li key={id}><strong>{id}</strong>: {shown}</li>)}</ul>}
       {expected}
@@ -512,9 +561,10 @@ function Workbench({
 
   const plots = result && result.type !== "op" && (
     <>
-      {result.type === "tran" && <Oscilloscope result={result} parts={parts} plot={setup.plot} />}
-      {result.type === "ac" && analysis.type === "ac" && (
-        <FrequencyResponse result={result} parts={parts} plot={setup.plot} source={analysis.source} />
+      {old && <p className="old">Old: the board has changed since this was simulated.</p>}
+      {result.type === "tran" && <Oscilloscope result={result} parts={read.parts} plot={setup.plot} />}
+      {result.type === "ac" && read.analysis.type === "ac" && (
+        <FrequencyResponse result={result} parts={read.parts} plot={setup.plot} source={read.analysis.source} />
       )}
     </>
   );
@@ -542,7 +592,8 @@ function Workbench({
               {error.message} <HelpLink code={error.code} />
             </p>
           )}
-          <ResultContext.Provider value={result}>
+          <HoldersContext.Provider value={open?.holders}>
+          <ResultContext.Provider value={old ? undefined : result}>
             <ReactFlow
               nodes={shownNodes}
               edges={edges.map((e) => (wrongWires.has(e) ? { ...e, className: "wrong" } : red.has(e) ? { ...e, className: "lead" } : e))}
@@ -572,6 +623,7 @@ function Workbench({
               <Controls showInteractive={false} position="top-right" />
             </ReactFlow>
           </ResultContext.Provider>
+          </HoldersContext.Provider>
           {editor}
         </div>
       }

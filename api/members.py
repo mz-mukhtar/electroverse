@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
+from . import notices
 from .accounts import TOO_MANY, User, digest, not_kept, same_origin
 from .db import connect
 from .limits import RateLimit, client_of, take_turn
@@ -81,7 +82,9 @@ def change_role(project_id: InPath, member_id: InPath, body: Invite, user: User)
                              (body.role, project_id, member_id))
         if not changed.rowcount:
             raise missing("member")
-        return sharing(db, project)
+        now = sharing(db, project)
+    notices.changed(project_id)
+    return now
 
 
 @router.delete("/api/projects/{project_id}/members/{member_id}")
@@ -92,11 +95,12 @@ def remove(project_id: InPath, member_id: InPath, user: User):
         project = access(db, project_id, user, "viewer" if leaving else "owner")
         if not db.execute("DELETE FROM members WHERE project_id = ? AND user_id = ?", (project_id, member_id)).rowcount:
             raise missing("member") if not leaving else HTTPException(400, "The owner cannot leave. Delete the project instead.")
-        if leaving:
-            return {"left": True}
-        # Otherwise the link that let them in would let them straight back.
-        db.execute("DELETE FROM invites WHERE project_id = ?", (project_id,))
-        return sharing(db, project)
+        if not leaving:
+            # Otherwise the link that let them in would let them straight back.
+            db.execute("DELETE FROM invites WHERE project_id = ?", (project_id,))
+        now = {"left": True} if leaving else sharing(db, project)
+    notices.changed(project_id)
+    return now
 
 
 def invited(db, body: Token):
@@ -145,4 +149,5 @@ def join(body: Token, user: User, request: Request):
             role = invite["role"]
             db.execute("INSERT INTO members (project_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)",
                        (invite["id"], user["id"], role, int(time.time())))
+    notices.changed(invite["id"])
     return {"id": invite["id"], "role": role}

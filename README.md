@@ -13,6 +13,8 @@ students who want to prepare for a session at the real bench, or check their wor
 ## Features
 
 - **An open lab.** An empty board for your own circuits, which you can save as a project.
+- **Shared projects.** Invite others by link to edit or to look on. Everyone on a branch works on one live board, with
+  comments and a chat.
 - **32 experiments in 6 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
   Digital Electronics (6), Building Wiring (4) and Communication Systems (1).
 - **Three tabs for each experiment.** *Manual* has the aim, theory and steps. *Experiment* is the bench, where you
@@ -71,7 +73,7 @@ Signed in, **Save as project** keeps the board, and *My projects* lists what you
 
 - saves itself shortly after each change. A second tab cannot overwrite the first: it is told, and offers to reload;
 - has **versions**, named points with a note that are never edited. Restoring one first saves unsaved work as a version;
-- has **branches**, each started from a version with a draft of its own. Branches cannot be merged;
+- has **branches**, each started from a version with a draft of its own. The owner can merge one into main;
 - **compares** two versions: parts, values, wires, and the readings, by simulating both again. No readings are stored;
 - has a **Documentation** tab (aim, parts, steps, theory, observations) in Markdown, saved and versioned with the circuit.
 
@@ -79,10 +81,43 @@ One account holds up to 100 projects, and a project up to 200 versions and 20 br
 5,000 characters. A whole project must also fit in one 64 KB request, so five full fields of a non-Latin script would
 not.
 
+### Work on a project together
+
+On the project's **People** tab the owner makes a link for an *editor* or a *viewer* and passes it on. The app sends no
+email. Whoever opens the link signs in or signs up, sees what they are invited to, and joins with a button. A link lasts
+7 days; the owner can switch it off, and a new link replaces the old one for that role.
+
+| | Owner | Editor | Viewer |
+|---|---|---|---|
+| Open, run, compare, read versions, comment, chat | yes | yes | yes |
+| Change the board and the documentation, save and restore versions, make branches | yes | yes | |
+| Rename, delete, invite, change roles, remove members, merge | yes | | |
+
+- **Live board.** Everyone on the same branch shares one board and sees who is there and what they have selected. If two
+  people change the same part, the later change wins. A documentation field has one writer at a time, and is let go when
+  they leave it, lose the connection or write nothing for a minute. Undo takes back only your own changes. When the
+  connection is lost the board is read-only until it is back. Everyone runs the simulation for themselves, and readings
+  are marked old when the board changes. A project without members saves itself as before.
+- **Comments** belong to a version, and the **chat** to the project. Both are plain text.
+- **Merging** a branch into main first shows what differs. What only one side changed is taken as it is; where both
+  changed the same thing, the owner picks, and nothing is saved until all is picked. Main as it was is saved as a version
+  first. Branches made before this feature have no known starting point, so every difference is asked.
+- **Leaving.** Someone removed is out at once, and the invite links are switched off with them. What they made stays.
+
+Members see each other's names, never email addresses. The limits, besides those above:
+
+| What | Limit |
+|---|---|
+| Members of a project | 20, besides the owner |
+| Comments | 200 for each version, 2,000 characters each, 20 a minute for each person |
+| Chat | the last 500 messages are kept, 1,000 characters each, 20 in 30 seconds for each person |
+| Opening or using invite links | 30 in 15 minutes for each account, 300 for each address |
+| Live connections | 10 for each person, 64 KB for each message, 200 messages in 5 seconds |
+
 ## Accounts
 
 Anyone who can reach the app can sign up, with a name, an email address and a password of at least 8 characters. No
-email is sent, so an address is not checked. An account is needed only to save projects.
+email is sent, so an address is not checked. An account is needed only to save projects and to join them.
 
 Accounts are kept in an SQLite database in the Docker volume `data`. They stay when you rebuild, restart or run
 `docker compose down`. **`docker compose down -v` deletes them.**
@@ -141,8 +176,26 @@ Put any of these in the `.env` file in the project folder, then run `docker comp
 Each of the four switches is on only when set to `1`. The database folder inside the container is `DATA_DIR`, `/data`
 unless you change it.
 
-Behind a proxy, keep the `Host` header as the browser sent it: account requests that seem to come from another site
-are refused.
+Behind a proxy:
+
+- Keep the `Host` header as the browser sent it: account requests and live connections that seem to come from another site
+  are refused.
+- Pass **WebSocket upgrades** for `/api/projects/`, and let a connection stay open for at least a minute without traffic.
+  Without them, shared projects stay on "Connecting…" or "Reconnecting…" and cannot be edited. In nginx:
+
+  ```nginx
+  location / {
+      proxy_pass http://127.0.0.1:8000;
+      proxy_http_version 1.1;
+      proxy_set_header Host $http_host;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection $http_connection;
+      proxy_read_timeout 75s;
+  }
+  ```
+
+Run **one** copy of the app, with one worker process. Who is on a live board, and who is writing where, is kept in its
+memory, so two copies would not see each other's people. The boards themselves are in the database.
 
 ## Optional: the attempt log
 
@@ -230,6 +283,7 @@ test copy.
 flowchart LR
     B["Browser<br>React and TypeScript"] -- "circuit as JSON" --> A["FastAPI<br>checks it and writes the netlist"]
     B -- "sign up, sign in" --> A
+    B <-- "live board and chat (WebSocket)" --> A
     A -- "accounts, sessions, projects" --> D[("SQLite")]
     A -- "netlist" --> N["ngspice"]
     N -- "voltages and currents" --> A
@@ -257,7 +311,7 @@ These parts do not use ngspice:
 | `src/labs/` | One folder for each lab, with its circuits as JSON |
 | `src/ui/` | The pages, the circuit bench, the guide and the styles |
 | `src/content/` | The written manuals, solutions and component pages, in Markdown |
-| `api/` | The FastAPI server: netlist builder, ngspice runner, accounts, projects, Explain and the device models |
+| `api/` | The FastAPI server: netlist builder, ngspice runner, accounts, projects and their live board, Explain and the device models |
 | `public/photos/` | The component and equipment photos, with their credits |
 | `tests/` | JavaScript tests (`*.test.ts`) and Python tests (`test_*.py`) |
 | `design/` | Design notes and page mock-ups |

@@ -21,6 +21,7 @@ export function autosaver<T>({ initial, revision, save, onState, delay = 800, re
   retry?: number;
 }) {
   let kept = canonical(initial);
+  let saved = initial;
   let latest = initial;
   let based = revision;
   let conflict = false;
@@ -42,6 +43,7 @@ export function autosaver<T>({ initial, revision, save, onState, delay = 800, re
         try {
           based = await save(content, based);
           kept = canonical(content);
+          saved = content;
         } catch (e) {
           const code = e instanceof ApiError ? e.status : 0;
           if (code === 409) {
@@ -78,6 +80,10 @@ export function autosaver<T>({ initial, revision, save, onState, delay = 800, re
     },
     get revision() {
       return based;
+    },
+    /** What the server was last known to have, and what is here now. */
+    get contents() {
+      return { saved, latest };
     },
     get unsaved() {
       return dirty();

@@ -150,8 +150,11 @@ export const renameProject = (id: number, name: string) => sendForView("PATCH", 
 export const switchBranch = (id: number, branch: number) => sendForView("PATCH", `/${id}`, { branch });
 export const deleteProject = (id: number) => send<object>("DELETE", `/${id}`);
 
-export const saveDraft = async (id: number, branch: number, revision: number, board: ProjectBoard) =>
-  (await send<{ revision: number }>("PUT", `/${id}/branches/${branch}`, { revision, board }, board)).revision;
+export async function saveDraft(id: number, branch: number, revision: number, board: ProjectBoard, onShared?: () => void) {
+  const saved = await send<{ revision: number; shared?: true }>("PUT", `/${id}/branches/${branch}`, { revision, board }, board);
+  if (saved.shared) onShared?.();
+  return saved.revision;
+}
 export const saveVersion = (id: number, branch: number, revision: number | undefined, name: string, note: string) =>
   sendForView("POST", `/${id}/versions`, { branch, revision, name, note });
 export const getVersion = (id: number, version: number) =>
@@ -223,3 +226,25 @@ export const mergeBranch = async (id: number, shown: MergePreview, picks: Record
     { main: shown.main.revision, branch: shown.branch.revision, picks });
   return { ...result, project: asView(result.project) };
 };
+
+// ---- The chat. See api/chat.py ----
+
+export const CHAT_LIMIT = 1000;
+export interface ChatMessage {
+  id: number;
+  /** The number of whoever wrote it, among the members. */
+  user: number;
+  by: string;
+  text: string;
+  created_at: number;
+}
+export interface ChatPage {
+  messages: ChatMessage[];
+  /** There are more before these. */
+  older: boolean;
+  unread: number;
+}
+export const getChat = (id: number, before?: number) => send<ChatPage>("GET", `/${id}/chat${before ? `?before=${before}` : ""}`);
+export const sayInChat = (id: number, text: string) => send<ChatMessage>("POST", `/${id}/chat`, { text });
+export const markRead = (id: number, message: number) => send<{ unread: number }>("PUT", `/${id}/chat/read`, { message });
+export const deleteMessage = (id: number, message: number) => send<object>("DELETE", `/${id}/chat/${message}`);

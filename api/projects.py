@@ -4,8 +4,9 @@ A board is parts with their positions, wires, the analysis and the
 documentation. It is checked with the part models of schema.py, but need not be
 finished enough to simulate. Readings are never stored.
 
-Every route here and in members.py, comments.py and merging.py goes through
-access(), which decides who may do what.
+Every route here and in members.py, comments.py, merging.py and chat.py goes
+through access(), which decides who may do what. One that changes something
+others can see then calls notices.changed(), for those who have it open.
 """
 
 import json
@@ -16,6 +17,7 @@ from typing import Annotated, Literal, Union
 from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import AfterValidator, Field, model_validator
 
+from . import notices
 from .accounts import User, not_kept, printable, same_origin
 from .db import connect
 from .schema import TERMINALS, Model, Part, PartId, Wire
@@ -330,7 +332,11 @@ def change(project_id: InPath, body: Change, user: User):
         if body.branch is not None:
             branch_of(db, project_id, body.branch)
             set_opened(db, project, user, body.branch)
-        return view(db, project, project["opened"] if body.branch is None else body.branch)
+        project["name"] = body.name or project["name"]
+        seen = view(db, project, project["opened"] if body.branch is None else body.branch)
+    if body.name is not None:
+        notices.changed(project_id)
+    return seen
 
 
 @router.delete("/{project_id}")
@@ -338,22 +344,32 @@ def delete(project_id: InPath, user: User):
     with connect(write=True) as db:
         access(db, project_id, user, "owner")
         db.execute("DELETE FROM projects WHERE id = ?", (project_id,))  # everything in it goes with it
+    notices.changed(project_id)
     return {"deleted": True}
 
 
 @router.put("/{project_id}/branches/{branch_id}")
 def save(project_id: InPath, branch_id: InPath, body: Draft, user: User):
+    """The whole draft at once, from a page that is not on the live board. It never replaces what it has not seen:
+    a live board that has moved on, or a field that someone is writing in, is a conflict."""
     board = stored(body.board)
     with connect(write=True) as db:
         access(db, project_id, user, "editor")
         branch = branch_of(db, project_id, branch_id)
         # Saving what is already there changes nothing: a lost reply may be sent again.
+        # "shared" tells a page opened before anyone joined to go over to the live board.
+        shared = {"shared": True} if members_of(db, project_id) else {}
         if branch["draft"] == board:
-            return {"revision": branch["revision"]}
+            return {"revision": branch["revision"], **shared}
         unchanged_since(branch, body.revision)
+        before, after = json.loads(branch["draft"])["docs"], body.board.docs.model_dump()
+        for name, writer in notices.writers(branch_id, user["id"]).items():
+            if before[name] != after[name]:
+                raise HTTPException(409, f"{writer} is writing in the documentation now.")
         db.execute("UPDATE branches SET draft = ?, revision = revision + 1 WHERE id = ?", (board, branch_id))
         touch(db, project_id)
-    return {"revision": body.revision + 1}
+    notices.changed(project_id, branch_id, f"{user['name']} saved this board from another page.")
+    return {"revision": body.revision + 1, **shared}
 
 
 @router.post("/{project_id}/versions", status_code=201)
@@ -364,7 +380,9 @@ def save_version(project_id: InPath, body: NewVersion, user: User):
         unchanged_since(branch, body.revision)
         add_version(db, project_id, body.branch, body.name, body.note, branch["draft"], user)
         touch(db, project_id)
-        return view(db, project, body.branch)
+        seen = view(db, project, body.branch)
+    notices.changed(project_id)
+    return seen
 
 
 @router.get("/{project_id}/versions/{version_id}")
@@ -392,7 +410,9 @@ def restore(project_id: InPath, version_id: InPath, body: OnBranch, user: User):
         db.execute("UPDATE branches SET draft = ?, revision = revision + 1 WHERE id = ?",
                    (version["board"], body.branch))
         touch(db, project_id)
-        return view(db, project, body.branch)
+        seen = view(db, project, body.branch)
+    notices.changed(project_id, body.branch, f"{user['name']} restored “{version['name']}”.")
+    return seen
 
 
 def shared_with_main(db, version: sqlite3.Row) -> str | None:
@@ -421,4 +441,6 @@ def new_branch(project_id: InPath, body: NewBranch, user: User):
             raise HTTPException(400, "There is already a branch with this name.") from None
         set_opened(db, project, user, branch_id)
         touch(db, project_id)
-        return view(db, project, branch_id)
+        seen = view(db, project, branch_id)
+    notices.changed(project_id)
+    return seen

@@ -38,4 +38,4 @@ RUN useradd --system --uid 999 --user-group app \
 USER app
 ENV PORT=8000
 EXPOSE 8000
-CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port \"$PORT\" --no-proxy-headers"]
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port \"$PORT\" --no-proxy-headers --ws-max-size 65536"]

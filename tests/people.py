@@ -2,7 +2,7 @@
 
 from fastapi.testclient import TestClient
 
-from api import accounts, comments, members
+from api import accounts, chat, comments, members
 from api.main import app
 
 PASSWORD = "correct horse"
@@ -18,6 +18,7 @@ def fresh_limits(monkeypatch):
     monkeypatch.setattr(accounts, "_limits", accounts.new_limits())
     monkeypatch.setattr(members, "_limits", members.new_limits())
     monkeypatch.setattr(comments, "_limit", comments.new_limit())
+    monkeypatch.setattr(chat, "_limit", chat.new_limit())
 
 
 def student(name: str) -> TestClient:

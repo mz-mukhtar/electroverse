@@ -29,8 +29,8 @@ export default defineConfig({
     // loaded already. The complete build has them all.
     alias: { "jquery-ui/ui/widgets/dialog.js": "jquery-ui/dist/jquery-ui.js" },
   },
-  // An object keeps the Host header, which the account requests compare with Origin.
-  server: { proxy: { "/api": { target: "http://localhost:8000" } } },
+  // An object keeps the Host header, which the account requests and the live board compare with Origin.
+  server: { proxy: { "/api": { target: "http://localhost:8000", ws: true } } },
   // DigitalJS imports names from a CommonJS package, which Node alone cannot do.
   // css: the theme test reads the style sheets.
   test: { css: true, server: { deps: { inline: ["digitaljs", "@joint/core"] } } },

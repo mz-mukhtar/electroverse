@@ -6,6 +6,12 @@
 .part { position: relative; display: grid; place-items: center; }
 .part.selected svg { stroke: var(--action); }
 .part .sign { stroke-width: 1.5; }
+/* Selected by someone else on a live board: an outline, and their name on it. */
+.part .held { position: absolute; inset: -7px -7px -20px; border: 2px dashed; border-radius: 6px; pointer-events: none; }
+.part.vertical .held, .part.chip .held { bottom: -7px; }
+.part .held .by { position: absolute; left: -2px; bottom: 100%; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; padding: 0 5px; border-radius: 4px 4px 4px 0; color: #fff; font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.old { border-left: 4px solid var(--warning); padding: 0.2rem 0.8rem; }
+.canvas > .overlay.old { border-color: var(--warning); }
 /* What the last check points at. */
 .canvas .react-flow__node.wrong .part { background: color-mix(in srgb, var(--lead) 20%, transparent); border-radius: 6px; color: var(--lead); }
 .canvas .react-flow__edge.wrong .react-flow__edge-path { stroke: var(--lead); stroke-width: 5; stroke-dasharray: 8 5; }

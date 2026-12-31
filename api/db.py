@@ -102,6 +102,34 @@ MIGRATIONS = [
         # The version saved by its last merge: versions of the branch older than it are in main.
         "ALTER TABLE branches ADD COLUMN merged INTEGER",
     ],
+    # 5: the live board and the chat.
+    [
+        # The last change of each open page that was applied, so that one sent twice is applied once.
+        """CREATE TABLE live_clients (
+            client TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            branch_id INTEGER NOT NULL REFERENCES branches (id) ON DELETE CASCADE,
+            seq INTEGER NOT NULL,
+            reply TEXT NOT NULL,         -- what it was told about that change, as JSON
+            at INTEGER NOT NULL
+        )""",
+        "CREATE INDEX live_clients_by_age ON live_clients (at)",
+        """CREATE TABLE messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            text TEXT NOT NULL,
+            created_at INTEGER NOT NULL
+        )""",
+        "CREATE INDEX messages_of_project ON messages (project_id, id)",
+        # How far each person has read a project's chat.
+        """CREATE TABLE chat_read (
+            project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            message_id INTEGER NOT NULL,
+            PRIMARY KEY (project_id, user_id)
+        )""",
+    ],
 ]
 
 

@@ -46,6 +46,10 @@ ROUTES = [
     ("GET", "/versions/{version}/comments", None, (200, 200, 200)),
     ("POST", "/versions/{version}/comments", {"text": "Good"}, (201, 201, 201)),
     ("DELETE", "/versions/{version}/comments/{comment}", None, (200, 403, 403)),
+    ("GET", "/chat", None, (200, 200, 200)),
+    ("POST", "/chat", {"text": "Hello"}, (201, 201, 201)),
+    ("PUT", "/chat/read", {"message": 1}, (200, 200, 200)),
+    ("DELETE", "/chat/{message}", None, (200, 403, 403)),  # the owner wrote it
 ]
 
 
@@ -55,7 +59,7 @@ def test_the_table_has_every_route():
     there = {(method.upper(), path[len(prefix):]) for path, methods in app.openapi()["paths"].items()
              if path.startswith(prefix) for method in methods}
     names = {"{branch_id}": "{branch}", "{version_id}": "{version}", "{member_id}": "{sara}", "{role}": "viewer",
-             "{comment_id}": "{comment}"}
+             "{comment_id}": "{comment}", "{message_id}": "{message}"}
 
     def plain(path):
         for a, b in names.items():
@@ -69,7 +73,8 @@ def test_the_table_has_every_route():
 def test_who_may_do_what(group, route, who):
     method, path, body, answers = route
     comment = ok(group.owner.post(f"{group.url}/versions/{group.version}/comments", json={"text": "Mine"}))["comments"][0]["id"]
-    ids = {"main": group.main, "branch": group.branch, "version": group.version, "comment": comment,
+    message = ok(group.owner.post(f"{group.url}/chat", json={"text": "Mine"}))["id"]
+    ids = {"main": group.main, "branch": group.branch, "version": group.version, "comment": comment, "message": message,
            "sara": group.ids["Sara"], "dawit": group.ids["Dawit"]}
     if body:
         body = {k: int(v.format(**ids)) if isinstance(v, str) and v.startswith("{") else v for k, v in body.items()}

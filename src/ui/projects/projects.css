@@ -58,3 +58,16 @@ textarea { font: inherit; background: var(--surface); color: var(--ink); border:
 .invite input { flex: 1; min-width: 0; }
 main.join { max-width: 26rem; }
 main.projects h2 { margin-top: 2rem; }
+.here { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.here li { display: flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.5rem; border: 1px solid; border-radius: 1rem; background: var(--surface); }
+.here i { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+.here li, .here small { white-space: nowrap; }
+.said { font-weight: 600; color: var(--ink); }
+.docs .writing { display: block; font-weight: 600; color: var(--warning); }
+.chat { display: flex; flex-direction: column; gap: 0.6rem; }
+.chat .messages { max-height: 45vh; min-height: 8rem; overflow: auto; }
+.chat article { margin: 0 0 0.6rem; padding-left: 0.6rem; border-left: 3px solid var(--rule); }
+.chat article.mine { border-color: var(--action); }
+.chat article p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat form { display: flex; gap: 0.5rem; align-items: end; }
+.chat textarea { flex: 1; min-width: 0; box-sizing: border-box; font: inherit; }
