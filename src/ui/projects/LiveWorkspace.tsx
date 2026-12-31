@@ -92,7 +92,7 @@ export function LiveWorkspace({ project: given, unsent, onProject, onMerged }: {
   /** Takes an answer from the server. This board follows by itself; another branch opens afresh. */
   const take = (next: ProjectView) => {
     live.setProject({ id: next.id, name: next.name, owner: next.owner, members: next.members, branches: next.branches, versions: next.versions,
-      based_on: next.based_on, publication: next.publication });
+      based_on: next.based_on, publication: next.publication, hidden: next.hidden });
     onProject(next, next.branch.id !== given.branch.id);
   };
   const act: Act = async (request) => {

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { reportProject } from "../../core/moderation";
 import { copyPublic, getPublic, type PublicProject } from "../../core/public";
 import { ApiError } from "../../core/simulate";
 import { Bench } from "../bench/Bench";
@@ -8,19 +9,20 @@ import { Dialog, SignInHere } from "../projects/Dialog";
 import { ReadDocs } from "../projects/Documentation";
 import { BLANK } from "../projects/OpenLab";
 import { BasedOn, failureOf } from "../projects/ProjectsPage";
+import { ReportButton } from "../projects/Report";
 import { SessionContext } from "../session";
 import { date } from "./Gallery";
 
 /** Reads a public project, and says so when there is none. */
-export function WithPublic({ id, children }: { id: number; children: (project: PublicProject) => ReactNode }) {
+export function WithPublic({ id, get = getPublic, children }: { id: number; get?: typeof getPublic; children: (project: PublicProject) => ReactNode }) {
   const [project, setProject] = useState<PublicProject>();
   const [failure, setFailure] = useState<string>();
   useEffect(() => {
     let current = true;
-    getPublic(id).then((p) => current && setProject(p), (e) => current && setFailure(e instanceof ApiError && e.status === 404
+    get(id).then((p) => current && setProject(p), (e) => current && setFailure(e instanceof ApiError && e.status === 404
       ? "This project does not exist, or is not public." : failureOf(e)));
     return () => { current = false; };
-  }, [id]);
+  }, [id, get]);
   if (project) return children(project);
   return (
     <main className="signin">
@@ -71,7 +73,8 @@ function Copy({ project }: { project: PublicProject }) {
   );
 }
 
-function Shown({ project }: { project: PublicProject }) {
+/** `admin`: as an admin sees it, to decide about it. */
+export function Shown({ project, admin }: { project: PublicProject; admin?: boolean }) {
   const { id, title, author, published_at, board, based_on, rebuild, yours } = project;
   const start = useMemo(() => boardOf(board), [board]);
   return (
@@ -79,13 +82,15 @@ function Shown({ project }: { project: PublicProject }) {
       <header className="exbar openbar publicbar">
         <a className="home" href="#/" aria-label="ElectroVerse home"><Mark /></a>
         <div className="name">
-          <nav aria-label="Breadcrumb"><a href="#/gallery">Gallery</a></nav>
+          <nav aria-label="Breadcrumb">{admin ? <a href="#/admin">Reports</a> : <a href="#/gallery">Gallery</a>}</nav>
           <h1 title={title}>{title}</h1>
           <small className="credit">By {author}, {date(published_at)}{based_on && ". "}<BasedOn credit={based_on} /></small>
         </div>
+        {project.hidden && <strong>{yours ? "Hidden by an admin: only you can see this page" : "Hidden"}</strong>}
+        {!yours && !admin && <ReportButton what="this project" send={(reason) => reportProject(id, reason)} />}
         {yours && <a href={`#/projects/${id}`}>Open your project</a>}
-        {rebuild && <a href={`#/public/${id}/rebuild`}>Rebuild this</a>}
-        <Copy project={project} />
+        {rebuild && !admin && <a href={`#/public/${id}/rebuild`}>Rebuild this</a>}
+        {!admin && <Copy project={project} />}
       </header>
       <main className="bench">
         <Bench setup={BLANK} mode="show" board={start} place={`project-${id}`}

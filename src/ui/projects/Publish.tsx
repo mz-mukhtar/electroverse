@@ -9,12 +9,12 @@ import type { Act } from "./Versions";
 
 /** Making one saved version public. The owner does; the members see that it is. */
 export function Publish({ project, act, busy }: { project: ProjectView; act: Act; busy: boolean }) {
-  const { id, versions, publication, role, owner } = project;
+  const { id, versions, publication, hidden, role, owner } = project;
   const [chosen, setChosen] = useState<number>();
   const [asking, setAsking] = useState(false);
   const version = versions.find((v) => v.id === chosen) ?? versions[0];
   const send = (run: () => ReturnType<typeof publish>) => act(async () => ({ ...project, ...(await run()) }), false);
-  if (role !== "owner" && !publication) return null;
+  if (role !== "owner" && !publication && !hidden) return null;
 
   /** The open lab's own checks come first; the server then sees that it runs. */
   async function rebuildable(version: number) {
@@ -25,6 +25,11 @@ export function Publish({ project, act, busy }: { project: ProjectView; act: Act
   return (
     <section className="publish" aria-label="Publish">
       <h3>Publish</h3>
+      {hidden && (
+        <p className="error">
+          An admin has hidden this project from the public. It is not in the gallery, and its link works only for its owner. Publishing it again does not change that.
+        </p>
+      )}
       {publication ? (
         <p>
           <strong>Public</strong> since {day(publication.published_at)}: “{versions.find((v) => v.id === publication.version)?.name}”, as{" "}

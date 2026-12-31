@@ -38,6 +38,7 @@ ROUTES = [
     ("GET", "/api/public", (200, 200, 200, 200, 200)),
     ("GET", "/api/public/{id}", (200, 200, 200, 200, 200)),
     ("POST", "/api/public/{id}/copy", (201, 201, 201, 201, 401)),
+    ("POST", "/api/public/{id}/report", (400, 201, 201, 201, 401)),
 ]
 
 
@@ -51,15 +52,16 @@ def test_the_table_has_every_route():
 def test_who_may_do_what(group, route):
     method, path, answers = route
     path = path.format(id=group.id)
+    body = {"reason": "Rude"} if path.endswith("report") else None
     # Not published, it does not exist, not even for those in it. Signed out, a copy asks for an account first.
     if "{id}" in route[1]:
         for who in EVERYONE:
             expected = 401 if (who, method) == ("nobody", "POST") else 404
-            assert getattr(group, who).request(method, path).status_code == expected, who
+            assert getattr(group, who).request(method, path, json=body).status_code == expected, who
     publish(group)
     before = group.read()
     for who, expected in zip(EVERYONE, answers):
-        assert getattr(group, who).request(method, path).status_code == expected, who
+        assert getattr(group, who).request(method, path, json=body).status_code == expected, who
     assert group.read() == before
 
 
@@ -87,7 +89,7 @@ def test_only_the_published_version_is_shown(group):
     publish(group, published)
     response = group.nobody.get(f"/api/public/{group.id}")
     seen = ok(response)
-    assert seen.keys() == {"id", "title", "author", "published_at", "board", "based_on", "rebuild", "yours"}
+    assert seen.keys() == {"id", "title", "author", "published_at", "board", "based_on", "rebuild", "hidden", "yours"}
     assert (seen["title"], seen["author"], seen["based_on"], seen["yours"]) == ("Bridge", "Abebe", None, False)
     assert seen["board"] == board([part("R1", value=5)], aim="Published aim")
     assert abs(seen["published_at"] - time.time()) < 60

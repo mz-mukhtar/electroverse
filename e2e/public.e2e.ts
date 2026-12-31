@@ -1,24 +1,8 @@
 // Q: public projects: publishing, looking signed out, copying.
 import { button, connect, createProject, deselect, divider, NO_DOCS, node, readProject, run, saveState, tab, wires } from "./support/bench";
+import { another, saveVersion } from "./support/people";
 import { BASE } from "./support/stack";
 import { expect, newAccount, signUp, test } from "./support/test";
-import type { Browser, Page } from "@playwright/test";
-
-/** A window of someone else's, of the same kind as this one, signed in if they have a name. */
-export async function another(browser: Browser, page: Page, attach: (context: any) => void, name?: string): Promise<Page> {
-  const { userAgent, touch } = await page.evaluate(() => ({ userAgent: navigator.userAgent, touch: navigator.maxTouchPoints > 0 }));
-  const context = await browser.newContext({ baseURL: BASE, viewport: page.viewportSize(), userAgent, hasTouch: touch, isMobile: touch });
-  attach(context);
-  const other = await context.newPage();
-  if (name) await signUp(other, newAccount(name));
-  return other;
-}
-
-export const saveVersion = async (page: Page, project: { id: number; branch: { id: number } }, name: string): Promise<number> => {
-  const made = await page.context().request.post(`/api/projects/${project.id}/versions`, { data: { branch: project.branch.id, name } });
-  expect(made.status()).toBe(201);
-  return (await made.json()).versions[0].id;
-};
 
 test("Q: publishes a version, a visitor looks and runs, and another account copies it", async ({ page, browser, watch }) => {
   test.setTimeout(150_000);

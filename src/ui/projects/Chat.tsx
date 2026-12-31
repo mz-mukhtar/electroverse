@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { LiveBoard } from "../../core/live";
+import { reportMessage } from "../../core/moderation";
 import { CHAT_LIMIT, deleteMessage, getChat, markRead, sayInChat, type ChatMessage } from "../../core/projects";
 import { day, failureOf } from "./ProjectsPage";
+import { ReportButton } from "./Report";
 
 const joined = (a: ChatMessage[], b: ChatMessage[]) =>
   [...new Map([...a, ...b].map((m) => [m.id, m])).values()].sort((x, y) => x.id - y.id);
@@ -13,10 +15,17 @@ export function useChat(project: number, live: LiveBoard, connected: boolean, op
   const [unread, setUnread] = useState(0);
   const [failure, setFailure] = useState<string>();
   const you = useRef(0);
+  /** Messages that an admin hid or showed again while a page was being loaded, which may have the old text. */
+  const amended = useRef(new Map<number, ChatMessage>());
+  const latest = (all: ChatMessage[]) => all.map((m) => amended.current.get(m.id) ?? m);
   you.current = live.state.people.find((p) => p.id === live.state.you)?.user ?? you.current;
 
   useEffect(() => live.onChat((event) => {
     if (event.type === "unchat") return setMessages((all) => all?.filter((m) => m.id !== event.id));
+    if (event.type === "rechat") {
+      amended.current.set(event.message.id, event.message);
+      return setMessages((all) => all && latest(all));
+    }
     setMessages((all) => all && joined(all, [event.message]));
     if (event.message.user !== you.current) setUnread((n) => n + 1);
   }), [live]);
@@ -25,9 +34,10 @@ export function useChat(project: number, live: LiveBoard, connected: boolean, op
   useEffect(() => {
     if (!connected) return;
     let current = true;
+    amended.current.clear();
     getChat(project).then((page) => {
       if (!current) return;
-      setMessages(page.messages);
+      setMessages(latest(page.messages));
       setOlder(page.older);
       setUnread(page.unread);
     }, (e) => current && setFailure(failureOf(e)));
@@ -61,15 +71,16 @@ export function useChat(project: number, live: LiveBoard, connected: boolean, op
     messages, older, unread, failure, you: you.current,
     say: (text: string) => act(async () => {
       const message = await sayInChat(project, text);
-      setMessages((all) => joined(all ?? [], [message]));
+      setMessages((all) => joined(all ?? [], latest([message])));
     }),
+    report: (id: number, reason: string) => reportMessage(project, id, reason),
     remove: (id: number) => act(async () => {
       await deleteMessage(project, id);
       setMessages((all) => all?.filter((m) => m.id !== id));
     }),
     more: () => act(async () => {
       const page = await getChat(project, messages?.[0]?.id);
-      setMessages((all) => joined(page.messages, all ?? []));
+      setMessages((all) => joined(latest(page.messages), all ?? []));
       setOlder(page.older);
     }),
   };
@@ -80,7 +91,7 @@ export function Chat({ chat, owner }: {
   /** Whether this person owns the project, and so may delete any message. */
   owner: boolean;
 }) {
-  const { messages, older, failure, you, say, remove, more } = chat;
+  const { messages, older, failure, you, say, report, remove, more } = chat;
   const [sending, setSending] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   /** The list follows new messages unless someone has scrolled up to read. */
@@ -109,9 +120,12 @@ export function Chat({ chat, owner }: {
         {messages?.map((m) => (
           <article key={m.id} className={m.user === you ? "mine" : undefined}>
             <small><strong>{m.by}</strong>, {day(m.created_at)}</small>
-            <p>{m.text}</p>
+            <p>{m.hidden ? <em>Hidden by an admin</em> : m.text}</p>
             {(m.user === you || owner) && (
               <button className="link" aria-label={`Delete the message by ${m.by}: ${m.text.slice(0, 40)}`} onClick={() => void remove(m.id)}>Delete</button>
+            )}{" "}
+            {m.user !== you && !m.hidden && (
+              <ReportButton what={`the message by ${m.by}`} label={`Report the message by ${m.by}: ${m.text.slice(0, 40)}`} send={(reason) => report(m.id, reason)} />
             )}
           </article>
         ))}

@@ -13,7 +13,7 @@ from starlette.testclient import WebSocketDenialResponse
 from starlette.websockets import WebSocketDisconnect
 from fastapi.testclient import TestClient
 
-from api import chat, live, notices, ops
+from api import chat, live, notices, ops, roles
 from api.main import app
 from people import Group, add_member, board, fresh_limits, new_project, ok, part, student, wire
 
@@ -560,6 +560,18 @@ def test_a_message_reaches_everyone_whatever_branch_they_are_on(sit, group):
     assert seats[0].until("unchat")["id"] == sent["id"]
     assert group.viewer.delete(f"{group.url}/chat/{sent['id']}").status_code == 404
     assert "@" not in json.dumps(sent)
+
+
+def test_a_message_hidden_by_an_admin_changes_in_open_chats(sit, group):
+    seats = [sit(group.owner), sit(group.viewer, group.branch)]
+    sent = ok(say(group.editor, group, "Something rude"))
+    ok(group.viewer.post(f"{group.url}/chat/{sent['id']}/report", json={"reason": "Rude"}))
+    roles.set_role("other@example.com", "admin", True)
+    ok(group.stranger.post(f"/api/admin/messages/{sent['id']}", json={"action": "hide"}))
+    for seat in seats:
+        assert seat.until("rechat")["message"] == {**sent, "text": "", "hidden": True}
+    ok(group.stranger.post(f"/api/admin/messages/{sent['id']}", json={"action": "unhide"}))
+    assert seats[0].until("rechat")["message"] == sent
 
 
 def test_the_chat_comes_a_hundred_at_a_time_and_keeps_five_hundred(group, fresh):

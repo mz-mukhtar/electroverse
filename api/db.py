@@ -149,6 +149,36 @@ MIGRATIONS = [
     ],
     # 8: "Rebuild this" on a public project.
     ["ALTER TABLE publications ADD COLUMN rebuild INTEGER NOT NULL DEFAULT 0"],
+    # 9: reports, and what admins do about them.
+    [
+        # On the project, not its publication: publishing again does not undo it.
+        "ALTER TABLE projects ADD COLUMN hidden_at INTEGER",
+        "ALTER TABLE messages ADD COLUMN hidden_at INTEGER",
+        """CREATE TABLE reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+            message_id INTEGER REFERENCES messages (id) ON DELETE CASCADE,  -- NULL: the public project itself
+            title TEXT NOT NULL,         -- what was reported, in a few words
+            reason TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            outcome TEXT                 -- 'hidden' or 'dismissed'; NULL while it is open
+        )""",
+        "CREATE UNIQUE INDEX one_report_each ON reports (user_id, project_id, COALESCE(message_id, 0))",
+        "CREATE INDEX reports_of_message ON reports (message_id)",
+        "CREATE INDEX reports_of_project ON reports (project_id)",
+        # Kept when the item, or the admin's account, is gone.
+        """CREATE TABLE moderation (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            at INTEGER NOT NULL,
+            admin_id INTEGER NOT NULL,
+            admin TEXT NOT NULL,
+            action TEXT NOT NULL,        -- 'hide', 'unhide' or 'dismiss'
+            kind TEXT NOT NULL,          -- 'project' or 'message'
+            item INTEGER NOT NULL,
+            title TEXT NOT NULL
+        )""",
+    ],
 ]
 
 

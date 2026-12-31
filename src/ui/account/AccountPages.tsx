@@ -174,6 +174,7 @@ export function AccountPage() {
     <>
       <h1>Your account</h1>
       <p><strong>{user.name}</strong><br />{user.email}</p>
+      {user.admin && <p>You are an admin: see the <a href="#/admin">reports</a>.</p>}
       <button onClick={leave}>Sign out</button>
       {failure && <p className="error" role="alert">{failure}</p>}
 

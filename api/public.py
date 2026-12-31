@@ -98,13 +98,13 @@ def set_rebuild(project_id: InPath, body: Rebuild, user: User):
     """Lets others wire what is public from its parts, or stops it. The title and the date stay."""
     with connect() as db:
         access(db, project_id, user, "owner")
-        row = published(db, project_id)
+        row = published(db, project_id, user)
         board = board_of(db, row)
     if body.on:
         must_rebuild(board)
     with connect(write=True) as db:
         access(db, project_id, user, "owner")
-        if published(db, project_id)["version_id"] != row["version_id"]:
+        if published(db, project_id, user)["version_id"] != row["version_id"]:
             raise HTTPException(422, "Another version was published meanwhile. Try again.")
         db.execute("UPDATE publications SET rebuild = ? WHERE project_id = ?", (body.on, project_id))
         now = {"publication": publication_of(db, project_id)}
@@ -114,20 +114,25 @@ def set_rebuild(project_id: InPath, body: Rebuild, user: User):
 
 # ---- For everyone ----
 
-PUBLISHED = ("SELECT publications.*, users.name AS author, projects.user_id, based_on_title, based_on_author FROM publications "
+PUBLISHED = ("SELECT publications.*, users.name AS author, projects.user_id, hidden_at, based_on_title, based_on_author FROM publications "
              "JOIN projects ON projects.id = publications.project_id JOIN users ON users.id = projects.user_id ")
 
 
-def published(db, project_id: int):
-    """The publication, or the 404 that a project which is not public gives."""
+def published(db, project_id: int, user=None):
+    """The publication, or the 404 that a project which is not public gives. Hidden by an admin, it is there for its owner only."""
     row = db.execute(PUBLISHED + "WHERE publications.project_id = ?", (project_id,)).fetchone()
-    if not row:
+    if not row or (row["hidden_at"] and not (user and user["id"] == row["user_id"])):
         raise missing("public project")
     return row
 
 
 def board_of(db, row) -> str:
     return db.execute("SELECT board FROM versions WHERE id = ?", (row["version_id"],)).fetchone()[0]
+
+
+def in_full(db, row) -> dict:
+    return {**in_list(row), "based_on": credit(row), "board": json.loads(board_of(db, row)), "rebuild": bool(row["rebuild"]),
+            "hidden": bool(row["hidden_at"])}
 
 
 def in_list(row) -> dict:
@@ -140,7 +145,7 @@ def gallery(search: Annotated[str, Query(max_length=80)] = "", page: Annotated[i
     words = " ".join(search.split())
     for special in "\\%_":
         words = words.replace(special, "\\" + special)
-    where = "WHERE title LIKE ? ESCAPE '\\' "
+    where = "WHERE title LIKE ? ESCAPE '\\' AND publications.project_id NOT IN (SELECT id FROM projects WHERE hidden_at IS NOT NULL) "
     with connect() as db:
         db.execute("BEGIN")  # both of one moment
         [total] = db.execute(f"SELECT COUNT(*) FROM publications {where}", (f"%{words}%",)).fetchone()
@@ -154,15 +159,14 @@ def read(project_id: InPath, request: Request):
     user = signed_in(request)
     with connect() as db:
         db.execute("BEGIN")
-        row = published(db, project_id)
-        return {**in_list(row), "based_on": credit(row), "board": json.loads(board_of(db, row)), "rebuild": bool(row["rebuild"]),
-                "yours": bool(user and user["id"] == row["user_id"])}
+        row = published(db, project_id, user)
+        return {**in_full(db, row), "yours": bool(user and user["id"] == row["user_id"])}
 
 
 @router.post("/api/public/{project_id}/copy", status_code=201)
 def copy(project_id: InPath, user: User):
     """A new private project of this person's own, with the name of what it is based on."""
     with connect(write=True) as db:
-        row = published(db, project_id)
+        row = published(db, project_id, user)
         copied, _ = add_project(db, user, row["title"], board_of(db, row), (row["title"], row["author"]))
     return {"id": copied}

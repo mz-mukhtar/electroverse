@@ -91,7 +91,8 @@ type Incoming =
   | ChatEvent
   | { type: "error"; message: string }
   | { type: "pong" };
-export type ChatEvent = { type: "chat"; message: ChatMessage } | { type: "unchat"; id: number };
+/** `rechat`: a message reads otherwise than it did. An admin has hidden it, or shown it again. */
+export type ChatEvent = { type: "chat" | "rechat"; message: ChatMessage } | { type: "unchat"; id: number };
 
 /** One thing that a step of undo puts back, or that a redo does again. */
 type Change =
@@ -452,6 +453,7 @@ export function liveBoard({ board, revision, role, project, unsent = [], connect
         return update({ role: message.role, notice: `You are now ${message.role === "editor" ? "an editor" : "a viewer"} of this project.` });
       case "chat":
       case "unchat":
+      case "rechat":
         for (const listener of chatListeners) listener(message);
         return;
       case "error": return tell({ notice: message.message });

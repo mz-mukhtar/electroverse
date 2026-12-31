@@ -71,6 +71,8 @@ export interface ProjectInfo {
   based_on?: Credit | null;
   /** Null while nothing of it is public. */
   publication?: Publication | null;
+  /** An admin has hidden it from the public. Publishing again does not undo that. */
+  hidden?: boolean;
   /** Everyone but the owner. A project without any is private. */
   members: Member[];
   branches: { id: number; name: string }[];
@@ -257,6 +259,8 @@ export interface ChatMessage {
   by: string;
   text: string;
   created_at: number;
+  /** An admin has hidden it, and its text is not sent. */
+  hidden?: boolean;
 }
 export interface ChatPage {
   messages: ChatMessage[];

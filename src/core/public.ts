@@ -15,6 +15,8 @@ export interface PublicProject extends PublicSummary {
   based_on: Credit | null;
   /** The author lets others wire it from its parts. */
   rebuild: boolean;
+  /** Hidden by an admin: only its owner, and admins, still get it. */
+  hidden?: boolean;
   /** Whether this account is its owner's. */
   yours: boolean;
 }

@@ -52,6 +52,7 @@ ROUTES = [
     ("GET", "/chat", None, (200, 200, 200)),
     ("POST", "/chat", {"text": "Hello"}, (201, 201, 201)),
     ("PUT", "/chat/read", {"message": 1}, (200, 200, 200)),
+    ("POST", "/chat/{message}/report", {"reason": "Rude"}, (400, 201, 201)),  # one's own cannot be reported
     ("DELETE", "/chat/{message}", None, (200, 403, 403)),  # the owner wrote it
 ]
 

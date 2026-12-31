@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { currentUser, features, type User } from "../core/account";
 import { logAttempt } from "../core/attempts";
 import { About } from "./about/About";
+import { AdminPage, ReportedPage } from "./admin/AdminPage";
 import { AccountPage, SignInPage, SignUpPage } from "./account/AccountPages";
 import { LABS } from "./catalogue";
 import { ExperimentPage } from "./experiment/ExperimentPage";
@@ -82,6 +83,7 @@ export function App() {
     if (route.page === "projects") return route.project ? <ProjectPage key={route.project} id={route.project} /> : <ProjectsPage />;
     if (route.page === "gallery") return <Gallery />;
     if (route.page === "public") return route.rebuild ? <RebuildPage key={route.project} id={route.project} /> : <PublicPage key={route.project} id={route.project} />;
+    if (route.page === "admin") return route.project ? <ReportedPage key={route.project} id={route.project} /> : <AdminPage />;
     if (route.page === "components") {
       return route.bench ? <TryBench item={route.item!} /> : <Components item={route.item} />;
     }
@@ -99,7 +101,7 @@ export function App() {
 
   // A bench has its own slim header and its own main.
   const bench = route.page === "experiment" || (route.page === "components" && route.bench)
-    || route.page === "open" || route.page === "public" || (route.page === "projects" && route.project !== undefined);
+    || route.page === "open" || route.page === "public" || ((route.page === "projects" || route.page === "admin") && route.project !== undefined);
 
   return (
     <SessionContext.Provider value={session}>

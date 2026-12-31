@@ -18,6 +18,7 @@ export type Route =
   | { page: "projects"; project?: number }
   | { page: "gallery" }
   | { page: "public"; project: number; rebuild?: true }
+  | { page: "admin"; project?: number }
   | { page: "join"; token: string }
   | { page: "components"; item?: string; bench?: boolean }
   | { page: "lab"; lab: string }
@@ -26,8 +27,8 @@ export type Route =
 export const isAccountPage = (route: Route): route is Extract<Route, { page: "signin" | "signup" | "account" }> =>
   route.page === "signin" || route.page === "signup" || route.page === "account";
 
-type WorkPage = "signin" | "signup" | "account" | "open" | "projects" | "public" | "join" | "help";
-const WORK: string[] = ["signin", "signup", "account", "open", "projects", "public", "join", "help"] satisfies WorkPage[];
+type WorkPage = "signin" | "signup" | "account" | "open" | "projects" | "public" | "admin" | "join" | "help";
+const WORK: string[] = ["signin", "signup", "account", "open", "projects", "public", "admin", "join", "help"] satisfies WorkPage[];
 
 /** Pages where someone is at work: the guide does not start over them, and has no stop on them. */
 export const isWorkPage = (route: Route): route is Extract<Route, { page: WorkPage }> => WORK.includes(route.page);
@@ -39,7 +40,8 @@ const numberIn = (text?: string) => (/^[1-9]\d{0,14}$/.test(text ?? "") ? Number
  * #/, #/components, #/components/<id>, #/components/<id>/try, #/labs,
  * #/labs/<lab>, #/labs/<lab>/<experiment>/<tab>, #/about, #/signin, #/signup,
  * #/account, #/open, #/projects, #/projects/<number>, #/gallery,
- * #/public/<number>, #/public/<number>/rebuild, #/join/<token>, #/help and #/help/<code>. The tab is manual (the default), experiment or solution. Links
+ * #/public/<number>, #/public/<number>/rebuild, #/admin,
+ * #/admin/projects/<number>, #/join/<token>, #/help and #/help/<code>. The tab is manual (the default), experiment or solution. Links
  * made before these, #/<lab>/<experiment>, still open. An experiment marked
  * Coming opens only with `preview`.
  */
@@ -56,6 +58,10 @@ export function parseRoute(hash: string, preview: boolean): Route {
     return { page: "projects", ...(project && { project }) };
   }
   if (parts[0] === "gallery") return { page: "gallery" };
+  if (parts[0] === "admin") {
+    const project = parts[1] === "projects" ? numberIn(parts[2]) : undefined;
+    return { page: "admin", ...(project && { project }) };
+  }
   if (parts[0] === "public") {
     const project = numberIn(parts[1]);
     return project ? { page: "public", project, ...(parts[2] === "rebuild" && { rebuild: true }) } : { page: "gallery" };

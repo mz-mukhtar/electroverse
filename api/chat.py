@@ -35,8 +35,21 @@ _limit = new_limit()
 
 router = APIRouter(prefix="/api/projects/{project_id}/chat", dependencies=[Depends(same_origin), Depends(not_kept)])
 
-MESSAGES = ("SELECT messages.id, user_id AS user, users.name AS by, text, messages.created_at FROM messages "
+# What an admin has hidden never leaves the server.
+MESSAGES = ("SELECT messages.id, user_id AS user, users.name AS by, CASE WHEN hidden_at IS NULL THEN text ELSE '' END AS text, "
+            "messages.created_at, hidden_at IS NOT NULL AS hidden FROM messages "
             "JOIN users ON users.id = user_id WHERE project_id = ? ")
+
+
+def said(row) -> dict:
+    return {**dict(row), "hidden": bool(row["hidden"])}
+
+
+def message_of(db, project_id: int, message_id: int) -> dict:
+    row = db.execute(MESSAGES + "AND messages.id = ?", (project_id, message_id)).fetchone()
+    if not row:
+        raise missing("message")
+    return said(row)
 
 
 def unread(db, project_id: int, user_id: int) -> int:
@@ -53,7 +66,7 @@ def read(project_id: InPath, user: User, before: Annotated[int, Query(ge=1, le=2
         access(db, project_id, user)
         rows = db.execute(MESSAGES + "AND messages.id < ? ORDER BY messages.id DESC LIMIT ?",
                           (project_id, before, PAGE + 1)).fetchall()
-        return {"messages": [dict(row) for row in reversed(rows[:PAGE])], "older": len(rows) > PAGE,
+        return {"messages": [said(row) for row in reversed(rows[:PAGE])], "older": len(rows) > PAGE,
                 "unread": unread(db, project_id, user["id"])}
 
 
@@ -66,7 +79,7 @@ def say(project_id: InPath, body: NewMessage, user: User):
                                 (project_id, user["id"], body.text, int(time.time()))).lastrowid
         db.execute("DELETE FROM messages WHERE project_id = ? AND id <= (SELECT id FROM messages WHERE project_id = ? "
                    "ORDER BY id DESC LIMIT 1 OFFSET ?)", (project_id, project_id, KEPT))
-        message = dict(db.execute(MESSAGES + "AND messages.id = ?", (project_id, message_id)).fetchone())
+        message = message_of(db, project_id, message_id)
     notices.tell(project_id, {"type": "chat", "message": message})
     return message
 

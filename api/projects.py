@@ -279,6 +279,7 @@ def about(db, project_id: int) -> dict:
         "owner": project["owner"],
         "based_on": credit(project),
         "publication": publication_of(db, project_id),
+        "hidden": bool(project["hidden_at"]),
         "members": members_of(db, project_id),
         "branches": [dict(b) for b in branches],
         "versions": [dict(v) for v in versions],
