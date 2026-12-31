@@ -72,7 +72,7 @@ function Copy({ project }: { project: PublicProject }) {
 }
 
 function Shown({ project }: { project: PublicProject }) {
-  const { id, title, author, published_at, board, based_on, yours } = project;
+  const { id, title, author, published_at, board, based_on, rebuild, yours } = project;
   const start = useMemo(() => boardOf(board), [board]);
   return (
     <>
@@ -84,6 +84,7 @@ function Shown({ project }: { project: PublicProject }) {
           <small className="credit">By {author}, {date(published_at)}{based_on && ". "}<BasedOn credit={based_on} /></small>
         </div>
         {yours && <a href={`#/projects/${id}`}>Open your project</a>}
+        {rebuild && <a href={`#/public/${id}/rebuild`}>Rebuild this</a>}
         <Copy project={project} />
       </header>
       <main className="bench">

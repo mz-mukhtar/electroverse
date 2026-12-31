@@ -13,6 +13,8 @@ export interface PublicSummary {
 export interface PublicProject extends PublicSummary {
   board: ProjectBoard;
   based_on: Credit | null;
+  /** The author lets others wire it from its parts. */
+  rebuild: boolean;
   /** Whether this account is its owner's. */
   yours: boolean;
 }
@@ -30,6 +32,8 @@ export const getPublic = (id: number) => request<PublicProject>("GET", `/api/pub
 export const copyPublic = async (id: number) => (await request<{ id: number }>("POST", `/api/public/${id}/copy`)).id;
 
 type Published = { publication: Publication | null };
-export const publish = (project: number, version: number) =>
-  request<Published>("PUT", `/api/projects/${project}/publication`, { version });
+export const publish = (project: number, version: number, rebuild: boolean) =>
+  request<Published>("PUT", `/api/projects/${project}/publication`, { version, rebuild });
+export const setRebuild = (project: number, on: boolean) =>
+  request<Published>("PUT", `/api/projects/${project}/publication/rebuild`, { on });
 export const unpublish = (project: number) => request<Published>("DELETE", `/api/projects/${project}/publication`);

@@ -1,5 +1,6 @@
 """Public projects: what is shown to whom, the gallery, and copies."""
 
+import shutil
 import time
 
 import pytest
@@ -86,7 +87,7 @@ def test_only_the_published_version_is_shown(group):
     publish(group, published)
     response = group.nobody.get(f"/api/public/{group.id}")
     seen = ok(response)
-    assert seen.keys() == {"id", "title", "author", "published_at", "board", "based_on", "yours"}
+    assert seen.keys() == {"id", "title", "author", "published_at", "board", "based_on", "rebuild", "yours"}
     assert (seen["title"], seen["author"], seen["based_on"], seen["yours"]) == ("Bridge", "Abebe", None, False)
     assert seen["board"] == board([part("R1", value=5)], aim="Published aim")
     assert abs(seen["published_at"] - time.time()) < 60
@@ -98,7 +99,7 @@ def test_only_the_published_version_is_shown(group):
 
 def test_publishing_again_updates_and_unpublishing_takes_away(group, monkeypatch):
     first = publish(group)
-    assert first == {"version": group.version, "title": "Bridge", "published_at": first["published_at"]}
+    assert first == {"version": group.version, "title": "Bridge", "published_at": first["published_at"], "rebuild": False}
     # Renaming, or saving, changes nothing for others until it is published again.
     ok(group.owner.patch(group.url, json={"name": "New name"}))
     group.save(board([part("R1", value=9)]))
@@ -165,7 +166,7 @@ def test_the_gallery_is_newest_first_searched_by_title_and_paged(group):
         for n in range(1, 51):
             project = connection.execute("INSERT INTO projects (user_id, name, created_at, updated_at) VALUES (?, 'p', 1, 1)", (user,)).lastrowid
             title = {7: "100% Filter", 8: "RC_filter", 9: "rc filter"}.get(n, f"Circuit {n}")
-            connection.execute("INSERT INTO publications VALUES (?, ?, ?, ?)", (project, version, title, 1000 + n))
+            connection.execute("INSERT INTO publications (project_id, version_id, title, published_at) VALUES (?, ?, ?, ?)", (project, version, title, 1000 + n))
 
     def ask(**query):
         return ok(group.nobody.get("/api/public", params=query))
@@ -198,3 +199,65 @@ def test_a_visitor_needs_no_session(group):
     visitor = TestClient(app)
     assert ok(visitor.get(f"/api/public/{group.id}"))["title"] == "Bridge"
     assert not visitor.cookies
+
+
+# ---- Rebuild this ----
+
+SOUND = board([part("V1", "vsource", value=5), part("R1"), part("GND1", "ground")],
+              [wire("V1.+", "R1.a"), wire("R1.b", "V1.-"), wire("V1.-", "GND1.gnd")])
+needs_ngspice = pytest.mark.skipif(not shutil.which("ngspice"), reason="ngspice is not installed")
+
+
+def with_board(group, content):
+    group.save(content)
+    return save_version(group)
+
+
+@pytest.mark.parametrize("content, words", [
+    (board([part("R1")]), "needs a ground"),
+    (board([part("GND1", "ground"), part("GND2", "ground")]), "has one ground"),
+    (board([*(part(f"R{n}") for n in range(30)), part("GND1", "ground")]), "at most 30 parts"),
+    (board([part("R1"), part("GND1", "ground")]), "R1 is not fully connected"),
+    (board([part("V1", "vsource", value=5), part("GND1", "ground")], [wire("V1.+", "GND1.gnd"), wire("V1.-", "GND1.gnd")],
+           {"type": "tran", "stop": -1, "step": 1}), "has to run"),
+])
+def test_what_cannot_be_rebuilt(group, content, words):
+    version = with_board(group, content)
+    response = group.owner.put(f"{group.url}/publication", json={"version": version, "rebuild": True})
+    assert response.status_code == 422 and words in response.json()["detail"], response.text
+    assert group.read()["publication"] is None  # nothing was published
+    publish(group, version)
+    response = group.owner.put(f"{group.url}/publication/rebuild", json={"on": True})
+    assert response.status_code == 422 and words in response.json()["detail"]
+    assert group.read()["publication"]["rebuild"] is False
+
+
+@pytest.mark.parametrize("error, status", [
+    (public.SimulatorBusy("The simulator is busy."), 503), (public.SimulationTimeout("Too slow."), 504), (public.SimulationError("No answer."), 422)])
+def test_a_circuit_that_does_not_simulate_cannot_be_rebuilt(group, monkeypatch, error, status):
+    def fails(_):
+        raise error
+    monkeypatch.setattr(public, "run", fails)
+    publish(group, with_board(group, SOUND))
+    response = group.owner.put(f"{group.url}/publication/rebuild", json={"on": True})
+    assert response.status_code == status and str(error) in response.json()["detail"]
+    assert group.read()["publication"]["rebuild"] is False
+
+
+@needs_ngspice
+def test_switching_rebuild_on_and_off(group):
+    first = publish(group, with_board(group, SOUND))
+    ok(group.owner.patch(group.url, json={"name": "Renamed"}))
+    before = group.read()
+    assert ok(group.nobody.get(f"/api/public/{group.id}"))["rebuild"] is False
+    # Neither the date nor the title moves with it.
+    assert ok(group.owner.put(f"{group.url}/publication/rebuild", json={"on": True}))["publication"] == {**first, "rebuild": True}
+    shown = ok(group.nobody.get(f"/api/public/{group.id}"))
+    assert shown["rebuild"] is True and shown["board"] == SOUND
+    after = group.read()
+    assert (after["branch"], after["versions"]) == (before["branch"], before["versions"])
+    # Published again, it is on only if it was asked for.
+    assert ok(group.owner.put(f"{group.url}/publication", json={"version": first["version"], "rebuild": True}))["publication"]["rebuild"] is True
+    assert publish(group, first["version"])["rebuild"] is False
+    ok(group.owner.put(f"{group.url}/publication/rebuild", json={"on": True}))
+    assert ok(group.owner.put(f"{group.url}/publication/rebuild", json={"on": False}))["publication"]["rebuild"] is False

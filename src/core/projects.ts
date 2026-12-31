@@ -26,6 +26,8 @@ export interface Publication {
   version: number;
   title: string;
   published_at: number;
+  /** Others may wire it from its parts. */
+  rebuild: boolean;
 }
 
 export type Role = "owner" | "editor" | "viewer";

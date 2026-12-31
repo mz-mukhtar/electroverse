@@ -5,8 +5,9 @@ documentation. It is checked with the part models of schema.py, but need not be
 finished enough to simulate. Readings are never stored.
 
 Every route here and in members.py, comments.py, merging.py and chat.py, and
-the one in public.py that publishes, goes through access(), which decides who may do what. One that changes something
-others can see then calls notices.changed(), for those who have it open.
+those in public.py that publish, goes through access(), which decides who may do
+what. One that changes something others can see then calls notices.changed(), for
+those who have it open.
 """
 
 import json
@@ -257,9 +258,9 @@ def credit(row) -> dict | None:
 
 def publication_of(db, project_id: int) -> dict | None:
     """What of the project is public now, for its members."""
-    row = db.execute("SELECT version_id AS version, title, published_at FROM publications WHERE project_id = ?",
+    row = db.execute("SELECT version_id AS version, title, published_at, rebuild FROM publications WHERE project_id = ?",
                      (project_id,)).fetchone()
-    return dict(row) if row else None
+    return {**dict(row), "rebuild": bool(row["rebuild"])} if row else None
 
 
 def about(db, project_id: int) -> dict:

@@ -9,19 +9,56 @@ import json
 import time
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import ValidationError
 
 from . import notices
 from .accounts import User, not_kept, same_origin, signed_in
 from .db import connect
+from .netlist import CircuitError, build_netlist
 from .projects import Id, InPath, access, add_project, credit, missing, publication_of, version_of
-from .schema import Model
+from .results import results
+from .schema import Circuit, Model
+from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run
 
 PAGE = 24
+MAX_REBUILD_PARTS = 30
 
 
 class Publish(Model):
     version: Id
+    rebuild: bool = False
+
+
+class Rebuild(Model):
+    on: bool
+
+
+def must_rebuild(board: str) -> None:
+    """Refuses a board that nobody could be asked to wire and have checked.
+
+    The checker in src/core/check.ts takes one ground as its fixed point. The
+    open lab's general checks run in the browser, before this is asked and again
+    before anyone starts: there is no second copy of them here.
+    """
+    content = json.loads(board)
+    parts = [placed["part"] for placed in content["parts"]]
+    grounds = sum(part["type"] == "ground" for part in parts)
+    if len(parts) > MAX_REBUILD_PARTS:
+        raise HTTPException(422, f"A circuit to rebuild has at most {MAX_REBUILD_PARTS} parts. This one has {len(parts)}.")
+    if grounds != 1:
+        raise HTTPException(422, "A circuit to rebuild needs a ground." if not grounds
+                            else f"A circuit to rebuild has one ground. This one has {grounds}: join their wires to one of them.")
+    try:
+        circuit = Circuit.model_validate_json(json.dumps({"parts": parts, "wires": content["wires"], "analysis": content["analysis"]}))
+        netlist, nodes, elements = build_netlist(circuit)
+        results(circuit, nodes, elements, run(netlist))
+    except SimulatorBusy as error:
+        raise HTTPException(503, str(error), {"Retry-After": "5"})
+    except ValidationError as error:
+        raise HTTPException(422, f"A circuit to rebuild has to run. {error.errors()[0]['msg'].removeprefix('Value error, ')}")
+    except (CircuitError, SimulationError) as error:
+        raise HTTPException(504 if isinstance(error, SimulationTimeout) else 422, f"A circuit to rebuild has to run. {error}")
 
 
 router = APIRouter(dependencies=[Depends(same_origin), Depends(not_kept)])
@@ -32,11 +69,16 @@ router = APIRouter(dependencies=[Depends(same_origin), Depends(not_kept)])
 @router.put("/api/projects/{project_id}/publication")
 def publish(project_id: InPath, body: Publish, user: User):
     """Makes one saved version public, in place of the one that was. The draft and later versions stay private."""
+    if body.rebuild:
+        with connect() as db:
+            access(db, project_id, user, "owner")
+            board = version_of(db, project_id, body.version)["board"]
+        must_rebuild(board)  # outside the transaction: it may take seconds, and a saved version never changes
     with connect(write=True) as db:
         project = access(db, project_id, user, "owner")
         version_of(db, project_id, body.version)
-        db.execute("INSERT OR REPLACE INTO publications (project_id, version_id, title, published_at) VALUES (?, ?, ?, ?)",
-                   (project_id, body.version, project["name"], int(time.time())))
+        db.execute("INSERT OR REPLACE INTO publications (project_id, version_id, title, published_at, rebuild) VALUES (?, ?, ?, ?, ?)",
+                   (project_id, body.version, project["name"], int(time.time()), body.rebuild))
         now = {"publication": publication_of(db, project_id)}
     notices.changed(project_id)
     return now
@@ -49,6 +91,25 @@ def unpublish(project_id: InPath, user: User):
         db.execute("DELETE FROM publications WHERE project_id = ?", (project_id,))
     notices.changed(project_id)
     return {"publication": None}
+
+
+@router.put("/api/projects/{project_id}/publication/rebuild")
+def set_rebuild(project_id: InPath, body: Rebuild, user: User):
+    """Lets others wire what is public from its parts, or stops it. The title and the date stay."""
+    with connect() as db:
+        access(db, project_id, user, "owner")
+        row = published(db, project_id)
+        board = board_of(db, row)
+    if body.on:
+        must_rebuild(board)
+    with connect(write=True) as db:
+        access(db, project_id, user, "owner")
+        if published(db, project_id)["version_id"] != row["version_id"]:
+            raise HTTPException(422, "Another version was published meanwhile. Try again.")
+        db.execute("UPDATE publications SET rebuild = ? WHERE project_id = ?", (body.on, project_id))
+        now = {"publication": publication_of(db, project_id)}
+    notices.changed(project_id)
+    return now
 
 
 # ---- For everyone ----
@@ -94,7 +155,7 @@ def read(project_id: InPath, request: Request):
     with connect() as db:
         db.execute("BEGIN")
         row = published(db, project_id)
-        return {**in_list(row), "based_on": credit(row), "board": json.loads(board_of(db, row)),
+        return {**in_list(row), "based_on": credit(row), "board": json.loads(board_of(db, row)), "rebuild": bool(row["rebuild"]),
                 "yours": bool(user and user["id"] == row["user_id"])}
 
 

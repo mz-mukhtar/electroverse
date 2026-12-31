@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 // The gallery, a public project and publishing one, with the real bench and a stand-in server.
-import { createElement } from "react";
+import { act, createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { noDocs, type ProjectBoard } from "../src/core/board";
+import { setupOf, whyNotRebuild } from "../src/core/rebuild";
 import { ProjectPage } from "../src/ui/projects/ProjectPage";
 import { Gallery } from "../src/ui/public/Gallery";
 import { PublicPage } from "../src/ui/public/PublicPage";
+import { RebuildPage } from "../src/ui/public/RebuildPage";
 import { isWorkPage, parseRoute } from "../src/ui/route";
-import { button, mount, page, press, server, submit, unmount } from "./pageKit";
+import { button, mount, page, press, server, settle, submit, unmount } from "./pageKit";
 
 afterEach(unmount);
 
@@ -17,7 +19,15 @@ const BOARD: ProjectBoard = {
   wires: [{ from: { part: "R1", terminal: "b" }, to: { part: "R2", terminal: "a" } }],
   analysis: { type: "op" }, docs: { ...noDocs, aim: "Halve the **voltage**" },
 };
-const PUBLIC = { id: 7, title: "Divider", author: "Sara", published_at: 1_700_000_000, board: BOARD, based_on: null, yours: false };
+const SOUND: ProjectBoard = {
+  ...BOARD,
+  parts: [{ part: { id: "V1", type: "vsource", value: 5 }, x: 0, y: 0, rotate: 0 }, resistor("R1", 1000, 40), { part: { id: "GND1", type: "ground" }, x: 0, y: 90, rotate: 0 }],
+  wires: [
+    { from: { part: "V1", terminal: "+" }, to: { part: "R1", terminal: "a" } }, { from: { part: "R1", terminal: "b" }, to: { part: "V1", terminal: "-" } },
+    { from: { part: "V1", terminal: "-" }, to: { part: "GND1", terminal: "gnd" } },
+  ],
+};
+const PUBLIC = { id: 7, title: "Divider", author: "Sara", published_at: 1_700_000_000, board: BOARD, based_on: null, rebuild: false, yours: false };
 
 it("has addresses for the gallery and a public project, and the guide stays off the latter", () => {
   expect(parseRoute("#/gallery", false)).toEqual({ page: "gallery" });
@@ -96,6 +106,53 @@ describe("a public project", () => {
   });
 });
 
+describe("rebuilding", () => {
+  const REBUILD = { ...PUBLIC, board: SOUND, rebuild: true };
+
+  it("is linked only when the author allows it", async () => {
+    server({ "GET /api/public/7": () => [200, REBUILD] });
+    await mount(createElement(PublicPage, { id: 7 }), null);
+    expect([...page.querySelectorAll("a")].find((a) => a.textContent === "Rebuild this")!.getAttribute("href")).toBe("#/public/7/rebuild");
+    await unmount();
+    server({ "GET /api/public/7": () => [200, { ...REBUILD, rebuild: false }] });
+    await mount(createElement(PublicPage, { id: 7 }), null);
+    expect(page.textContent).not.toContain("Rebuild this");
+    await unmount();
+    server({ "GET /api/public/7": () => [200, { ...REBUILD, rebuild: false }] });
+    await mount(createElement(RebuildPage, { id: 7 }), null);
+    expect(page.querySelector('[role="alert"]')!.textContent).toContain("cannot be rebuilt");
+  });
+
+  it("hands out the author's parts unwired, checks with the guided lab's words and sends nothing", async () => {
+    const asked = server({ "GET /api/public/7": () => [200, REBUILD] });
+    await mount(createElement(RebuildPage, { id: 7 }), null);
+    expect(page.querySelectorAll(".react-flow__node, .react-flow__edge")).toHaveLength(0);
+    expect([...page.querySelectorAll(".tray button")].map((b) => b.textContent)).toEqual(["V1 5 V", "R1 1 kΩ", "Ground"]);
+    expect(page.querySelector("#panel-docs")!.textContent).toContain("Aim");
+    await press("Check my circuit");
+    expect(page.querySelector(".report")!.textContent).toContain("still in the tray");
+    // A part put on the board is still there after a look at the finished circuit.
+    await act(async () => page.querySelector<HTMLElement>(".tray button")!.click());
+    await press("Show the circuit");
+    expect(page.querySelectorAll(".react-flow__node")).toHaveLength(3);
+    expect(button("Check my circuit")).toBeUndefined();
+    await press("Back to building");
+    expect([...page.querySelectorAll(".react-flow__node")].map((n) => n.getAttribute("data-id"))).toEqual(["V1"]);
+    expect(asked.map(([what]) => what)).toEqual(["GET /api/public/7"]);
+  });
+
+  it("takes only what can be checked", () => {
+    const wire = (a: string, b: string) => ({ from: { part: a.split(".")[0], terminal: a.split(".")[1] }, to: { part: b.split(".")[0], terminal: b.split(".")[1] } });
+    expect(whyNotRebuild(SOUND)).toBeUndefined();
+    expect(whyNotRebuild({ ...SOUND, wires: SOUND.wires.slice(1) })).toContain("a terminal with no wire");
+    expect(whyNotRebuild({ ...SOUND, wires: [...SOUND.wires, wire("V1.+", "V1.-")] })).toContain("Check circuit finds something");
+    const ground = (id: string) => ({ part: { id, type: "ground" as const }, x: 0, y: 0, rotate: 0 as const });
+    expect(whyNotRebuild({ ...SOUND, parts: [...SOUND.parts, ground("GND2")], wires: [...SOUND.wires, wire("GND2.gnd", "V1.-")] })).toContain("one ground");
+    expect(whyNotRebuild({ ...SOUND, parts: [...SOUND.parts, ...Array.from({ length: 28 }, (_, i) => resistor(`X${i}`, 1, 0))] })).toContain("at most 30");
+    expect(setupOf("x", SOUND).layout.R1).toEqual({ x: 40, y: 40, rotate: 0 });
+  });
+});
+
 describe("publishing", () => {
   const VIEW = {
     id: 3, name: "Bridge", owner: "Abebe", role: "owner", you: 1, invites: [], members: [], based_on: null, publication: null,
@@ -103,7 +160,7 @@ describe("publishing", () => {
     versions: [{ id: 9, name: "Second", note: "", branch: 5, created_at: 0, by: "Abebe", comments: 0 }, { id: 8, name: "First", note: "", branch: 5, created_at: 0, by: "Abebe", comments: 0 }],
     branch: { id: 5, name: "main", revision: 4, board: BOARD },
   };
-  const publication = { version: 9, title: "Bridge", published_at: 1_700_000_000 };
+  const publication = { version: 9, title: "Bridge", published_at: 1_700_000_000, rebuild: false };
 
   it("says what everyone will see before anything is sent, and can be taken back", async () => {
     vi.stubGlobal("confirm", () => true);
@@ -118,12 +175,33 @@ describe("publishing", () => {
     for (const words of ["visible to everyone", "your name, Abebe", "the circuit", "documentation"]) expect(dialog.textContent).toContain(words);
     expect(asked).toHaveLength(1);
     await press("Publish");
-    expect(asked[1]).toEqual(["PUT /api/projects/3/publication", { version: 9 }]);
+    expect(asked[1]).toEqual(["PUT /api/projects/3/publication", { version: 9, rebuild: false }]);
     expect(page.querySelector(".publish")!.textContent).toContain("Public since");
     expect(page.querySelector(".publish a")!.getAttribute("href")).toBe("#/public/3");
     await press("Unpublish");
     expect(asked[2][0]).toBe("DELETE /api/projects/3/publication");
     expect(page.querySelector(".publish")!.textContent).not.toContain("Public since");
+  });
+
+  it("switches Rebuild this on only for a circuit that Check circuit finds nothing in", async () => {
+    const on = vi.fn(() => [200, { publication: { ...publication, rebuild: true } }] as [number, unknown]);
+    const boards = [BOARD, SOUND];
+    server({
+      "GET /api/projects/3": () => [200, { ...VIEW, publication }],
+      "GET /api/projects/3/versions/9": () => [200, { id: 9, name: "Second", note: "", board: boards.shift() }],
+      "PUT /api/projects/3/publication/rebuild": on,
+    });
+    await mount(createElement(ProjectPage, { id: 3 }));
+    const box = () => page.querySelector<HTMLInputElement>('.publish input[type="checkbox"]')!;
+    await act(async () => box().click());
+    await settle();
+    expect(page.textContent).toContain("A circuit to rebuild needs a ground.");
+    expect(on).not.toHaveBeenCalled();
+    expect(box().checked).toBe(false);
+    await act(async () => box().click());
+    await settle();
+    expect(on).toHaveBeenCalledWith({ on: true });
+    expect(box().checked).toBe(true);
   });
 
   it("is not offered without a version", async () => {

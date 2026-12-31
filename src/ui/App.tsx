@@ -16,6 +16,7 @@ import { ProjectPage } from "./projects/ProjectPage";
 import { ProjectsPage } from "./projects/ProjectsPage";
 import { Gallery } from "./public/Gallery";
 import { PublicPage } from "./public/PublicPage";
+import { RebuildPage } from "./public/RebuildPage";
 import { isWorkPage, parseRoute } from "./route";
 import { AttemptContext, ExplainContext, SessionContext, StudyContext } from "./session";
 import { TopBar } from "./TopBar";
@@ -80,7 +81,7 @@ export function App() {
     if (route.page === "join") return <JoinPage key={route.token} token={route.token} />;
     if (route.page === "projects") return route.project ? <ProjectPage key={route.project} id={route.project} /> : <ProjectsPage />;
     if (route.page === "gallery") return <Gallery />;
-    if (route.page === "public") return <PublicPage key={route.project} id={route.project} />;
+    if (route.page === "public") return route.rebuild ? <RebuildPage key={route.project} id={route.project} /> : <PublicPage key={route.project} id={route.project} />;
     if (route.page === "components") {
       return route.bench ? <TryBench item={route.item!} /> : <Components item={route.item} />;
     }

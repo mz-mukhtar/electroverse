@@ -1,5 +1,5 @@
 // Q: public projects: publishing, looking signed out, copying.
-import { button, createProject, divider, NO_DOCS, node, readProject, saveState, tab } from "./support/bench";
+import { button, connect, createProject, deselect, divider, NO_DOCS, node, readProject, run, saveState, tab, wires } from "./support/bench";
 import { BASE } from "./support/stack";
 import { expect, newAccount, signUp, test } from "./support/test";
 import type { Browser, Page } from "@playwright/test";
@@ -87,4 +87,50 @@ test("Q: publishes a version, a visitor looks and runs, and another account copi
   await sara.goto(`/#/projects/${copy}`);
   await expect(sara.locator(".openbar")).toContainText(`Based on ${title} by Abebe`);
   await sara.context().close();
+});
+
+test("Q: a public project is rebuilt wrong, then right", async ({ page, browser, watch, phone }) => {
+  test.setTimeout(180_000);
+  await signUp(page, newAccount("Abebe"));
+  const project = await createProject(page, "Rebuild me", { ...divider(6), docs: { ...NO_DOCS, steps: "1. Put R1 and R2 in series." } });
+  await saveVersion(page, project, "Good one");
+  await page.goto(`/#/projects/${project.id}`);
+  await tab(page, "Versions");
+  await button(page, "Publish…").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Publish", exact: true }).click();
+  await page.locator(".publish").getByRole("checkbox").click();
+  await expect(page.locator(".publish").getByRole("checkbox")).toBeChecked();
+  const before = await readProject(page, project.id);
+
+  const student = await another(browser, page, watch.attach);
+  await student.goto(`/#/public/${project.id}`);
+  await student.getByRole("link", { name: "Rebuild this" }).click();
+  await expect(student.locator("#panel-docs")).toContainText("Put R1 and R2 in series.");
+  await expect(node(student, "R1")).toHaveCount(0);
+  const tray = student.locator(".tray button");
+  await expect(tray).toHaveCount(5);
+  while (await tray.count()) await tray.first().click();
+  await deselect(student);
+  const pairs = project.branch.board.wires.map((w: any) => [`${w.from.part}.${w.from.terminal}`, `${w.to.part}.${w.to.terminal}`]);
+  const report = student.locator(".report");
+  for (const [a, b] of pairs.slice(0, -1)) {
+    await connect(student, a, b, phone);
+    await deselect(student);
+  }
+  await button(student, "Check my circuit").click();
+  await expect(report.getByRole("status")).toContainText("Not right yet.");
+  await expect(report).toContainText("Why it matters");
+
+  await button(student, "Show the circuit").click();
+  await expect(wires(student)).toHaveCount(pairs.length);
+  await button(student, "Back to building").click();
+  await expect(wires(student)).toHaveCount(pairs.length - 1);
+  await connect(student, ...(pairs[pairs.length - 1] as [string, string]), phone);
+  await deselect(student);
+  await button(student, "Check my circuit").click();
+  await expect(report.getByRole("status")).toContainText("Correct: every connection is right.");
+  await run(student);
+  await expect(student.locator(".meters")).toContainText("3 V");
+  await student.context().close();
+  expect(await readProject(page, project.id)).toEqual(before);
 });

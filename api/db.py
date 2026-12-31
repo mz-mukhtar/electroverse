@@ -147,6 +147,8 @@ MIGRATIONS = [
         "ALTER TABLE projects ADD COLUMN based_on_title TEXT",
         "ALTER TABLE projects ADD COLUMN based_on_author TEXT",
     ],
+    # 8: "Rebuild this" on a public project.
+    ["ALTER TABLE publications ADD COLUMN rebuild INTEGER NOT NULL DEFAULT 0"],
 ]
 
 

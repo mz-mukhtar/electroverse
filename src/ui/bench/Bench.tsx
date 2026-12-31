@@ -89,6 +89,8 @@ export interface BenchProps {
   expected?: ReactNode;
   /** Shown above the steps, where it cannot move the circuit. */
   note?: ReactNode;
+  /** What to build by, in place of the steps. */
+  guide?: Tab;
   /** A further view beside the circuit, such as the converter's counter. */
   extra?: View;
   open?: OpenBench;
@@ -108,7 +110,7 @@ function areaOf(setup: Setup) {
 }
 
 function Workbench({
-  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, extra, open, place, onReset,
+  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, guide, extra, open, place, onReset,
 }: BenchProps & { onReset: () => void }) {
   const building = mode === "build";
   const locked = !!open?.locked;
@@ -126,7 +128,7 @@ function Workbench({
   const [running, setRunning] = useState(false);
   const explaining = useContext(ExplainContext);
   const log = useContext(AttemptContext);
-  const [tab, setTab] = useState(open ? open.first ?? "readings" : "steps");
+  const [tab, setTab] = useState(open ? open.first ?? "readings" : guide?.id ?? "steps");
   const onTab = open?.onTab;
   useEffect(() => onTab?.(tab), [tab, onTab]);
   const [view, setView] = useState("circuit");
@@ -557,7 +559,7 @@ function Workbench({
         <p>
           Some identical parts stand in each other’s place, which makes no difference:{" "}
           {report.swapped.map(([own, drawn]) => `your ${own} is the drawing’s ${drawn}`).join(", ")}. Read the names in the
-          steps and the expected readings that way.
+          {guide ? "documentation" : "steps and the expected readings"} that way.
         </p>
       )}
     </div>
@@ -622,7 +624,7 @@ function Workbench({
               // The mouse wheel scrolls; zoom with the buttons or by pinching.
               zoomOnScroll={false}
               preventScrolling={false}
-              minZoom={open?.look ? 0.1 : minZoom()}
+              minZoom={open?.look || guide ? 0.1 : minZoom()}
             >
               <Controls showInteractive={false} position="top-right" />
             </ReactFlow>
@@ -645,14 +647,14 @@ function Workbench({
             </div>
           }
           tabs={[
-            ...(open ? [] : [{ id: "steps", label: "Steps", content: <>{note}<Steps steps={setup.steps} /></> }]),
+            ...(open ? [] : guide ? [guide] : [{ id: "steps", label: "Steps", content: <>{note}<Steps steps={setup.steps} /></> }]),
             // Where nothing can be changed it only says why a run failed.
             ...(building || (open && (!open.look || report)) ? [{
               id: "check",
               label: "Check",
               content: checked ?? <p>{open
                 ? "Press Check circuit for common faults, such as a missing ground. They are hints: you can run whatever they say."
-                : "Build the circuit from the manual, then press Check my circuit. It looks at what is joined to what, not at where the parts sit."}</p>,
+                : `Build the circuit from the ${guide ? "documentation" : "manual"}, then press Check my circuit. It looks at what is joined to what, not at where the parts sit.`}</p>,
             }] : []),
             { id: "readings", label: "Readings", content: readings },
             ...(open?.tabs ?? []),
