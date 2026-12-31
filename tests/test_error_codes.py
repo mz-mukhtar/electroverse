@@ -83,9 +83,18 @@ def test_a_body_that_is_not_json_has_a_code():
     assert response.json()["code"] == "invalid-setting"
 
 
-def test_a_refused_value_names_its_part():
-    response = client.post("/api/simulate", json=circuit([V1, part("R1", "resistor", value=0), GND]))
-    assert response.json()["detail"][0]["msg"].startswith("R1 value: Input should be greater")
+@pytest.mark.parametrize("body, words", [
+    (circuit([V1, part("R1", "resistor", value=0), GND]), "R1: the resistance must be at least 1 mΩ"),
+    (circuit([V1, part("C1", "capacitor", value=0), GND]), "C1: the capacitance must be at least 1 fF"),
+    (circuit([V1, part("R1", "resistor", value=1e13), GND]), "R1: the resistance must be at most 1000 GΩ"),
+    (circuit([part("V1", "square", value=1, frequency=1, duty=0), R1, GND]), "V1: the duty cycle must be at least 1 %"),
+    (circuit(analysis=tran(0, 1e-6)), "The stop time must be at least 1 ns"),
+    (circuit(analysis={**sweep("V1"), "points": 0}), "The number of points must be at least 1"),
+])
+def test_a_value_out_of_range_is_said_in_plain_words(body, words):
+    response = client.post("/api/simulate", json=body)
+    assert response.json()["detail"][0]["msg"] == words
+    assert response.json()["code"] == "invalid-setting"
 
 
 @pytest.mark.parametrize("name, words", [

@@ -14,6 +14,7 @@ from .netlist import CircuitError, build_netlist
 from .projects import router as project_router
 from .results import results
 from .spice import SimulationError, SimulationTimeout, SimulatorBusy, run
+from .wording import out_of_range
 
 MAX_BODY_BYTES = 64 * 1024
 
@@ -45,13 +46,14 @@ def worded(e: dict, msg: str, body) -> str:
         return "Choose a voltage source for the AC sweep"
     if e["type"] == "too_long":
         return f"Too many {loc[-1]}: at most {e['ctx']['max_length']}"
-    if loc[:2] != ("body", "parts") or len(loc) < 4:
-        return msg
-    try:
-        part = body["parts"][loc[2]]["id"]
-        return f"{part} {loc[-1]}: {msg}" if re.fullmatch(PART_ID, part) else msg
-    except (KeyError, IndexError, TypeError):
-        return msg
+    part = None
+    if loc[:2] == ("body", "parts") and len(loc) >= 4:
+        try:
+            named = body["parts"][loc[2]]["id"]
+            part = named if re.fullmatch(PART_ID, named) else None
+        except (KeyError, IndexError, TypeError):
+            pass
+    return out_of_range(e, part) or (f"{part} {loc[-1]}: {msg}" if part else msg)
 
 
 @app.exception_handler(RequestValidationError)
