@@ -15,6 +15,11 @@ students who want to prepare for a session at the real bench, or check their wor
 - **An open lab.** An empty board for your own circuits, which you can save as a project.
 - **Shared projects.** Invite others by link to edit or to look on. Everyone on a branch works on one live board, with
   comments and a chat.
+- **Public projects.** Publish a saved version for anyone to view and run. Others can copy it, or rebuild it from its
+  parts and have their wiring checked.
+- **Classes.** An instructor sets assignments, students hand in a saved circuit, and the instructor runs it, writes
+  feedback and sees the common errors.
+- **A lab report.** *Print or save as PDF* on a project or a guided experiment.
 - **32 experiments in 6 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
   Digital Electronics (6), Building Wiring (4) and Communication Systems (1).
 - **Three tabs for each experiment.** *Manual* has the aim, theory and steps. *Experiment* is the bench, where you
@@ -114,10 +119,58 @@ Members see each other's names, never email addresses. The limits, besides those
 | Opening or using invite links | 30 in 15 minutes for each account, 300 for each address |
 | Live connections | 10 for each person, 64 KB for each message, 200 messages in 5 seconds |
 
+## Public projects
+
+The owner of a project publishes **one saved version** from its *Versions* tab. The page asks first, because the owner's
+name, the circuit and the documentation can then be seen by everyone, signed in or not. The draft, other versions,
+branches, comments, chat and members stay private. Publishing again replaces what is public, and unpublishing takes it
+away at once.
+
+- The **gallery** (`#/gallery`) lists public projects, newest first, 24 on a page, with a search by title.
+- **Copy to my projects** gives a signed-in visitor a private project of their own, marked "Based on … by …". The credit and the
+  copy stay if the original goes.
+- **Rebuild this**, if the owner switches it on, hands out the circuit's parts with their values and no wires, and checks
+  what is wired as in the guided experiments. The board needs exactly one ground, no faults that *Check circuit* finds,
+  a run that works, and at most 30 parts. A rebuild is not saved.
+- Images in documentation are shown as links, so that no other site learns who is reading.
+
+**Reports.** Someone signed in can report a public project, and a member can report a chat message, once each and at most
+10 an hour. Admins see the reports at `#/admin`, with a few messages around a reported one and nothing else of a private
+project, and can hide, unhide or dismiss. A hidden project leaves the gallery and its public link works only for its
+owner, who is told, also if it is published again. Copies made before stay. What each admin did is recorded.
+
+## Classes
+
+An **instructor** makes a class on the *Classes* page and passes on its link, which lasts 7 days and can be switched off.
+Before joining, a student is told what the instructor will see: their name, their email and what they submit.
+
+- An **assignment** has a title, instructions, and if wanted a due date and a reference circuit from one of the
+  instructor's own saved versions. Students are never sent the reference.
+- A student **submits** a saved version of a project they own or can edit. The class keeps a copy, so later changes to the
+  project do not touch it. They can submit again until it is reviewed. Late work is marked late.
+- The instructor opens each submission read-only, can run it, and writes **feedback** and if wanted a mark out of 100.
+- **Common errors** counts, in the instructor's browser, the errors in what was submitted, not in every attempt.
+- Students see only their own work, never each other's nor the list of members. Work stays with a class when a student
+  leaves it, and is deleted when the class is.
+
+| What | Limit |
+|---|---|
+| Students in a class | 200 |
+| Assignments in a class | 50 |
+| Classes of one instructor | 50 |
+
+## Lab reports
+
+**Print or save as PDF**, on the *Readings* tab of a project or a guided experiment, opens the browser's own print window,
+where "Save as PDF" is one of the printers. The report has the name (a blank line when signed out), the date, the
+circuit, its parts and values, the readings and graphs of the last run, and the documentation or notes. If the circuit
+has been changed since that run, the report says so and leaves the readings out. The lamp wiring, logic and
+communications labs do not have it.
+
 ## Accounts
 
 Anyone who can reach the app can sign up, with a name, an email address and a password of at least 8 characters. No
-email is sent, so an address is not checked. An account is needed only to save projects and to join them.
+email is sent, so an address is not checked. An account is needed only to save, copy, join or report something.
 
 Accounts are kept in an SQLite database in the Docker volume `data`. They stay when you rebuild, restart or run
 `docker compose down`. **`docker compose down -v` deletes them.**
@@ -137,6 +190,24 @@ docker compose exec app python -m api.reset_password student@example.com
 It prints a temporary password, once, and signs the user out everywhere. Pass it to the user, who can then change it
 on the account page: click your name at the top.
 
+### Make someone an admin or an instructor
+
+Only whoever runs the server can, with the app running. No page or request can do it:
+
+```sh
+docker compose exec app python -m api.roles teacher@example.com instructor on
+docker compose exec app python -m api.roles teacher@example.com admin off
+```
+
+With plain Docker, use the container's name, as `docker ps` shows it:
+
+```sh
+docker exec electroverse-app-1 python -m api.roles teacher@example.com instructor on
+```
+
+It takes effect at once. An instructor whose role is switched off keeps the classes but cannot open them until it is on
+again.
+
 ### Back up the database
 
 With the app running, this copies the database to a new file in the volume and prints its path:
@@ -151,8 +222,8 @@ Then copy that file out of the volume, using the path it printed:
 docker compose cp app:/data/backups/electroverse-YYYYmmdd-HHMMSS.db .
 ```
 
-A copy that stays in the volume is lost with it. The file holds names, email addresses, password hashes, projects and the
-attempt log, so keep it private. To put a backup back, which replaces every account now in the database:
+A copy that stays in the volume is lost with it. The file holds names, email addresses, password hashes, projects, classes
+and the attempt log, so keep it private. To put a backup back, which replaces every account now in the database:
 
 ```sh
 docker compose stop app

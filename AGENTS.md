@@ -1,7 +1,8 @@
 Project: ElectroVerse, a browser virtual lab for electrical engineering students.
 Stack: React, TypeScript, Vite, @xyflow/react, Python, FastAPI, ngspice, Docker.
 One container: FastAPI in api/ serves the web app, /api/simulate, /api/account,
-/api/projects, /api/invites, /api/attempts, /api/features and /api/explain.
+/api/projects, /api/invites, /api/public, /api/classes, /api/class-invites,
+/api/admin, /api/attempts, /api/features and /api/explain.
 The browser sends circuit JSON, never netlist text. The server builds the
 netlist from allowed part types and numeric values only.
 Accounts are allowed and optional: every page works signed out. The database is
@@ -22,6 +23,23 @@ accepting, the role in the database on every change. A route that changes a
 project calls notices.changed(). SQLite never runs on the event loop. The app is
 one process: rooms are in memory.
 Merging (api/merge.py) is on the server only.
+The roles admin and instructor are set only by python -m api.roles, never by a
+web request.
+Public projects (api/public.py): one saved version is public, never the draft.
+A public answer holds title, author, date, board and documentation, nothing
+else. What is not published, or hidden, answers 404. A copy keeps its credit as
+words. "Rebuild this" and a class's reference circuit both go through
+must_be_checkable(), and are checked in the browser by checkCircuit.
+Documentation never loads images from other sites: they are shown as links.
+Reports and hiding (api/moderation.py): every /api/admin route goes through
+an_admin(), 404 for others. An admin sees the reported item, not the rest of a
+private project. Hidden is on the project, so publishing again does not undo it.
+Classes (api/classes.py): every route on one goes through class_of(). Students
+never see each other, the member list, or that there is a reference. A
+submission is a copy, not a link to the project. A new route goes into the
+table in tests/test_classes.py.
+The printed report (src/ui/print) is the browser's own print; no PDF library.
+It prints readings only of the circuit that was simulated, or says why not.
 Error codes are one list, src/core/errors.json, read by the pages and the server;
 each has a help page. Every /api/simulate error has a code, in plain words,
 never ngspice's text. A circuit warning never blocks Run.
