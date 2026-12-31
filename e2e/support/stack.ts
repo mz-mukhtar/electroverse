@@ -33,6 +33,9 @@ export async function healthy() {
 export async function restart(env: NodeJS.ProcessEnv = {}) {
   compose(["up", "-d", "--force-recreate", "app"], env);
   await healthy();
+  // A new container brings a new network interface, and Chromium drops the
+  // requests in flight when it notices (ERR_NETWORK_CHANGED). Let that pass first.
+  await new Promise((done) => setTimeout(done, 3000));
 }
 
 /** Runs Python in the app's container, to look at the database. */

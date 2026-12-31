@@ -64,6 +64,7 @@ test("M: reset a password, back up, copy out and restore, as the README says", a
     shell(documented("cat > /data/electroverse.db").replace("electroverse-YYYYmmdd-HHMMSS.db", file));
     shell(documented(" start app"));
     await healthy();
+    await new Promise((done) => setTimeout(done, 3000)); // see restart() in support/stack.ts
   } finally {
     rmSync(local, { force: true });
   }
@@ -101,6 +102,7 @@ test("N: a phase-1 database is upgraded, keeping the account", async ({ page }) 
     await page.context().addCookies([{ name: "session", value: cookie, url: BASE }]);
     compose(["up", "-d", "--build", "app"]);
     await healthy();
+    await new Promise((done) => setTimeout(done, 3000)); // see restart() in support/stack.ts
 
     // The session from before the upgrade still holds, and the password works.
     await page.goto("/#/account");
@@ -126,6 +128,7 @@ test("N: a phase-1 database is upgraded, keeping the account", async ({ page }) 
     // Whatever happened, leave the stack running the current code.
     compose(["up", "-d", "--build", "app"]);
     await healthy();
+    await new Promise((done) => setTimeout(done, 3000));
     rmSync(old, { recursive: true, force: true });
   }
 });
