@@ -4,8 +4,8 @@ A board is parts with their positions, wires, the analysis and the
 documentation. It is checked with the part models of schema.py, but need not be
 finished enough to simulate. Readings are never stored.
 
-Every route here and in members.py, comments.py, merging.py and chat.py goes
-through access(), which decides who may do what. One that changes something
+Every route here and in members.py, comments.py, merging.py and chat.py, and
+the one in public.py that publishes, goes through access(), which decides who may do what. One that changes something
 others can see then calls notices.changed(), for those who have it open.
 """
 
@@ -250,9 +250,21 @@ def invites_of(db, project: dict) -> list[dict]:
         (project["id"], int(time.time())))]
 
 
+def credit(row) -> dict | None:
+    """What a copy of a public project is based on."""
+    return {"title": row["based_on_title"], "author": row["based_on_author"]} if row["based_on_title"] else None
+
+
+def publication_of(db, project_id: int) -> dict | None:
+    """What of the project is public now, for its members."""
+    row = db.execute("SELECT version_id AS version, title, published_at FROM publications WHERE project_id = ?",
+                     (project_id,)).fetchone()
+    return dict(row) if row else None
+
+
 def about(db, project_id: int) -> dict:
     """What every member sees the same, whichever branch they are on."""
-    project = db.execute("SELECT projects.name, users.name AS owner FROM projects JOIN users ON users.id = user_id "
+    project = db.execute("SELECT projects.*, users.name AS owner FROM projects JOIN users ON users.id = user_id "
                          "WHERE projects.id = ?", (project_id,)).fetchone()
     branches = db.execute("SELECT id, name FROM branches WHERE project_id = ? ORDER BY id", (project_id,))
     versions = db.execute(
@@ -264,6 +276,8 @@ def about(db, project_id: int) -> dict:
         "id": project_id,
         "name": project["name"],
         "owner": project["owner"],
+        "based_on": credit(project),
+        "publication": publication_of(db, project_id),
         "members": members_of(db, project_id),
         "branches": [dict(b) for b in branches],
         "versions": [dict(v) for v in versions],
@@ -291,26 +305,35 @@ def list_projects(user: User):
     """This person's own projects and those shared with them, told apart by the role."""
     with connect() as db:
         rows = db.execute(
-            "SELECT projects.id, projects.name, updated_at, users.name AS owner, COALESCE(members.role, 'owner') AS role "
+            "SELECT projects.id, projects.name, updated_at, users.name AS owner, COALESCE(members.role, 'owner') AS role, "
+            "based_on_title, based_on_author, projects.id IN (SELECT project_id FROM publications) AS public "
             "FROM projects JOIN users ON users.id = projects.user_id "
             "LEFT JOIN members ON members.project_id = projects.id AND members.user_id = :me "
             "WHERE projects.user_id = :me OR members.user_id = :me ORDER BY updated_at DESC, projects.id DESC",
             {"me": user["id"]})
-        return {"projects": [dict(row) for row in rows]}
+        return {"projects": [{**{k: row[k] for k in ("id", "name", "updated_at", "owner", "role")},
+                              "based_on": credit(row), "public": bool(row["public"])} for row in rows]}
+
+
+def add_project(db, user, name: str, board: str, based_on: tuple[str, str] = (None, None)) -> tuple[int, int]:
+    """A new private project with one branch, and the ids of the two."""
+    now = int(time.time())
+    [count] = db.execute("SELECT COUNT(*) FROM projects WHERE user_id = ?", (user["id"],)).fetchone()
+    if count >= MAX_PROJECTS:
+        raise HTTPException(400, f"You have {MAX_PROJECTS} projects, the most there can be. Delete one first.")
+    project_id = db.execute(
+        "INSERT INTO projects (user_id, name, created_at, updated_at, based_on_title, based_on_author) VALUES (?, ?, ?, ?, ?, ?)",
+        (user["id"], name, now, now, *based_on)).lastrowid
+    branch_id = db.execute("INSERT INTO branches (project_id, name, draft) VALUES (?, ?, ?)",
+                           (project_id, FIRST_BRANCH, board)).lastrowid
+    db.execute("UPDATE projects SET branch_id = ? WHERE id = ?", (branch_id, project_id))
+    return project_id, branch_id
 
 
 @router.post("", status_code=201)
 def create(body: NewProject, user: User):
-    now = int(time.time())
     with connect(write=True) as db:
-        [count] = db.execute("SELECT COUNT(*) FROM projects WHERE user_id = ?", (user["id"],)).fetchone()
-        if count >= MAX_PROJECTS:
-            raise HTTPException(400, f"You have {MAX_PROJECTS} projects, the most there can be. Delete one first.")
-        project_id = db.execute("INSERT INTO projects (user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?)",
-                                (user["id"], body.name, now, now)).lastrowid
-        branch_id = db.execute("INSERT INTO branches (project_id, name, draft) VALUES (?, ?, ?)",
-                               (project_id, FIRST_BRANCH, stored(body.board or EMPTY))).lastrowid
-        db.execute("UPDATE projects SET branch_id = ? WHERE id = ?", (branch_id, project_id))
+        project_id, branch_id = add_project(db, user, body.name, stored(body.board or EMPTY))
         return view(db, access(db, project_id, user), branch_id)
 
 

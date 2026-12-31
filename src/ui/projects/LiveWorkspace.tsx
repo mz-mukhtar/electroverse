@@ -13,7 +13,7 @@ import { Dialog, SignInHere } from "./Dialog";
 import { Documentation, FIELDS, partsList } from "./Documentation";
 import { BLANK } from "./OpenLab";
 import { People } from "./People";
-import { failureOf } from "./ProjectsPage";
+import { BasedOn, failureOf } from "./ProjectsPage";
 import { Versions, type Act } from "./Versions";
 
 /** All dark enough for white text. Each comes with the person's name: never colour alone. */
@@ -91,7 +91,8 @@ export function LiveWorkspace({ project: given, unsent, onProject, onMerged }: {
 
   /** Takes an answer from the server. This board follows by itself; another branch opens afresh. */
   const take = (next: ProjectView) => {
-    live.setProject({ id: next.id, name: next.name, owner: next.owner, members: next.members, branches: next.branches, versions: next.versions });
+    live.setProject({ id: next.id, name: next.name, owner: next.owner, members: next.members, branches: next.branches, versions: next.versions,
+      based_on: next.based_on, publication: next.publication });
     onProject(next, next.branch.id !== given.branch.id);
   };
   const act: Act = async (request) => {
@@ -147,6 +148,7 @@ export function LiveWorkspace({ project: given, unsent, onProject, onMerged }: {
         <div className="name">
           <nav aria-label="Breadcrumb"><a href="#/projects">My projects</a></nav>
           <h1 title={project.name}>{project.name} <small>({given.branch.name})</small></h1>
+          <BasedOn credit={project.based_on} />
         </div>
         <Here people={state.people} branch={given.branch.id} branches={project.branches} />
         <div className="save-state" role="status">

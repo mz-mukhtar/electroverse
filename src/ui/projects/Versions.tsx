@@ -9,6 +9,7 @@ import { description } from "../bench/PartNode";
 import { HelpLink } from "../help/Help";
 import { Comments } from "./Comments";
 import { Merge } from "./Merge";
+import { Publish } from "./Publish";
 import { day, failureOf } from "./ProjectsPage";
 
 /**
@@ -162,6 +163,8 @@ export function Versions({ project, act, busy, onComments, onMerged }: {
           </li>
         ))}
       </ul>
+
+      <Publish project={project} act={act} busy={busy} />
 
       {mayEdit && versions.length > 0 && (
         <form key={`branch-${versions.length}`} onSubmit={(e) => {

@@ -14,6 +14,8 @@ import { JoinPage } from "./projects/JoinPage";
 import { OpenLab } from "./projects/OpenLab";
 import { ProjectPage } from "./projects/ProjectPage";
 import { ProjectsPage } from "./projects/ProjectsPage";
+import { Gallery } from "./public/Gallery";
+import { PublicPage } from "./public/PublicPage";
 import { isWorkPage, parseRoute } from "./route";
 import { AttemptContext, ExplainContext, SessionContext, StudyContext } from "./session";
 import { TopBar } from "./TopBar";
@@ -77,6 +79,8 @@ export function App() {
     if (route.page === "help") return <Help code={route.code} />;
     if (route.page === "join") return <JoinPage key={route.token} token={route.token} />;
     if (route.page === "projects") return route.project ? <ProjectPage key={route.project} id={route.project} /> : <ProjectsPage />;
+    if (route.page === "gallery") return <Gallery />;
+    if (route.page === "public") return <PublicPage key={route.project} id={route.project} />;
     if (route.page === "components") {
       return route.bench ? <TryBench item={route.item!} /> : <Components item={route.item} />;
     }
@@ -94,7 +98,7 @@ export function App() {
 
   // A bench has its own slim header and its own main.
   const bench = route.page === "experiment" || (route.page === "components" && route.bench)
-    || route.page === "open" || (route.page === "projects" && route.project !== undefined);
+    || route.page === "open" || route.page === "public" || (route.page === "projects" && route.project !== undefined);
 
   return (
     <SessionContext.Provider value={session}>

@@ -1,0 +1,107 @@
+"""Public projects: publishing one saved version, the gallery, the public page and copying.
+
+What is public is what published() returns, and nothing else of the project:
+the title, the author's name, the date, and the board of the one version with
+its documentation. Whatever is not published is a project that does not exist.
+"""
+
+import json
+import time
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Request
+
+from . import notices
+from .accounts import User, not_kept, same_origin, signed_in
+from .db import connect
+from .projects import Id, InPath, access, add_project, credit, missing, publication_of, version_of
+from .schema import Model
+
+PAGE = 24
+
+
+class Publish(Model):
+    version: Id
+
+
+router = APIRouter(dependencies=[Depends(same_origin), Depends(not_kept)])
+
+
+# ---- For the owner ----
+
+@router.put("/api/projects/{project_id}/publication")
+def publish(project_id: InPath, body: Publish, user: User):
+    """Makes one saved version public, in place of the one that was. The draft and later versions stay private."""
+    with connect(write=True) as db:
+        project = access(db, project_id, user, "owner")
+        version_of(db, project_id, body.version)
+        db.execute("INSERT OR REPLACE INTO publications (project_id, version_id, title, published_at) VALUES (?, ?, ?, ?)",
+                   (project_id, body.version, project["name"], int(time.time())))
+        now = {"publication": publication_of(db, project_id)}
+    notices.changed(project_id)
+    return now
+
+
+@router.delete("/api/projects/{project_id}/publication")
+def unpublish(project_id: InPath, user: User):
+    with connect(write=True) as db:
+        access(db, project_id, user, "owner")
+        db.execute("DELETE FROM publications WHERE project_id = ?", (project_id,))
+    notices.changed(project_id)
+    return {"publication": None}
+
+
+# ---- For everyone ----
+
+PUBLISHED = ("SELECT publications.*, users.name AS author, projects.user_id, based_on_title, based_on_author FROM publications "
+             "JOIN projects ON projects.id = publications.project_id JOIN users ON users.id = projects.user_id ")
+
+
+def published(db, project_id: int):
+    """The publication, or the 404 that a project which is not public gives."""
+    row = db.execute(PUBLISHED + "WHERE publications.project_id = ?", (project_id,)).fetchone()
+    if not row:
+        raise missing("public project")
+    return row
+
+
+def board_of(db, row) -> str:
+    return db.execute("SELECT board FROM versions WHERE id = ?", (row["version_id"],)).fetchone()[0]
+
+
+def in_list(row) -> dict:
+    return {"id": row["project_id"], "title": row["title"], "author": row["author"], "published_at": row["published_at"]}
+
+
+@router.get("/api/public")
+def gallery(search: Annotated[str, Query(max_length=80)] = "", page: Annotated[int, Query(ge=1, le=10**6)] = 1):
+    """Newest first, a page at a time."""
+    words = " ".join(search.split())
+    for special in "\\%_":
+        words = words.replace(special, "\\" + special)
+    where = "WHERE title LIKE ? ESCAPE '\\' "
+    with connect() as db:
+        db.execute("BEGIN")  # both of one moment
+        [total] = db.execute(f"SELECT COUNT(*) FROM publications {where}", (f"%{words}%",)).fetchone()
+        rows = db.execute(PUBLISHED + where + "ORDER BY published_at DESC, publications.project_id DESC LIMIT ? OFFSET ?",
+                          (f"%{words}%", PAGE, (page - 1) * PAGE))
+        return {"projects": [in_list(row) for row in rows], "total": total, "pages": max(1, -(-total // PAGE))}
+
+
+@router.get("/api/public/{project_id}")
+def read(project_id: InPath, request: Request):
+    user = signed_in(request)
+    with connect() as db:
+        db.execute("BEGIN")
+        row = published(db, project_id)
+        return {**in_list(row), "based_on": credit(row), "board": json.loads(board_of(db, row)),
+                "yours": bool(user and user["id"] == row["user_id"])}
+
+
+@router.post("/api/public/{project_id}/copy", status_code=201)
+def copy(project_id: InPath, user: User):
+    """A new private project of this person's own, with the name of what it is based on."""
+    with connect(write=True) as db:
+        row = published(db, project_id)
+        copied, _ = add_project(db, user, row["title"], board_of(db, row), (row["title"], row["author"]))
+    return {"id": copied}

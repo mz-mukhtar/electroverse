@@ -14,6 +14,25 @@ export const partsList = (parts: PlacedPart[]) =>
   parts.map(({ part }) => [`- ${part.id}: ${PARTS[part.type].name}`, description(part)].filter(Boolean).join(", ")).join("\n")
     .slice(0, DOC_LIMIT);
 
+/** The documentation to read, without the parts nobody wrote. */
+export function ReadDocs({ docs, parts }: { docs: Docs; parts: PlacedPart[] }) {
+  const written = FIELDS.flatMap(([field, label]) => {
+    const text = docs[field] ?? partsList(parts);
+    return text.trim() ? [{ field, label, text }] : [];
+  });
+  return (
+    <div className="docs">
+      {!written.length && <p>No documentation was written.</p>}
+      {written.map(({ field, label, text }) => (
+        <section key={field}>
+          <h3>{label}</h3>
+          <div className="preview-text"><Suspense fallback={<p>Loading…</p>}><Preview text={text} /></Suspense></div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export function Documentation({ docs, board, onChange, locked, writing = {}, onEnter, onLeave }: {
   docs: Docs;
   /** The list made from the board as it is now. */

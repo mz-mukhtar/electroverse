@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, type FormEvent } from "react";
-import { createProject, deleteProject, listProjects, renameProject, type ProjectSummary, type Role } from "../../core/projects";
+import { createProject, deleteProject, listProjects, renameProject, type Credit, type ProjectSummary, type Role } from "../../core/projects";
 import { ApiError } from "../../core/simulate";
 import { SessionContext } from "../session";
 import { SignInHere } from "./Dialog";
@@ -10,6 +10,10 @@ export const failureOf = (e: unknown) => (e instanceof ApiError ? e.message : "T
 export const day = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export const roleName = (role: Role) => ({ owner: "its owner", editor: "an editor", viewer: "a viewer" })[role];
+
+/** Whose public project a copy was made from. */
+export const BasedOn = ({ credit }: { credit?: Credit | null }) =>
+  credit ? <small className="credit">Based on {credit.title} by {credit.author}</small> : null;
 
 const nameIn = (event: FormEvent<HTMLFormElement>) => {
   event.preventDefault();
@@ -61,7 +65,7 @@ export function ProjectsPage() {
       </form>
       {failure && <p className="error" role="alert">{failure}</p>}
       {!projects && !failure && <p>Loading…</p>}
-      {own?.length === 0 && <p>You have no projects yet. Name one above, or save a board from the <a href="#/open">open lab</a>.</p>}
+      {own?.length === 0 && <p>You have no projects yet. Name one above, save a board from the <a href="#/open">open lab</a>, or copy one from the <a href="#/gallery">gallery</a>.</p>}
       <ul className="rows projects">
         {own?.map((p) => (
           <li key={p.id}>
@@ -80,7 +84,8 @@ export function ProjectsPage() {
               </form>
             ) : (
               <>
-                <a href={`#/projects/${p.id}`}><span className="what"><strong>{p.name}</strong><span>Changed {day(p.updated_at)}</span></span></a>
+                <a href={`#/projects/${p.id}`}><span className="what"><strong>{p.name}</strong>
+                  <span>Changed {day(p.updated_at)}{p.public && ". Public"}{p.based_on && <>. <BasedOn credit={p.based_on} /></>}</span></span></a>
                 <button onClick={() => setRenaming(p.id)}>Rename</button>
                 <button onClick={() => {
                   if (window.confirm(`Delete “${p.name}” with all its versions? This cannot be undone.`))

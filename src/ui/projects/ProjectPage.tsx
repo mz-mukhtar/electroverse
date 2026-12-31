@@ -14,7 +14,7 @@ import { BLANK } from "./OpenLab";
 import { LiveWorkspace } from "./LiveWorkspace";
 import { Merged } from "./Merge";
 import { People } from "./People";
-import { failureOf } from "./ProjectsPage";
+import { BasedOn, failureOf } from "./ProjectsPage";
 import { Versions, type Act } from "./Versions";
 
 /** How often to look whether someone has used an invite link. */
@@ -141,6 +141,7 @@ function Workspace({ project, onProject, onShared, onMerged }: {
         <div className="name">
           <nav aria-label="Breadcrumb"><a href="#/projects">My projects</a></nav>
           <h1 title={project.name}>{project.name} <small>({project.branch.name})</small></h1>
+          <BasedOn credit={project.based_on} />
         </div>
         <div className="save-state" role="status">
           {notice ? <span className="error">{notice}</span>

@@ -135,6 +135,18 @@ MIGRATIONS = [
         "ALTER TABLE users ADD COLUMN admin INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE users ADD COLUMN instructor INTEGER NOT NULL DEFAULT 0",
     ],
+    # 7: public projects, and what a copy of one is based on: kept as words, for when the original is gone.
+    [
+        """CREATE TABLE publications (
+            project_id INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+            version_id INTEGER NOT NULL REFERENCES versions (id) ON DELETE CASCADE,
+            title TEXT NOT NULL,         -- the project's name when it was published
+            published_at INTEGER NOT NULL
+        )""",
+        "CREATE INDEX publications_by_age ON publications (published_at)",
+        "ALTER TABLE projects ADD COLUMN based_on_title TEXT",
+        "ALTER TABLE projects ADD COLUMN based_on_author TEXT",
+    ],
 ]
 
 

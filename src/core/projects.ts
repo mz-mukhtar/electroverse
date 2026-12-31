@@ -11,6 +11,21 @@ export interface ProjectSummary {
   updated_at: number;
   owner: string;
   role: Role;
+  based_on?: Credit | null;
+  public?: boolean;
+}
+
+/** What a copy of a public project is based on. It stays when the original is gone. */
+export interface Credit {
+  title: string;
+  author: string;
+}
+
+/** What of a project is public: one saved version, under the name the project had then. */
+export interface Publication {
+  version: number;
+  title: string;
+  published_at: number;
 }
 
 export type Role = "owner" | "editor" | "viewer";
@@ -51,6 +66,9 @@ export interface ProjectInfo {
   id: number;
   name: string;
   owner: string;
+  based_on?: Credit | null;
+  /** Null while nothing of it is public. */
+  publication?: Publication | null;
   /** Everyone but the owner. A project without any is private. */
   members: Member[];
   branches: { id: number; name: string }[];
@@ -120,7 +138,7 @@ function said(detail: unknown, board?: Drawing): string | undefined {
 const send = <T>(method: string, path: string, content?: object, board?: Drawing) =>
   request<T>(method, `/api/projects${path}`, content, board);
 
-async function request<T>(method: string, url: string, content?: object, board?: Drawing): Promise<T> {
+export async function request<T>(method: string, url: string, content?: object, board?: Drawing): Promise<T> {
   const response = await fetch(url, {
     method,
     headers: content && { "Content-Type": "application/json" },

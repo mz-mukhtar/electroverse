@@ -37,6 +37,8 @@ ROUTES = [
     ("POST", "/branches", {"name": "x", "version": "{version}"}, (201, 201, 403)),
     ("GET", "/branches/{branch}/merge", None, (200, 403, 403)),
     ("POST", "/branches/{branch}/merge", {"main": 1, "branch": 1}, (200, 403, 403)),
+    ("PUT", "/publication", {"version": "{version}"}, (200, 403, 403)),
+    ("DELETE", "/publication", None, (200, 403, 403)),
     ("GET", "/members", None, (200, 200, 200)),
     ("POST", "/invites", {"role": "viewer"}, (201, 403, 403)),
     ("DELETE", "/invites/viewer", None, (200, 403, 403)),

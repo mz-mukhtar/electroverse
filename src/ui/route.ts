@@ -16,6 +16,8 @@ export type Route =
   | { page: "open" }
   | { page: "help"; code?: string }
   | { page: "projects"; project?: number }
+  | { page: "gallery" }
+  | { page: "public"; project: number }
   | { page: "join"; token: string }
   | { page: "components"; item?: string; bench?: boolean }
   | { page: "lab"; lab: string }
@@ -24,15 +26,20 @@ export type Route =
 export const isAccountPage = (route: Route): route is Extract<Route, { page: "signin" | "signup" | "account" }> =>
   route.page === "signin" || route.page === "signup" || route.page === "account";
 
+type WorkPage = "signin" | "signup" | "account" | "open" | "projects" | "public" | "join" | "help";
+const WORK: string[] = ["signin", "signup", "account", "open", "projects", "public", "join", "help"] satisfies WorkPage[];
+
 /** Pages where someone is at work: the guide does not start over them, and has no stop on them. */
-export const isWorkPage = (route: Route): route is Extract<Route, { page: "signin" | "signup" | "account" | "open" | "projects" | "join" | "help" }> =>
-  isAccountPage(route) || route.page === "open" || route.page === "projects" || route.page === "join" || route.page === "help";
+export const isWorkPage = (route: Route): route is Extract<Route, { page: WorkPage }> => WORK.includes(route.page);
+
+/** A number in an address, or undefined. */
+const numberIn = (text?: string) => (/^[1-9]\d{0,14}$/.test(text ?? "") ? Number(text) : undefined);
 
 /**
  * #/, #/components, #/components/<id>, #/components/<id>/try, #/labs,
  * #/labs/<lab>, #/labs/<lab>/<experiment>/<tab>, #/about, #/signin, #/signup,
- * #/account, #/open, #/projects, #/projects/<number>, #/join/<token>, #/help
- * and #/help/<code>. The tab is manual (the default), experiment or solution. Links
+ * #/account, #/open, #/projects, #/projects/<number>, #/gallery,
+ * #/public/<number>, #/join/<token>, #/help and #/help/<code>. The tab is manual (the default), experiment or solution. Links
  * made before these, #/<lab>/<experiment>, still open. An experiment marked
  * Coming opens only with `preview`.
  */
@@ -45,8 +52,13 @@ export function parseRoute(hash: string, preview: boolean): Route {
   if (parts[0] === "help") return { page: "help", ...(errorOf(parts[1]) && { code: parts[1] }) };
   if (parts[0] === "join" && parts[1]) return { page: "join", token: parts[1] };
   if (parts[0] === "projects") {
-    const project = /^[1-9]\d{0,14}$/.test(parts[1] ?? "") ? Number(parts[1]) : undefined;
+    const project = numberIn(parts[1]);
     return { page: "projects", ...(project && { project }) };
+  }
+  if (parts[0] === "gallery") return { page: "gallery" };
+  if (parts[0] === "public") {
+    const project = numberIn(parts[1]);
+    return project ? { page: "public", project } : { page: "gallery" };
   }
   if (parts[0] === "components") {
     const [, item, rest] = parts;

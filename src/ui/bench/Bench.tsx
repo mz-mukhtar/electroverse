@@ -51,6 +51,10 @@ export interface Board {
 
 /** The open lab: every part on a board of the student's own, with undo and redo. */
 export interface OpenBench {
+  /** Only to look at and run, as a public project is: no parts to add, and no undo or check. Give `locked` as well. */
+  look?: boolean;
+  /** The panel tab it opens at, when not Readings. */
+  first?: string;
   /** Panel tabs of its own, after Readings. */
   tabs?: Tab[];
   /** The board can be looked at and run, but not changed. */
@@ -122,7 +126,7 @@ function Workbench({
   const [running, setRunning] = useState(false);
   const explaining = useContext(ExplainContext);
   const log = useContext(AttemptContext);
-  const [tab, setTab] = useState(open ? "readings" : "steps");
+  const [tab, setTab] = useState(open ? open.first ?? "readings" : "steps");
   const onTab = open?.onTab;
   useEffect(() => onTab?.(tab), [tab, onTab]);
   const [view, setView] = useState("circuit");
@@ -375,7 +379,7 @@ function Workbench({
     return building ? setup.circuit.parts.filter((p) => !placed.has(p.id)) : [];
   }, [building, nodes, setup]);
 
-  const palette = (
+  const palette = !open?.look && (
     <fieldset className="lockable" disabled={locked}>
       {onMode && (
         <div className="switch small mode" role="group" aria-label="How to start">
@@ -417,7 +421,7 @@ function Workbench({
 
   const actions = (
     <>
-      {open && (
+      {open && !open.look && (
         <>
           <button onClick={() => travel(undo)} disabled={locked || !(live ? liveState?.canUndo : history?.past.length)} title="Undo (Ctrl+Z)">Undo</button>
           <button onClick={() => travel(redo)} disabled={locked || !(live ? liveState?.canRedo : history?.future.length)} title="Redo (Ctrl+Shift+Z)">Redo</button>
@@ -430,7 +434,7 @@ function Workbench({
                 onClick={() => { if (window.confirm("Take every part and wire off the board?")) onReset(); }}>Clear</button>
       ) : <button onClick={onReset}>Reset</button>)}
       {building && <button className="outline" data-tour="check" onClick={check}>Check my circuit</button>}
-      {open && <button className="outline" onClick={check}>Check circuit</button>}
+      {open && !open.look && <button className="outline" onClick={check}>Check circuit</button>}
       <button className="run" data-tour="run" onClick={run} disabled={running}>
         <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor" /></svg>
         {running ? "Running…" : "Run circuit"}
@@ -618,7 +622,7 @@ function Workbench({
               // The mouse wheel scrolls; zoom with the buttons or by pinching.
               zoomOnScroll={false}
               preventScrolling={false}
-              minZoom={minZoom()}
+              minZoom={open?.look ? 0.1 : minZoom()}
             >
               <Controls showInteractive={false} position="top-right" />
             </ReactFlow>
@@ -642,7 +646,8 @@ function Workbench({
           }
           tabs={[
             ...(open ? [] : [{ id: "steps", label: "Steps", content: <>{note}<Steps steps={setup.steps} /></> }]),
-            ...(building || open ? [{
+            // Where nothing can be changed it only says why a run failed.
+            ...(building || (open && (!open.look || report)) ? [{
               id: "check",
               label: "Check",
               content: checked ?? <p>{open

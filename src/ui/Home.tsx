@@ -30,6 +30,13 @@ export function Home() {
         <h2>Choose a lab</h2>
         <LabList />
       </section>
+      <section aria-label="Gallery">
+        <h2>See what others have built</h2>
+        <p>
+          Students can publish the circuits they make. Read about one, run it, or copy it and change it:{" "}
+          <a className="more" href="#/gallery">open the gallery</a>. Or start from an empty board in the <a href="#/open">open lab</a>.
+        </p>
+      </section>
     </>
   );
 }

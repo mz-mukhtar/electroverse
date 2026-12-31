@@ -78,7 +78,7 @@ function pageAt(hash: string): Page | undefined {
   const route = parseRoute(hash, false);
   if (route.page === "experiment") return route.tab;
   if (route.page === "components") return route.bench ? "experiment" : "component";
-  if (route.page === "about" || isWorkPage(route)) return undefined;
+  if (route.page === "about" || route.page === "gallery" || isWorkPage(route)) return undefined;
   return route.page;
 }
 
