@@ -107,6 +107,8 @@ test("N: a phase-1 database is upgraded, keeping the account", async ({ page }) 
     // The session from before the upgrade still holds, and the password works.
     await page.goto("/#/account");
     await expect(page.getByTitle("Your account")).toHaveText("From phase one");
+    // The page has finished asking before it is left.
+    await expect(page.getByLabel("Record my attempts for the study")).toBeEnabled();
     await page.context().clearCookies();
     await signIn(page, account);
     await expect(page.getByTitle("Your account")).toBeVisible();
