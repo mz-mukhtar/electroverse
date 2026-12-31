@@ -86,8 +86,8 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
 .own-lab svg { flex: none; fill: none; stroke: var(--muted); stroke-width: 2.4; }
 .own-lab strong { display: block; color: var(--ink); font-size: 1.25rem; }
 /* The experiments of one lab. */
-main.lab, main.labs { max-width: 62.5rem; padding: 2.5rem 3rem 3.5rem; margin: 0 auto; }
-main.lab h1, main.labs h1 { margin: 0.75rem 0 0.4rem; font-size: 2.75rem; font-weight: 700; }
+main.lab, main.labs, main.help { max-width: 62.5rem; padding: 2.5rem 3rem 3.5rem; margin: 0 auto; }
+main.lab h1, main.labs h1, main.help h1 { margin: 0.75rem 0 0.4rem; font-size: 2.75rem; font-weight: 700; }
 .back { font-weight: 600; }
 .lede { margin: 0 0 1.75rem; font-size: 1.1875rem; color: var(--muted); }
 .rows { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
@@ -99,7 +99,7 @@ main.lab h1, main.labs h1 { margin: 0.75rem 0 0.4rem; font-size: 2.75rem; font-w
 .rows .go { font-weight: 600; color: var(--action); }
 main.home { max-width: 73rem; margin: 0 auto; padding: 0 3rem; }
 main.home footer, main.lab footer, main.labs footer { border-top: 1px solid var(--rule); padding: 1.4rem 0; }
-@media (max-width: 40rem) { main.home, main.lab, main.labs { padding-left: 1rem; padding-right: 1rem; } }
+@media (max-width: 40rem) { main.home, main.lab, main.labs, main.help { padding-left: 1rem; padding-right: 1rem; } }
 .planned { margin-top: 2rem; }
 .planned h2 { margin: 1.1rem 0 0.2rem; font-size: 1.125rem; }
 .planned p { margin: 0; color: var(--muted); }

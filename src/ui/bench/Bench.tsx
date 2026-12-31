@@ -7,16 +7,19 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import { reading, toCircuit } from "../../core/bench";
 import type { Drawing } from "../../core/board";
 import { checkCircuit, type Report } from "../../core/check";
+import { errorOf } from "../../core/errors";
+import { codesOf, findFaults } from "../../core/faults";
 import { MODELS, type Analysis, type Circuit, type Part, type PartType, type SimulationResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
-import { simulate } from "../../core/simulate";
+import { ApiError, simulate } from "../../core/simulate";
 import { begin, record, redo, seal, typingIn, undo, type History } from "../../core/history";
 import { fieldValue, newPart, PARTS } from "../../core/parts";
 import { FrequencyResponse, Oscilloscope } from "../plots/Plots";
 import { Layout, SidePanel, type Tab, type View } from "../experiment/Layout";
 import { AnalysisSelect, AnalysisSettings } from "./AnalysisControls";
 import { Explain } from "./Explain";
-import { ExplainContext } from "../session";
+import { HelpLink } from "../help/Help";
+import { AttemptContext, ExplainContext } from "../session";
 import { Steps } from "../experiment/Steps";
 import { boardOf, drawingOf, leads, startEdges, startNodes } from "./flow";
 import "./bench.css";
@@ -73,6 +76,8 @@ export interface BenchProps {
   /** A further view beside the circuit, such as the converter's counter. */
   extra?: View;
   open?: OpenBench;
+  /** What the attempt log calls this: the experiment, "open" or the project. */
+  place?: string;
 }
 
 /** Where the drawing's parts lie, with room round them. An empty board shows this much. */
@@ -87,7 +92,7 @@ function areaOf(setup: Setup) {
 }
 
 function Workbench({
-  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, extra, open, onReset,
+  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, extra, open, place, onReset,
 }: BenchProps & { onReset: () => void }) {
   const building = mode === "build";
   const [nodes, setNodes, onNodesChange] = useNodesState<PartNodeType>(board?.nodes ?? (building ? [] : startNodes(setup)));
@@ -98,9 +103,10 @@ function Workbench({
   /** The board has changed since the report was made. */
   const [stale, setStale] = useState(false);
   useEffect(() => onBoard?.({ nodes, edges, analysis }), [nodes, edges, analysis, onBoard]);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<{ message: string; code?: string }>();
   const [running, setRunning] = useState(false);
   const explaining = useContext(ExplainContext);
+  const log = useContext(AttemptContext);
   const [tab, setTab] = useState(open ? "readings" : "steps");
   const [view, setView] = useState("circuit");
   const [prediction, setPrediction] = useState("");
@@ -195,8 +201,22 @@ function Workbench({
         setView(reply.type === "op" ? "circuit" : "plots");
         if (!building || passed) onRan?.();
       }
+      if (place) log?.(place, "run", []);
     } catch (e) {
-      if (version.current === sent) setError(e instanceof Error ? e.message : String(e));
+      const code = e instanceof ApiError ? e.code : undefined;
+      if (place && code) log?.(place, "run", [code]);
+      if (version.current === sent) {
+        setError({ message: e instanceof Error ? e.message : String(e), code });
+        // On a board of one's own, a run that fails brings up what looks wrong. Run stays as it is.
+        if (open) {
+          const found = faults();
+          if (found.problems.length) {
+            setReport(found);
+            setStale(false);
+            setTab("check");
+          }
+        }
+      }
     } finally {
       setRunning(false);
     }
@@ -252,13 +272,21 @@ function Workbench({
     put(part, snap(x), snap(y));
   }
 
+  /** The open lab's report: common faults, with no circuit to compare with. */
+  function faults(): Report {
+    const problems = findFaults(nodes.map((n) => n.data.part), edges, analysis);
+    return { ok: !problems.length, problems, more: 0, swapped: [], codes: codesOf(problems) };
+  }
+
   function check() {
-    const found = checkCircuit(setup.circuit, nodes.map((n) => ({ part: n.data.part, rotate: n.data.rotate })), edges);
+    const found = open ? faults()
+      : checkCircuit(setup.circuit, nodes.map((n) => ({ part: n.data.part, rotate: n.data.rotate })), edges);
     setReport(found);
     setStale(false);
     setView("circuit");
     setTab("check");
-    if (!found.ok) return;
+    if (place) log?.(place, "check", found.codes ?? []);
+    if (open || !found.ok) return;
     onPassed?.();
     // The readings on screen are this circuit's.
     if (result) onRan?.();
@@ -339,6 +367,7 @@ function Workbench({
                 onClick={() => { if (window.confirm("Take every part and wire off the board?")) onReset(); }}>Clear</button>
       ) : <button onClick={onReset}>Reset</button>)}
       {building && <button className="outline" data-tour="check" onClick={check}>Check my circuit</button>}
+      {open && <button className="outline" onClick={check}>Check circuit</button>}
       <button className="run" data-tour="run" onClick={run} disabled={running}>
         <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor" /></svg>
         {running ? "Running…" : "Run circuit"}
@@ -425,15 +454,33 @@ function Workbench({
     </>
   );
 
+  const verdict = !report ? ""
+    : !open ? (report.ok ? "Correct: every connection is right." : "Not right yet.")
+      : !nodes.length ? "The board is empty."
+        : report.ok ? "No common faults found. The simulator still has the last word." : "Worth a look:";
   const checked = report && (
     <div className="report">
       <p role="status">
-        <strong>{report.ok ? "Correct: every connection is right." : "Not right yet."}</strong>
+        <strong>{verdict}</strong>
         {stale && " You have changed the board since. Check it again."}
       </p>
-      {!report.ok && <ol>{report.problems.map((p) => <li key={p.text}>{p.text}</li>)}</ol>}
+      {!report.ok && (
+        <ol>
+          {report.problems.map((p) => (
+            <li key={p.text}>
+              {p.why ? <strong>{p.text}</strong> : <>{p.text} <HelpLink code={p.code} /></>}
+              {p.why && (
+                <>
+                  <p><em>Why it matters:</em> {p.why}</p>
+                  <p><em>How to fix it:</em> {p.fix} <HelpLink code={p.code} /></p>
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
       {report.more > 0 && <p>There {report.more === 1 ? "is 1 more thing" : `are ${report.more} more things`} to put right after {report.problems.length === 1 ? "this" : "these"}.</p>}
-      {report.ok && !result && <p>Now write down your prediction and press Run circuit.</p>}
+      {report.ok && !open && !result && <p>Now write down your prediction and press Run circuit.</p>}
       {report.swapped.length > 0 && (
         <p>
           Some identical parts stand in each other’s place, which makes no difference:{" "}
@@ -470,7 +517,12 @@ function Workbench({
       onView={setView}
       circuit={
         <div className="canvas" ref={pad}>
-          {error && <p className="error overlay" role="alert">{error}</p>}
+          {error && (
+            <p className="error overlay" role="alert">
+              {errorOf(error.code) && <>{errorOf(error.code)!.title}. </>}
+              {error.message} <HelpLink code={error.code} />
+            </p>
+          )}
           <ResultContext.Provider value={result}>
             <ReactFlow
               nodes={shownNodes}
@@ -514,10 +566,12 @@ function Workbench({
           }
           tabs={[
             ...(open ? [] : [{ id: "steps", label: "Steps", content: <>{note}<Steps steps={setup.steps} /></> }]),
-            ...(building ? [{
+            ...(building || open ? [{
               id: "check",
               label: "Check",
-              content: checked ?? <p>Build the circuit from the manual, then press Check my circuit. It looks at what is joined to what, not at where the parts sit.</p>,
+              content: checked ?? <p>{open
+                ? "Press Check circuit for common faults, such as a missing ground. They are hints: you can run whatever they say."
+                : "Build the circuit from the manual, then press Check my circuit. It looks at what is joined to what, not at where the parts sit."}</p>,
             }] : []),
             { id: "readings", label: "Readings", content: readings },
             ...(open?.tabs ?? []),

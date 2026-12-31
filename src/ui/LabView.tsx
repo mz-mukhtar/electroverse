@@ -93,6 +93,7 @@ export function ExperimentView({ experiment, extra, build = true }: { experiment
       onRan={() => setRan((r) => ({ ...r, [key]: true }))}
       note={experiment.note && <Note text={experiment.note} />}
       extra={extra}
+      place={experiment.id}
       expected={ran[key] ? <ExpectedTable setup={setup} />
         : <p>Expected readings appear {mode === "build" ? "when your circuit has passed the check and you have run it" : "after your first run"}.</p>}
     />

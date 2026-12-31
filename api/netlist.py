@@ -7,12 +7,12 @@ generated here, and the only values written are validated floats.
 import math
 
 from .library import MODELS, PART_MODELS
-from .schema import DRIVEN, SOURCES, TERMINALS, Circuit
+from .schema import DRIVEN, SOURCES, TERMINALS, Circuit, Refused
 
 Terminal = tuple[str, str]  # (part id, terminal name)
 
 
-class CircuitError(ValueError):
+class CircuitError(Refused):
     """The circuit is well formed but cannot be simulated."""
 
 
@@ -63,7 +63,7 @@ def check_shorts(circuit: Circuit, nodes: dict[Terminal, str]) -> None:
         if find(a) == find(b):
             raise CircuitError(
                 f"Short circuit at {part.id}: there is a path around it with no resistance "
-                "(only wires, sources, inductors or ammeters)."
+                "(only wires, sources, inductors or ammeters).", "short-circuit"
             )
         parent[find(a)] = find(b)
 
@@ -105,10 +105,10 @@ def check_grounded(circuit: Circuit, nodes: dict[Terminal, str]) -> None:
     floating = [p.id for p in circuit.parts if p.type in LETTERS
                 and any(nodes[p.id, t] not in reached for t in TERMINALS[p.type])]
     if floating:
-        raise CircuitError(f"Floating: {', '.join(floating)} has no path to ground.")
+        raise CircuitError(f"Floating: {', '.join(floating)} has no path to ground.", "floating")
     for part, a, b in two_terminal(circuit, nodes, "voltmeter"):
         if a not in reached or b not in reached:
-            raise CircuitError(f"Floating: voltmeter {part.id} is not across the circuit.")
+            raise CircuitError(f"Floating: voltmeter {part.id} is not across the circuit.", "floating")
 
 
 def needs_shunt(circuit: Circuit, nodes: dict[Terminal, str]) -> bool:
@@ -204,14 +204,14 @@ def build_netlist(circuit: Circuit) -> tuple[str, dict[Terminal, str], dict[str,
             lines.append(" ".join([name, *pins, definition]))
             models.add(definition)
     if not elements:
-        raise CircuitError("The circuit has nothing to simulate")
+        raise CircuitError("The circuit has nothing to simulate", "nothing-to-simulate")
     points = {"op": 1, "tran": 0, "ac": 0}[circuit.analysis.type]
     if circuit.analysis.type == "tran":
         points = (circuit.analysis.stop - circuit.analysis.start) / circuit.analysis.step
     elif circuit.analysis.type == "ac":
         points = circuit.analysis.points
     if points * len(set(nodes.values())) > MAX_VALUES:
-        raise CircuitError("The circuit is too large for this many points; use fewer points.")
+        raise CircuitError("The circuit is too large for this many points; use fewer points.", "too-large")
     lines += [MODELS[m] for m in sorted(models)]
     if needs_shunt(circuit, nodes):
         lines.append(".options rshunt=1e12")

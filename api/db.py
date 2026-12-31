@@ -56,6 +56,17 @@ MIGRATIONS = [
         )""",
         "CREATE INDEX versions_of_project ON versions (project_id)",
     ],
+    # 3: the attempt log for the study, off for everyone until they switch it on.
+    [
+        "ALTER TABLE users ADD COLUMN record_attempts INTEGER NOT NULL DEFAULT 0",
+        """CREATE TABLE attempts (
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            at INTEGER NOT NULL,
+            place TEXT NOT NULL,         -- the experiment or project
+            action TEXT NOT NULL,        -- check or run
+            codes TEXT NOT NULL          -- error codes, with commas between
+        )""",
+    ],
 ]
 
 

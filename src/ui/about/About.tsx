@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { available, CATALOGUE } from "../catalogue";
 import { hrefOf } from "../links";
 import { ITEMS } from "../parts/list";
-import { ExplainContext } from "../session";
+import { ExplainContext, StudyContext } from "../session";
 import { Wire } from "../Wire";
 import "./about.css";
 import digitaljs from "./digitaljs.txt?raw";
@@ -30,6 +30,7 @@ const SOFTWARE: { name: string; url: string; use: string; licence: string; text?
 
 export function About() {
   const explaining = useContext(ExplainContext);
+  const studying = useContext(StudyContext);
   const labs = CATALOGUE.filter((g) => g.id && available(g).length);
   const count = labs.reduce((sum, g) => sum + available(g).length, 0);
   return (
@@ -48,6 +49,12 @@ export function About() {
         <a href="#/open">open lab</a> keeps its circuit and your notes until you delete it. Readings are never saved:
         they come from the simulator each time.
       </p>
+      {studying && (
+        <p>
+          If you switch on “Record my attempts for the study” on your account page, the server also keeps your account
+          number, the time, the lab or project, whether you checked or ran, and any error codes. It is off until you do.
+        </p>
+      )}
 
       <h2>How an experiment works</h2>
       <Wire />

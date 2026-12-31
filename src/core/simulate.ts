@@ -1,7 +1,8 @@
 import type { Circuit, SimulationResult } from "./circuit";
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number) {
+  /** `code` names the help page, where the server gave one. */
+  constructor(message: string, readonly status: number, readonly code?: string) {
     super(message);
   }
 }
@@ -17,7 +18,7 @@ export async function post<T>(url: string, content: unknown, failure: string, si
     const body = await response.json().catch(() => null);
     const detail = body?.detail;
     const message = Array.isArray(detail) ? detail.map((d) => d.msg).join("; ") : detail;
-    throw new ApiError(message ?? `${failure} (HTTP ${response.status})`, response.status);
+    throw new ApiError(message ?? `${failure} (HTTP ${response.status})`, response.status, body?.code);
   }
   return response.json();
 }

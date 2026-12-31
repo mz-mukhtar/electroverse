@@ -75,7 +75,7 @@ export function OpenLab() {
         <button className="outline" onClick={() => setAsking(true)}>Save as project</button>
       </header>
       <main className="bench">
-        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{}} />
+        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{}} place="open" />
       </main>
       {asking && <SaveAs drawing={() => drawing.current} onClose={() => setAsking(false)} />}
     </>

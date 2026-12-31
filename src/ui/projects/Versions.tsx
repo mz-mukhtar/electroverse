@@ -3,6 +3,7 @@ import { compareBoards, compareReadings, type Changes, type Readings } from "../
 import { getVersion, newBranch, restoreVersion, saveVersion, switchBranch, type ProjectView } from "../../core/projects";
 import { simulate } from "../../core/simulate";
 import { description } from "../bench/PartNode";
+import { HelpLink } from "../help/Help";
 import { failureOf } from "./ProjectsPage";
 
 const day = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -33,7 +34,9 @@ function Compared({ changes, readings, names }: { changes: Changes; readings: Re
       ))}
       <h4>Readings</h4>
       {readings.failures.map((f) => (
-        <p key={f.side} className="error">{names[f.side === "before" ? 0 : 1]} could not be simulated: {f.message}</p>
+        <p key={f.side} className="error">
+          {names[f.side === "before" ? 0 : 1]} could not be simulated: {f.message} <HelpLink code={f.code} />
+        </p>
       ))}
       {readings.rows.length > 0 && (
         <table>

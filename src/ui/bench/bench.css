@@ -54,5 +54,7 @@
 .explain button:not(.react-flow__controls-button) { border: 1.5px solid var(--action); color: var(--action); font-weight: 600; min-height: 2.75rem; }
 .report ol { padding-left: 1.3rem; }
 .report li { margin: 0.5rem 0; }
+.report li p { margin: 0.25rem 0; }
+.report em { color: var(--muted); }
 /* A finger needs more room than a mouse. */
 @media (pointer: coarse) { .part .react-flow__handle::after { content: ""; position: absolute; inset: -7px; } }

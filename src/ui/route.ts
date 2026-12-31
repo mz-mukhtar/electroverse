@@ -1,3 +1,4 @@
+import { errorOf } from "../core/errors";
 import type { PageTab } from "../core/experiment";
 import components from "../labs/components";
 import { groupOf } from "./catalogue";
@@ -13,6 +14,7 @@ export type Route =
   | { page: "signup" }
   | { page: "account" }
   | { page: "open" }
+  | { page: "help"; code?: string }
   | { page: "projects"; project?: number }
   | { page: "components"; item?: string; bench?: boolean }
   | { page: "lab"; lab: string }
@@ -22,13 +24,14 @@ export const isAccountPage = (route: Route): route is Extract<Route, { page: "si
   route.page === "signin" || route.page === "signup" || route.page === "account";
 
 /** Pages where someone is at work: the guide does not start over them, and has no stop on them. */
-export const isWorkPage = (route: Route): route is Extract<Route, { page: "signin" | "signup" | "account" | "open" | "projects" }> =>
-  isAccountPage(route) || route.page === "open" || route.page === "projects";
+export const isWorkPage = (route: Route): route is Extract<Route, { page: "signin" | "signup" | "account" | "open" | "projects" | "help" }> =>
+  isAccountPage(route) || route.page === "open" || route.page === "projects" || route.page === "help";
 
 /**
  * #/, #/components, #/components/<id>, #/components/<id>/try, #/labs,
  * #/labs/<lab>, #/labs/<lab>/<experiment>/<tab>, #/about, #/signin, #/signup,
- * #/account, #/open, #/projects and #/projects/<number>. The tab is manual (the default), experiment or solution. Links
+ * #/account, #/open, #/projects, #/projects/<number>, #/help and
+ * #/help/<code>. The tab is manual (the default), experiment or solution. Links
  * made before these, #/<lab>/<experiment>, still open. An experiment marked
  * Coming opens only with `preview`.
  */
@@ -38,6 +41,7 @@ export function parseRoute(hash: string, preview: boolean): Route {
   if (parts[0] === "about") return { page: "about" };
   if (parts[0] === "signin" || parts[0] === "signup" || parts[0] === "account") return { page: parts[0] };
   if (parts[0] === "open") return { page: "open" };
+  if (parts[0] === "help") return { page: "help", ...(errorOf(parts[1]) && { code: parts[1] }) };
   if (parts[0] === "projects") {
     const project = /^[1-9]\d{0,14}$/.test(parts[1] ?? "") ? Number(parts[1]) : undefined;
     return { page: "projects", ...(project && { project }) };

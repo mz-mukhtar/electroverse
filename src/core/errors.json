@@ -1,0 +1,149 @@
+[
+  {
+    "code": "no-ground",
+    "title": "No ground",
+    "cause": "Voltages are measured between two points. The ground marks the point that counts as 0 V, and without it the simulator has nothing to measure from.",
+    "fix": "Put a Ground on the board and wire it to one point of the circuit, usually the negative end of the supply.",
+    "example": "A 5 V source feeding a resistor: wire the source's + end to one end of the resistor, the other end back to the − end, and the ground to the − end."
+  },
+  {
+    "code": "unconnected",
+    "title": "A terminal is not connected",
+    "cause": "A part has a terminal with no wire. No current can pass through it, and the simulator will not solve a circuit with loose ends.",
+    "fix": "Wire the terminal to the rest of the circuit, or delete the part if you do not need it. A few pins may stay open: control (5) of the 555, and pins 1, 6 and 9 of the 74121.",
+    "example": "A resistor with a wire on one end only carries no current. Wire its other end to make a complete path back to the source."
+  },
+  {
+    "code": "shorted-source",
+    "title": "A source is shorted",
+    "cause": "A path with no resistance joins the two ends of a source, so the current would have no limit. Wires, inductors (at DC) and ammeters have no resistance.",
+    "fix": "Find the path from one end of the source to the other that has no resistance, and take it out, or put a resistor in it.",
+    "example": "A wire from the + end of a battery to its − end shorts it. With a 1 kΩ resistor in that path the current is 5 mA from 5 V."
+  },
+  {
+    "code": "ammeter-parallel",
+    "title": "Ammeter across a part",
+    "cause": "An ammeter measures the current that flows through it, and has almost no resistance. Across a part it takes the current away from the part; across a source it is a short circuit.",
+    "fix": "Break the path at the place where you want the current, and put the ammeter in the gap, so that the same current flows through both.",
+    "example": "To measure the current in R1: source + to ammeter +, ammeter − to R1, R1 back to source −."
+  },
+  {
+    "code": "voltmeter-series",
+    "title": "Voltmeter in series",
+    "cause": "A voltmeter draws no current. Put in the path of the current it stops the current, and what comes after it gets none.",
+    "fix": "Close the path with a wire, then put the voltmeter across the two points whose voltage you want.",
+    "example": "To measure the voltage on R1: wire R1 into the circuit, then join the voltmeter's + to one end of R1 and its − to the other."
+  },
+  {
+    "code": "opamp-supply",
+    "title": "Op-amp without a supply",
+    "cause": "An op-amp takes its power from two supply pins. Without both it cannot drive its output.",
+    "fix": "Connect the positive supply pin to a positive voltage and the negative supply pin to a negative one, each measured from ground.",
+    "example": "For ±12 V use two DC sources: one from ground up to the positive pin, one from the negative pin up to ground."
+  },
+  {
+    "code": "sweep-no-source",
+    "title": "The sweep has no source",
+    "cause": "An AC sweep changes the frequency of one source and watches the response. There is no source for it to drive, or the one chosen is gone or is rectified.",
+    "fix": "Put a source on the board, then choose it under the analysis settings. A full-wave rectified sine source cannot be swept.",
+    "example": "Low-pass filter: a sine source, a resistor and a capacitor, with the sine source chosen as the swept source."
+  },
+  {
+    "code": "part-missing",
+    "title": "A part is still in the tray",
+    "cause": "The experiment's circuit has a part that is not on your board yet.",
+    "fix": "Click the part in the list on the left, or drag it onto the board, then wire it.",
+    "example": "A voltage divider needs both resistors: with only one there is nothing to divide the voltage."
+  },
+  {
+    "code": "ground-wrong-place",
+    "title": "The ground is in the wrong place",
+    "cause": "The ground is joined to another point than in the experiment's circuit, so every voltage is counted from the wrong point.",
+    "fix": "Delete the wire on the ground and join it to the point the manual's drawing shows, often the negative end of the supply.",
+    "example": "In a divider the ground belongs at the bottom of R2. At the junction of R1 and R2 the output would read 0 V."
+  },
+  {
+    "code": "wrong-way-round",
+    "title": "A part is the wrong way round",
+    "cause": "Some parts have a direction or named pins, such as a diode, a source, a meter or a transistor. Its wires are on the wrong terminals.",
+    "fix": "Move the wires to the right terminals. Turning the part does not help: a wire stays on its terminal.",
+    "example": "A diode conducts from anode to cathode. In a rectifier with the two exchanged, the output has the opposite sign."
+  },
+  {
+    "code": "missing-wire",
+    "title": "A connection is missing",
+    "cause": "Two points that are joined in the experiment's circuit are not joined on your board.",
+    "fix": "Drag from a terminal of one to a terminal of the other. Compare with the manual's drawing junction by junction.",
+    "example": "In a parallel circuit both ends of R2 must reach both ends of R1."
+  },
+  {
+    "code": "extra-wire",
+    "title": "A wire too many",
+    "cause": "A wire joins two points that are separate in the experiment's circuit.",
+    "fix": "Click the wire shown dashed and press Delete.",
+    "example": "A wire across a resistor shorts it: the current takes the wire and the resistor has 0 V."
+  },
+  {
+    "code": "sweep-wrong-source",
+    "title": "Two sources are exchanged",
+    "cause": "The two sources are alike, but the sweep drives one of them by name, and it is in the other's place.",
+    "fix": "Exchange the wires of the two sources.",
+    "example": "With two sine sources V1 and V2 and a sweep of V1, V1 must be where the drawing has V1."
+  },
+  {
+    "code": "short-circuit",
+    "title": "Short circuit",
+    "cause": "Sources, inductors and ammeters make a loop with no resistance in it, so the simulator cannot say what the current is.",
+    "fix": "Put a resistance in the loop, or remove the wire or ammeter that closes it.",
+    "example": "Two DC sources wired in parallel are a loop of their own. So is an inductor straight across a source."
+  },
+  {
+    "code": "floating",
+    "title": "Part of the circuit is floating",
+    "cause": "Some part has no path to ground, so its voltage has no value. A voltmeter alone does not make a path, as it draws no current.",
+    "fix": "Join the floating part to the rest of the circuit, or ground one point of it.",
+    "example": "A second loop with its own source and resistor, not wired to the grounded one, needs a ground of its own."
+  },
+  {
+    "code": "nothing-to-simulate",
+    "title": "Nothing to simulate",
+    "cause": "The board is empty, or holds only grounds and voltmeters, which have nothing to measure.",
+    "fix": "Add a source and at least one other part, wire them, and ground the circuit.",
+    "example": "A DC source, a resistor and a ground make the smallest circuit worth running."
+  },
+  {
+    "code": "too-large",
+    "title": "Too large to run",
+    "cause": "The run asks for more than the server does at once: too many parts or wires, too many points or time steps, or too many cycles of a source.",
+    "fix": "Shorten the stop time, make the time step larger, sweep fewer points, or simplify the circuit.",
+    "example": "A 1 MHz source over 10 ms is 10,000 cycles. Stop at 10 µs to see ten."
+  },
+  {
+    "code": "cannot-solve",
+    "title": "The simulator cannot solve it",
+    "cause": "The simulator found no consistent voltages for this circuit. Extreme values, or a circuit with no steady state, can do this.",
+    "fix": "Check the values for slips of a prefix, such as M for m. Look for a source or an ideal part with nothing to limit it.",
+    "example": "A 1 mΩ resistor meant as 1 MΩ asks for a thousand million times the current."
+  },
+  {
+    "code": "busy",
+    "title": "The simulator is busy",
+    "cause": "Other runs are using the simulator. This is not a fault in your circuit.",
+    "fix": "Wait a few seconds and press Run again.",
+    "example": "When a whole class presses Run at once, some are asked to try again."
+  },
+  {
+    "code": "timeout",
+    "title": "The run took too long",
+    "cause": "The simulator was stopped after ten seconds.",
+    "fix": "Shorten the stop time, make the time step larger, or simplify the circuit.",
+    "example": "A circuit that switches very fast, recorded for whole seconds, needs millions of steps."
+  },
+  {
+    "code": "invalid-setting",
+    "title": "A value or setting is out of range",
+    "cause": "A part value or an analysis setting is outside what the simulator accepts.",
+    "fix": "Correct the value the message names. Resistance, capacitance and inductance must be above zero.",
+    "example": "A resistor of 0 Ω is refused: use a wire instead."
+  }
+]

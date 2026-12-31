@@ -12,6 +12,7 @@ students who want to prepare for a session at the real bench, or check their wor
 
 ## Features
 
+- **An open lab.** An empty board for your own circuits, which you can save as a project.
 - **32 experiments in 6 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
   Digital Electronics (6), Building Wiring (4) and Communication Systems (1).
 - **Three tabs for each experiment.** *Manual* has the aim, theory and steps. *Experiment* is the bench, where you
@@ -23,6 +24,8 @@ students who want to prepare for a session at the real bench, or check their wor
 - **Build it yourself.** The bench opens with an empty board and only the parts of that circuit. *Check my circuit*
   compares what is joined to what with the experiment's circuit, and explains at most three problems, by fixed rules.
   *Show circuit* gives the wired circuit and every part.
+- **Error help.** Each problem has a help page with its cause, its fix and an example, listed at `#/help`. A guided
+  experiment says what is wrong, why it matters and how to fix it; the open lab gives hints about common faults.
 - **A guided tour.** It starts on the first visit, and again from the "Show me around" button.
 - **Accounts, if you want one.** Sign up with a name, an email and a password. Every page works without an account.
 - **An Explain button**, off unless the server turns it on. It asks Google's Gemini to explain the results of your
@@ -60,7 +63,9 @@ The app answers only on your own computer, not on the network.
 ## Open lab and projects
 
 The **open lab** (`#/open`, linked from the Labs page) is an empty board with every part and all three analyses. It has
-undo and redo (Ctrl+Z, Ctrl+Shift+Z), and works without an account.
+undo and redo (Ctrl+Z, Ctrl+Shift+Z), and works without an account. **Check circuit** looks for common faults (no
+ground, a terminal with no wire, a shorted source, an ammeter across a part, a voltmeter in series, an op-amp without a
+supply, a sweep with no source) and gives a hint for each. A failed run shows them too. None of them stops a run.
 
 Signed in, **Save as project** keeps the board, and *My projects* lists what you have. A project:
 
@@ -111,8 +116,8 @@ Then copy that file out of the volume, using the path it printed:
 docker compose cp app:/data/backups/electroverse-YYYYmmdd-HHMMSS.db .
 ```
 
-A copy that stays in the volume is lost with it. The file holds names, email addresses and password hashes, so keep it
-private. To put a backup back, which replaces every account now in the database:
+A copy that stays in the volume is lost with it. The file holds names, email addresses, password hashes, projects and the
+attempt log, so keep it private. To put a backup back, which replaces every account now in the database:
 
 ```sh
 docker compose stop app
@@ -130,13 +135,30 @@ Put any of these in the `.env` file in the project folder, then run `docker comp
 | `COOKIE_SECURE=1` | The browser sends the session cookie over HTTPS only. Set it when the app is served over HTTPS. |
 | `TRUST_PROXY=1` | Limits attempts by the last address in `X-Forwarded-For`, not the connection's. Set it only behind a proxy you run that adds that header: otherwise anyone can write it. |
 | `ENABLE_EXPLAIN=1` | Shows the Explain tab and turns its API on. |
+| `ENABLE_ATTEMPT_LOG=1` | Lets students switch on the attempt log for the study. See below. |
 | `GEMINI_API_KEY=...` | The key Explain needs. |
 
-Each of the three switches is on only when set to `1`. The database folder inside the container is `DATA_DIR`, `/data`
+Each of the four switches is on only when set to `1`. The database folder inside the container is `DATA_DIR`, `/data`
 unless you change it.
 
 Behind a proxy, keep the `Host` header as the browser sent it: account requests that seem to come from another site
 are refused.
+
+## Optional: the attempt log
+
+Off by default. Something is recorded only when the server has `ENABLE_ATTEMPT_LOG=1` **and** the signed-in student has
+switched on *Record my attempts for the study* on their account page, which is off until they do. One record is the
+account number, the time, the experiment or project, whether it was a check or a run, and the error codes. No circuit and
+no typed text. Switching it off stops new records; earlier ones stay until the account is deleted from the database.
+
+To list the records, with the app running:
+
+```sh
+docker compose exec app python -c "import sqlite3; [print(*row) for row in sqlite3.connect('/data/electroverse.db').execute('SELECT user_id, datetime(at, \'unixepoch\'), place, action, codes FROM attempts')]"
+```
+
+The circuit checks of the guided experiments and the open lab are recorded, and simulator runs. The lamp wiring, logic
+and communications labs have checks of their own and are not.
 
 ## Optional: AI explanations
 

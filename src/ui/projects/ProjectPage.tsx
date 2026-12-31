@@ -117,7 +117,7 @@ function Workspace({ project, onProject }: {
       </header>
       {/* No editing while the board is about to be replaced. */}
       <main className="bench" inert={busy}>
-        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{ tabs }} />
+        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{ tabs }} place={`project-${project.id}`} />
       </main>
       {signingIn && (
         <Dialog title="Sign in again" onClose={() => setSigningIn(false)}>

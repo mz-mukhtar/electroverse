@@ -15,7 +15,7 @@ async function get<T>(url: string): Promise<T> {
 }
 
 export const currentUser = async () => (await get<Who>("/api/account/me")).user;
-export const features = () => get<{ explain: boolean }>("/api/features");
+export const features = () => get<{ explain: boolean; attemptLog: boolean }>("/api/features");
 
 const send = async (action: string, content: object, failure: string) =>
   (await post<Who>(`/api/account/${action}`, content, failure)).user;

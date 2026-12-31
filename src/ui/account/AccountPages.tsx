@@ -1,7 +1,8 @@
-import { useContext, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { useContext, useEffect, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { changePassword, signIn, signOut, signUp } from "../../core/account";
+import { getStudy, setStudy } from "../../core/attempts";
 import { ApiError } from "../../core/simulate";
-import { SessionContext } from "../session";
+import { SessionContext, StudyContext } from "../session";
 import "./account.css";
 
 const PASSWORD = { type: "password", required: true, maxLength: 256 } as const;
@@ -115,8 +116,44 @@ export function SignUpPage() {
   );
 }
 
+/** The student's own switch for the attempt log. Off until they turn it on. */
+function Study() {
+  const [record, setRecord] = useState<boolean>();
+  const [failure, setFailure] = useState<string>();
+  useEffect(() => {
+    getStudy().then(setRecord, () => setFailure("Your setting could not be read."));
+  }, []);
+
+  async function change(on: boolean) {
+    setFailure(undefined);
+    try {
+      setRecord(await setStudy(on));
+    } catch {
+      setFailure("Your setting could not be saved.");
+    }
+  }
+
+  return (
+    <section className="study">
+      <h2>The study</h2>
+      <label>
+        <input type="checkbox" checked={!!record} disabled={record === undefined} onChange={(e) => void change(e.target.checked)} />
+        Record my attempts for the study
+      </label>
+      <p>
+        <small>
+          While this is on, each time you check or run a circuit the server keeps your account number, the time, the lab or
+          project, which of the two you did and any error codes. No circuits and nothing you type.
+        </small>
+      </p>
+      {failure && <p className="error" role="alert">{failure}</p>}
+    </section>
+  );
+}
+
 export function AccountPage() {
   const { user, setUser } = useContext(SessionContext);
+  const studying = useContext(StudyContext);
   const [changed, setChanged] = useState(false);
   const [failure, setFailure] = useState<string>();
 
@@ -159,6 +196,7 @@ export function AccountPage() {
         <Field label="New password" name="new" {...NEW_PASSWORD} note="At least 8 characters." />
       </Form>
       {changed && <p role="status">Your password is changed. You are signed out everywhere else.</p>}
+      {studying && <Study />}
     </>
   );
 }

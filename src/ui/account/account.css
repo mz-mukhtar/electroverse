@@ -5,4 +5,6 @@ main.signin, main.signup, main.account { max-width: 26rem; padding-top: 1.5rem; 
 :is(main.signin, main.signup, main.account, .account-form) label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; }
 :is(main.signin, main.signup, main.account, .account-form) label input { min-height: 2.75rem; box-sizing: border-box; font-weight: 400; }
 :is(main.signin, main.signup, main.account, .account-form) label small { font-weight: 400; }
+:is(main.signin, main.signup, main.account, .account-form) .study label { flex-direction: row; align-items: center; gap: 0.6rem; }
+:is(main.signin, main.signup, main.account, .account-form) .study input { min-height: 0; width: 1.25rem; height: 1.25rem; }
 :is(main.signin, main.signup, main.account, .account-form) .error { margin: 0; color: var(--lead); font-weight: 600; }

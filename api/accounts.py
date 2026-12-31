@@ -172,6 +172,17 @@ def signed_in(request: Request) -> sqlite3.Row | None:
             "WHERE token_hash = ? AND expires_at > ?", (digest(token), int(time.time()))).fetchone()
 
 
+def current_user(request: Request) -> sqlite3.Row:
+    """For routes that need someone signed in."""
+    user = signed_in(request)
+    if not user:
+        raise HTTPException(401, "Sign in first.")
+    return user
+
+
+User = Annotated[sqlite3.Row, Depends(current_user)]
+
+
 def shown(user: sqlite3.Row | None) -> dict:
     return {"user": {"name": user["name"], "email": user["email"]} if user else None}
 
@@ -227,10 +238,7 @@ def sign_out(request: Request, response: Response):
 
 
 @router.post("/password")
-def change_password(body: NewPassword, request: Request, response: Response):
-    user = signed_in(request)
-    if not user:
-        raise HTTPException(401, "Sign in first.")
+def change_password(body: NewPassword, user: User, request: Request, response: Response):
     limit("password", request, user["email"])
     if not password_matches(body.current, user["password_hash"]):
         raise HTTPException(400, "The current password is wrong.")

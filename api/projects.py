@@ -10,10 +10,10 @@ import sqlite3
 import time
 from typing import Annotated, Literal, Union
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request
+from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import AfterValidator, Field, model_validator
 
-from .accounts import not_kept, printable, same_origin, signed_in
+from .accounts import User, not_kept, printable, same_origin
 from .db import connect
 from .schema import TERMINALS, Model, Part, PartId, Wire
 
@@ -150,16 +150,6 @@ class NewVersion(OnBranch):
 class NewBranch(Model):
     name: Title
     version: Id
-
-
-def current_user(request: Request) -> sqlite3.Row:
-    user = signed_in(request)
-    if not user:
-        raise HTTPException(401, "Sign in first.")
-    return user
-
-
-User = Annotated[sqlite3.Row, Depends(current_user)]
 
 
 def missing(what: str) -> HTTPException:

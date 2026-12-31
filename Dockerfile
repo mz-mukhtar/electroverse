@@ -17,6 +17,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY api/requirements.txt api/
 RUN pip install --no-cache-dir -r api/requirements.txt
 COPY api ./api
+# The error codes, which the pages and the server share.
+COPY src/core/errors.json src/core/
 
 # Runs pytest with ngspice: docker compose run --rm --build test
 FROM base AS test

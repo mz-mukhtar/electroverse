@@ -30,7 +30,16 @@ MAY_BE_OPEN = {("timer555", "ctrl"), ("oneshot", "qn"), ("oneshot", "q"), ("ones
 # Terminals whose voltage the part itself sets.
 DRIVEN = {"opamp": ("out",), "timer555": ("out",), "nand": ("out",), "oneshot": ("q", "qn", "cext")}
 
-PartId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,32}$")]
+PART_ID = r"^[A-Za-z0-9_-]{1,32}$"
+PartId = Annotated[str, Field(pattern=PART_ID)]
+
+
+class Refused(ValueError):
+    """A circuit that is turned down, with the code of its help page."""
+
+    def __init__(self, message: str, code: str = "invalid-setting"):
+        super().__init__(message)
+        self.code = code
 
 
 class Model(BaseModel):
@@ -201,9 +210,9 @@ class Transient(Model):
         if self.start >= self.stop:
             raise ValueError("The recording must start before the stop time")
         if (self.stop - self.start) / self.step > MAX_POINTS * (1 + 1e-9):
-            raise ValueError(f"Too many points: use a step of at least (stop - start) / {MAX_POINTS}")
+            raise Refused(f"Too many points: use a step of at least (stop - start) / {MAX_POINTS}", "too-large")
         if self.stop / self.step > MAX_STEPS * (1 + 1e-9):
-            raise ValueError(f"Too many steps: stop / step must be at most {MAX_STEPS}")
+            raise Refused(f"Too many steps: stop / step must be at most {MAX_STEPS}", "too-large")
         return self
 
 
@@ -233,7 +242,7 @@ class Circuit(Model):
     @model_validator(mode="after")
     def check_references(self):
         if not self.parts:
-            raise ValueError("The board is empty. Put some parts on it and wire them first.")
+            raise Refused("The board is empty. Put some parts on it and wire them first.", "nothing-to-simulate")
         parts = {p.id: p for p in self.parts}
         if len(parts) != len(self.parts):
             raise ValueError("Part ids must be unique")
@@ -249,20 +258,20 @@ class Circuit(Model):
         for part in self.parts:
             for terminal in TERMINALS[part.type]:
                 if (part.id, terminal) not in wired and (part.type, terminal) not in MAY_BE_OPEN:
-                    raise ValueError(f"{part.id} is not fully connected: wire its {terminal} terminal")
+                    raise Refused(f"{part.id} is not fully connected: wire its {terminal} terminal", "unconnected")
         if not any(p.type == "ground" for p in self.parts):
-            raise ValueError("There is no ground. Add one and wire it to the circuit.")
+            raise Refused("There is no ground. Add one and wire it to the circuit.", "no-ground")
         if self.analysis.type == "ac":
             source = parts.get(self.analysis.source)
             if source is None or source.type not in SOURCES:
-                raise ValueError("Choose a voltage source for the AC sweep")
+                raise Refused("Choose a voltage source for the AC sweep", "sweep-no-source")
             if getattr(source, "rectify", False):
-                raise ValueError("A rectified source cannot drive an AC sweep")
+                raise Refused("A rectified source cannot drive an AC sweep", "sweep-no-source")
         if self.analysis.type == "tran":
             for part in self.parts:
                 cycles = getattr(part, "frequency", 0) * self.analysis.stop
                 if cycles > MAX_CYCLES:
-                    raise ValueError(
+                    raise Refused(
                         f"{part.id} would run {cycles:.0f} cycles; shorten the stop time "
-                        f"to at most {MAX_CYCLES} cycles")
+                        f"to at most {MAX_CYCLES} cycles", "too-large")
         return self

@@ -25,6 +25,9 @@ export type PartType = keyof typeof TERMINALS;
 
 export const SOURCES: PartType[] = ["vsource", "step", "sine", "square", "triangle"];
 
+/** Terminals that may stay open, as the control pin of a 555 usually does. */
+export const MAY_BE_OPEN: Partial<Record<PartType, readonly string[]>> = { timer555: ["ctrl"], oneshot: ["qn", "q", "rint"] };
+
 /** The models the server holds in api/models/. The browser only sends a name. */
 export const MODELS = {
   diode: ["1N4001"],

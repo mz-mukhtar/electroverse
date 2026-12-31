@@ -48,6 +48,7 @@ def google(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", KEY)
     monkeypatch.setenv("ENABLE_EXPLAIN", "1")
     monkeypatch.delenv("TRUST_PROXY", raising=False)
+    monkeypatch.delenv("ENABLE_ATTEMPT_LOG", raising=False)
     return state
 
 
@@ -59,12 +60,12 @@ def test_off_unless_enabled(monkeypatch, google, setting):
         monkeypatch.setenv("ENABLE_EXPLAIN", setting)
     assert client.post("/api/explain", json=divider()).status_code == 404
     assert client.post("/api/explain", json={}).status_code == 404
-    assert client.get("/api/features").json() == {"explain": False}
+    assert client.get("/api/features").json() == {"explain": False, "attemptLog": False}
     assert not google["sent"]
 
 
 def test_the_pages_are_told_when_it_is_enabled():
-    assert client.get("/api/features").json() == {"explain": True}
+    assert client.get("/api/features").json() == {"explain": True, "attemptLog": False}
 
 
 def test_without_a_key_the_app_still_works(monkeypatch, google):

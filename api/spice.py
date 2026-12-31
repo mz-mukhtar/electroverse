@@ -16,15 +16,19 @@ _slots = threading.BoundedSemaphore(MAX_RUNS)
 
 
 class SimulationError(RuntimeError):
-    pass
+    code = "cannot-solve"  # of the help page
+
+    def __init__(self, message: str, code: str | None = None):
+        super().__init__(message)
+        self.code = code or type(self).code
 
 
 class SimulationTimeout(SimulationError):
-    pass
+    code = "timeout"
 
 
 class SimulatorBusy(SimulationError):
-    pass
+    code = "busy"
 
 
 def parse_raw(text: str) -> dict[str, list]:
@@ -80,5 +84,5 @@ def _run(netlist: str) -> dict[str, list]:
         if done.returncode != 0 or not raw.exists():
             raise SimulationError("ngspice could not solve this circuit")
         if raw.stat().st_size > MAX_RAW_BYTES:
-            raise SimulationError("The result is too large; use fewer points")
+            raise SimulationError("The result is too large; use fewer points", "too-large")
         return parse_raw(raw.read_text())

@@ -12,7 +12,13 @@ export interface Placed {
 }
 
 export interface Problem {
+  /** Of the help page, in errors.json. */
+  code: string;
+  /** What is wrong. */
   text: string;
+  /** Why it matters and how to fix it. The open lab's hints give neither. */
+  why?: string;
+  fix?: string;
   /** The parts and the wire to point at. */
   parts: string[];
   link?: Link;
@@ -24,6 +30,8 @@ export interface Report {
   problems: Problem[];
   /** How many more there are. */
   more: number;
+  /** The kinds of all the problems, when there are any. */
+  codes?: string[];
   /** When correct: identical parts that stand in each other's place, [the student's, the drawing's]. */
   swapped: [string, string][];
 }
@@ -310,6 +318,35 @@ function reversed(placed: Placed, turn: number[]): string {
   }
 }
 
+/** Why each kind of problem matters, and how to fix it. */
+const HELP = {
+  "part-missing": ["With a part left out it is another circuit, and reads differently.",
+    "Click it in the parts list, or drag it to the board."],
+  "no-ground": ["Every voltage is measured from the ground, so without one the simulator cannot solve the circuit.",
+    "Put the ground from the tray on the board and wire it."],
+  "ground-loose": ["A ground with no wire grounds nothing, so there is still no point at 0 V.",
+    "Drag a wire from the ground to the point named."],
+  "ground-wrong-place": ["Every voltage is counted from the ground, so elsewhere the readings mean something else.",
+    "Delete the ground’s wire and join it to the point named."],
+  unconnected: ["No current passes through a terminal with nothing on it, so the part cannot do its job.",
+    "Drag from each open terminal to where the manual’s drawing joins it."],
+  "shorted-source": ["The current would have no limit: on a real bench that blows the fuse or damages the source.",
+    "Delete the wire, or move the ammeter, that joins its two ends."],
+  "wrong-way-round": ["A part with a direction behaves differently each way round, so the readings would not be the experiment’s.",
+    "Move its wires to the right terminals. Turning the part does not help: a wire stays on its terminal."],
+  "missing-wire": ["Until the two are joined, current cannot take the path the circuit needs.",
+    "Drag from the one terminal to the other."],
+  "extra-wire": ["It joins two points that should be apart, so current takes a path the circuit does not have.",
+    "Click the dashed wire and press Delete."],
+  "sweep-wrong-source": ["The analysis names the source that it sweeps, so the response would be to the wrong one.",
+    "Exchange the wires of the two sources."],
+} as const;
+
+function problem(kind: keyof typeof HELP, text: string, parts: string[], link?: Link): Problem {
+  const [why, fix] = HELP[kind];
+  return { code: kind === "ground-loose" ? "unconnected" : kind, text, why, fix, parts, ...(link && { link }) };
+}
+
 // ---- The check ----
 
 export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): Report {
@@ -329,10 +366,8 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
     const { analysis } = target;
     const taken = analysis.type === "ac" ? swapped.find(([own]) => own === analysis.source) : undefined;
     if (!taken) return { ok: true, problems: [], more: 0, swapped };
-    return {
-      ok: false, more: 0, swapped: [],
-      problems: [{ text: `${taken[0]} is where ${taken[1]} should be. They are alike, but the sweep drives ${taken[0]}, so exchange them.`, parts: taken }],
-    };
+    const text = `${taken[0]} is where ${taken[1]} should be. They are alike, but the sweep drives ${taken[0]}, so exchange them.`;
+    return { ok: false, more: 0, swapped: [], codes: ["sweep-wrong-source"], problems: [problem("sweep-wrong-source", text, taken)] };
   }
 
   const match = closest(parts, wanted, built, group, here);
@@ -356,12 +391,9 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
   // 1. Parts still in the tray.
   const away = parts.filter((p, i) => !here[i] && p.type !== "ground").map((p) => p.id);
   if (away.length)
-    problems.push({
-      text: away.length === 1
-        ? `${away[0]} is still in the tray. Put it on the board.`
-        : `${listed(away)} are still in the tray. Put them on the board.`,
-      parts: [],
-    });
+    problems.push(problem("part-missing", away.length === 1
+      ? `${away[0]} is still in the tray. Put it on the board.`
+      : `${listed(away)} are still in the tray. Put them on the board.`, []));
 
   // 2. The ground.
   const zero = wanted[parts.findIndex((p) => p.type === "ground")][0];
@@ -374,13 +406,12 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
   const goes = place ? ` Join it to ${place.name}.` : "";
   const shown = [...(ground ? [ground.part.id] : []), ...(place ? [place.part.id] : [])];
   if (!ground)
-    problems.push({ text: `There is no ground. Every circuit needs one point at 0 V: take the ground from the tray.${goes}`, parts: shown });
-  else if (ground.loose) problems.push({ text: `The ground has no wire.${goes}`, parts: shown });
+    problems.push(problem("no-ground", `There is no ground. Every circuit needs one point at 0 V: take the ground from the tray.${goes}`, shown));
+  else if (ground.loose) problems.push(problem("ground-loose", `The ground has no wire.${goes}`, shown));
   else if (astray)
-    problems.push({
-      text: `The ground is in the wrong place, at ${landmark(mates).name}.${goes.replace("Join it to", "It belongs at")}`,
-      parts: [...shown, landmark(mates).part.id],
-    });
+    problems.push(problem("ground-wrong-place",
+      `The ground is in the wrong place, at ${landmark(mates).name}.${goes.replace("Join it to", "It belongs at")}`,
+      [...shown, landmark(mates).part.id]));
 
   // 3. Terminals with no wire.
   for (const { part } of board) {
@@ -388,11 +419,8 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
     const loose = own.filter((p) => p.loose);
     if (!loose.length || part.type === "ground") continue;
     const names = listed(loose.map((p) => pinName(on.get(part.id)!, p.terminal)));
-    problems.push({
-      text: loose.length === own.length ? `${part.id} has no wires.`
-        : `${part.id}’s ${names} ${loose.length > 1 ? "have" : "has"} no wire.`,
-      parts: [part.id],
-    });
+    problems.push(problem("unconnected", loose.length === own.length ? `${part.id} has no wires.`
+      : `${part.id}’s ${names} ${loose.length > 1 ? "have" : "has"} no wire.`, [part.id]));
   }
 
   // 4. Shorted sources, through wires or an ammeter, which is as good as one.
@@ -402,17 +430,16 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
   parts.forEach((part, i) => {
     if (!here[i] || !isSource(part) || paths[i][0] !== paths[i][1]) return;
     for (const pin of pins) if (paths[parts.indexOf(pin.part)].includes(paths[i][0])) shorted.add(pin.is);
-    problems.push({
-      text: `${part.id} is shorted: its two ends are joined ${built[i][0] === built[i][1] ? "by wires" : "through nothing but an ammeter"}. ` +
-        "The current would have no limit.",
-      parts: [part.id],
-    });
+    problems.push(problem("shorted-source",
+      `${part.id} is shorted: its two ends are joined ${built[i][0] === built[i][1] ? "by wires" : "through nothing but an ammeter"}. ` +
+      "The current would have no limit.", [part.id]));
   });
 
   // 5. Parts the wrong way round.
   parts.forEach((part, i) => {
     const { same, turns } = turnsOf(part.type);
-    if (here[i] && match.turn[i] >= same) problems.push({ text: reversed(on.get(part.id)!, turns[match.turn[i]]), parts: [part.id] });
+    if (here[i] && match.turn[i] >= same)
+      problems.push(problem("wrong-way-round", reversed(on.get(part.id)!, turns[match.turn[i]]), [part.id]));
   });
 
   // 6. Missing connections, between places that do have wires.
@@ -423,7 +450,7 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
     const [main, ...others] = [...pieces.values()].sort((a, b) => b.length - a.length);
     for (const other of others) {
       const [a, b] = [landmark(other), landmark(main)];
-      problems.push({ text: `${capital(`join ${a.name} to ${b.name}.`)}`, parts: [a.part.id, b.part.id] });
+      problems.push(problem("missing-wire", capital(`join ${a.name} to ${b.name}.`), [a.part.id, b.part.id]));
     }
   }
 
@@ -437,9 +464,12 @@ export function checkCircuit(target: Circuit, board: Placed[], links: Link[]): R
       const [a, b] = [at.get(`${link.source}.${link.sourceHandle}`)!, at.get(`${link.target}.${link.targetHandle}`)!];
       if (a.is !== net || find(a.should) === find(b.should) || (astray && (a === ground || b === ground))) continue;
       met.set(find(a.should), find(b.should));
-      problems.push({ text: `${capital(a.name)} and ${b.name} should not be joined here.`, parts: [a.part.id, b.part.id], link });
+      problems.push(problem("extra-wire", `${capital(a.name)} and ${b.name} should not be joined here.`, [a.part.id, b.part.id], link));
     }
   }
 
-  return { ok: false, problems: problems.slice(0, MOST), more: Math.max(0, problems.length - MOST), swapped: [] };
+  return {
+    ok: false, problems: problems.slice(0, MOST), more: Math.max(0, problems.length - MOST), swapped: [],
+    codes: [...new Set(problems.map((p) => p.code))],
+  };
 }

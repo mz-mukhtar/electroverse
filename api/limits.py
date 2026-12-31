@@ -26,7 +26,7 @@ class BodyLimit:
             messages.append(message)
             size += len(message.get("body", b""))
             if size > self.max_bytes:
-                response = JSONResponse({"detail": "Request is too large"}, status_code=413)
+                response = JSONResponse({"detail": "Request is too large", "code": "too-large"}, status_code=413)
                 return await response(scope, receive, send)
             if not message.get("more_body"):
                 break

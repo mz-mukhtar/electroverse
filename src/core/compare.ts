@@ -89,7 +89,7 @@ export async function compareReadings(before: Drawing, after: Drawing, simulate:
     try {
       result = await simulate(circuitOf(drawing));
     } catch (e) {
-      failures.push({ side, message: e instanceof ApiError ? e.message : "The server could not be reached.", code: (e as { code?: string }).code });
+      failures.push({ side, message: e instanceof ApiError ? e.message : "The server could not be reached.", code: e instanceof ApiError ? e.code : undefined });
       return undefined;
     }
     return new Map(drawing.parts.flatMap(({ part }) => {
