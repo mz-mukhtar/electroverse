@@ -12,3 +12,10 @@ __pycache__/
 *.db
 *.pdf
 *.docx
+
+# The end-to-end suite
+e2e/results/
+e2e/report/
+e2e/screenshots/
+test-results/
+playwright-report/
