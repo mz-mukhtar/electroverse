@@ -14,6 +14,21 @@ export const tab = (page: Page, name: string) => page.getByRole("tab", { name, e
 /** Clicks bare board, so that nothing is selected and no settings float over it. */
 export const deselect = (page: Page) => page.locator(".react-flow__pane").first().click({ position: { x: 6, y: 6 } });
 
+/** Clicks a wire where it shows: it runs under the parts it joins. */
+export async function clickWire(page: Page, wire: Locator) {
+  const at = await wire.evaluate((path: SVGPathElement) => {
+    path.scrollIntoView({ block: "center" });
+    const to = path.getScreenCTM()!;
+    for (let share = 0.02; share < 1; share += 0.02) {
+      const p = path.getPointAtLength(path.getTotalLength() * share).matrixTransform(to);
+      if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
+    }
+    return null;
+  });
+  expect(at, "no part of the wire can be clicked").not.toBeNull();
+  await page.mouse.click(at!.x, at!.y);
+}
+
 /** By dragging from one terminal to the other; on a phone by tapping one, then the other. */
 export async function connect(page: Page, from: string, to: string, phone: boolean) {
   const before = await wires(page).count();
