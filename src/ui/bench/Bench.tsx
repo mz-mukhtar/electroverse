@@ -39,6 +39,10 @@ const PALETTE: [string, PartType[]][] = [
   ["Meters", ["voltmeter", "ammeter"]],
 ];
 
+/** Whether the open lab offers this part, in this model. */
+export const inOpenLab = (part: Part) =>
+  PALETTE.some(([, types]) => types.includes(part.type)) && (!("model" in part) || (MODELS[part.type] as readonly string[]).includes(part.model));
+
 /** Build: an empty board and this circuit's parts. Show: the circuit wired, and every part. */
 export type Mode = "build" | "show";
 
@@ -89,6 +93,8 @@ export interface BenchProps {
   expected?: ReactNode;
   /** Shown above the steps, where it cannot move the circuit. */
   note?: ReactNode;
+  /** Offers the circuit to be changed freely, elsewhere: the board as it stands, or the experiment's own while it is being built. */
+  onChangeIt?: (drawing: Drawing) => void;
   /** What to build by, in place of the steps. */
   guide?: Tab;
   /** A further view beside the circuit, such as the converter's counter. */
@@ -110,7 +116,7 @@ function areaOf(setup: Setup) {
 }
 
 function Workbench({
-  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, guide, extra, open, place, onReset,
+  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, guide, extra, open, place, onChangeIt, onReset,
 }: BenchProps & { onReset: () => void }) {
   const building = mode === "build";
   const locked = !!open?.locked;
@@ -388,6 +394,12 @@ function Workbench({
           <button aria-pressed={building} onClick={() => onMode("build")}>Build it yourself</button>
           <button aria-pressed={!building} onClick={() => onMode("show")}>Show circuit</button>
         </div>
+      )}
+      {onChangeIt && (
+        <button className="change-it" title="A copy of this circuit, to change as you like. This experiment stays as it is."
+                onClick={() => onChangeIt(drawingOf(building ? { nodes: startNodes(setup), edges: startEdges(setup), analysis: setup.circuit.analysis } : { nodes, edges, analysis }))}>
+          Change it in the open lab
+        </button>
       )}
       {building && (
         <Tray parts={waiting} onDrop={drop}

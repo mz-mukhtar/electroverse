@@ -190,3 +190,28 @@ test("G: the communications lab refuses bad settings and runs good ones", async 
   await button(page, "Constellation").click();
   await expect(page.locator(".stage .view:not(.away) svg").first()).toBeVisible();
 });
+
+test("G: a guided circuit is changed in the open lab", async ({ page }) => {
+  await page.goto("/#/labs/lab1/lab1-1/experiment");
+  await button(page, "Show circuit").click();
+  const count = await wires(page).count();
+  await button(page, "Change it in the open lab").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Open lab");
+  await expect(wires(page)).toHaveCount(count);
+  expect((await run(page)).status()).toBe(200);
+  await page.locator(".react-flow__node").first().click();
+  await page.locator(".editor").getByRole("button", { name: "Delete" }).click();
+  await expect(wires(page)).not.toHaveCount(count);
+  // The experiment is as it was, and asks before it replaces that board.
+  await page.goto("/#/labs/lab1/lab1-1/experiment");
+  await button(page, "Show circuit").click();
+  await expect(wires(page)).toHaveCount(count);
+  page.once("dialog", (d) => void d.dismiss());
+  await button(page, "Change it in the open lab").click();
+  await expect(page).toHaveURL(/lab1-1/);
+  page.once("dialog", (d) => void d.accept());
+  await button(page, "Change it in the open lab").click();
+  await expect(page).toHaveURL(/#\/open$/);
+  await expect(wires(page)).toHaveCount(count);
+  await page.screenshot({ path: `e2e/screenshots/change-it-${test.info().project.name}.png` });
+});

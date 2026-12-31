@@ -34,6 +34,7 @@
 .palette .mode { display: flex; gap: 0; margin-bottom: 0.7rem; }
 .palette .mode button:not(.react-flow__controls-button) { height: auto; min-height: 2.6rem; white-space: normal; border: 0; }
 .palette .mode button[aria-pressed="true"]:not(.react-flow__controls-button):hover { background: var(--ink); }
+.palette .change-it:not(.react-flow__controls-button) { width: 100%; height: auto; min-height: 2.25rem; margin-bottom: 0.7rem; white-space: normal; }
 
 /* The parts of a circuit to build, one to a line. A finger can drag one off sideways, and scroll the list up and down. */
 .tray { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
@@ -74,7 +75,7 @@
   .tray { flex-direction: row; overflow-x: auto; padding-bottom: 0.4rem; }
   .tray li { flex: none; }
   .palette .tray button:not(.react-flow__controls-button) { touch-action: pan-x; }
-  .palette .mode { max-width: 20rem; }
+  .palette .mode, .palette .change-it:not(.react-flow__controls-button) { max-width: 20rem; }
   .workbench > .side { border-left: 0; border-top: 1px solid var(--line); }
   .panels { overflow: visible; }
   .settings { max-height: none; }

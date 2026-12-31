@@ -2,12 +2,13 @@ import { lazy, Suspense, useCallback, useRef, useState, type ReactNode } from "r
 import type { Expected, Experiment, Setup, ViewTab } from "../core/experiment";
 import { PARTS } from "../core/parts";
 import { format } from "../core/units";
-import { Bench, type Board, type Mode } from "./bench/Bench";
+import { Bench, inOpenLab, type Board, type Mode } from "./bench/Bench";
 import { CircuitDrawing } from "./bench/CircuitDrawing";
 import { CONTENT, type Content } from "./experiment/content";
 import type { View } from "./experiment/Layout";
 import { Manual } from "./experiment/Manual";
 import { hrefOf } from "./links";
+import { openInLab } from "./projects/scratch";
 
 // Markdown and the formula fonts are only downloaded for a written manual page.
 const ContentManual = lazy(() => import("./experiment/ContentManual"));
@@ -93,6 +94,7 @@ export function ExperimentView({ experiment, extra, build = true }: { experiment
       onRan={() => setRan((r) => ({ ...r, [key]: true }))}
       note={experiment.note && <Note text={experiment.note} />}
       extra={extra}
+      onChangeIt={build && setup.circuit.parts.every(inOpenLab) ? openInLab : undefined}
       place={experiment.id}
       expected={ran[key] ? <ExpectedTable setup={setup} />
         : <p>Expected readings appear {mode === "build" ? "when your circuit has passed the check and you have run it" : "after your first run"}.</p>}
