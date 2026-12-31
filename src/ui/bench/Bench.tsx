@@ -227,11 +227,13 @@ function Workbench({
     setView("circuit");
     const added = newPart(type, nodes.map((n) => n.id));
     const offset = (nodes.length % 8) * 20;
-    const position = open ? freeSpot(sizeOf(type)) : { x: 60 + offset, y: 60 + offset };
+    const { x, y, hidden } = open ? freeSpot(sizeOf(type)) : { x: 60 + offset, y: 60 + offset, hidden: false };
     setNodes((all) => [
       ...all.map((n) => ({ ...n, selected: false })),
-      { id: added.id, type: "part", position, data: { part: added, rotate: 0 }, selected: true },
+      { id: added.id, type: "part", position: { x, y }, data: { part: added, rotate: 0 }, selected: true },
     ]);
+    // Once the new part has been measured.
+    if (hidden) setTimeout(() => void fitView({ padding: "40px", maxZoom: 1 }), 50);
   }
 
   /** Whether a part of this size would lie clear of those on the board. */
@@ -240,16 +242,20 @@ function Workbench({
     return at.x >= x + size || x >= at.x + other || at.y >= y + size || y >= at.y + other;
   });
 
-  /** A clear place in what is now on screen, row by row. */
+  /** A clear place in what is now on screen, row by row, as many to a row as fit there. */
   function freeSpot(size: number) {
     const area = pad.current?.getBoundingClientRect();
     const corner = screenToFlowPosition({ x: area?.left ?? 0, y: area?.top ?? 0 });
-    const [left, top] = [Math.round(corner.x / 10) * 10 + 40, Math.round(corner.y / 10) * 10 + 40];
-    for (let i = 0; i < 60; i++) {
-      const [x, y] = [left + (i % 5) * 120, top + Math.floor(i / 5) * 110];
-      if (free(x, y, size)) return { x, y };
+    const across = screenToFlowPosition({ x: area?.right ?? 0, y: area?.bottom ?? 0 });
+    const [left, top] = [Math.round(corner.x / 10) * 10 + 20, Math.round(corner.y / 10) * 10 + 30];
+    // The zoom buttons are at the right.
+    const columns = Math.max(1, Math.min(6, Math.floor((across.x - left - 40) / 110)));
+    for (let i = 0; i < 100; i++) {
+      const [x, y] = [left + (i % columns) * 110, top + Math.floor(i / columns) * 100];
+      // Below what is on screen, the board is zoomed out to keep the part in view.
+      if (free(x, y, size)) return { x, y, hidden: y + size > across.y };
     }
-    return { x: left, y: top };
+    return { x: left, y: top, hidden: false };
   }
 
   /** Puts a part from the tray on the board, turned as the drawing has it. */
