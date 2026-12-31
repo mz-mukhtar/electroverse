@@ -24,9 +24,9 @@ students who want to prepare for a session at the real bench, or check their wor
   compares what is joined to what with the experiment's circuit, and explains at most three problems, by fixed rules.
   *Show circuit* gives the wired circuit and every part.
 - **A guided tour.** It starts on the first visit, and again from the "Show me around" button.
-- **An Explain button.** It asks Google's Gemini to explain the results of your circuit in words. It is optional.
-
-There is no login and no database.
+- **Accounts, if you want one.** Sign up with a name, an email and a password. Every page works without an account.
+- **An Explain button**, off unless the server turns it on. It asks Google's Gemini to explain the results of your
+  circuit in words.
 
 ## Run it
 
@@ -57,12 +57,77 @@ HOST_PORT=8099
 
 The app answers only on your own computer, not on the network.
 
+## Accounts
+
+Anyone who can reach the app can sign up, with a name, an email address and a password of at least 8 characters. No
+email is sent, so an address is not checked. An account does not save circuits or readings yet.
+
+Accounts are kept in an SQLite database in the Docker volume `data`. They stay when you rebuild, restart or run
+`docker compose down`. **`docker compose down -v` deletes them.**
+
+A session lasts 30 days. Passwords are stored as salted scrypt hashes, and session tokens only as hashes. Attempts are
+limited: for one email, 10 sign-ins in 15 minutes and 5 sign-ups in an hour; for one address, 100 of each in the same
+times, so that a class behind one address can all get in. The limits are forgotten when the app restarts.
+
+### Reset a password
+
+Nobody can be sent a reset link, so whoever runs the server does this, with the app running:
+
+```sh
+docker compose exec app python -m api.reset_password student@example.com
+```
+
+It prints a temporary password, once, and signs the user out everywhere. Pass it to the user, who can then change it
+on the account page: click your name at the top.
+
+### Back up the database
+
+With the app running, this copies the database to a new file in the volume and prints its path:
+
+```sh
+docker compose exec app python -m api.backup
+```
+
+Then copy that file out of the volume, using the path it printed:
+
+```sh
+docker compose cp app:/data/backups/electroverse-YYYYmmdd-HHMMSS.db .
+```
+
+A copy that stays in the volume is lost with it. The file holds names, email addresses and password hashes, so keep it
+private. To put a backup back, which replaces every account now in the database:
+
+```sh
+docker compose stop app
+docker compose run --rm -T app sh -c 'cat > /data/electroverse.db' < electroverse-YYYYmmdd-HHMMSS.db
+docker compose start app
+```
+
+## Settings
+
+Put any of these in the `.env` file in the project folder, then run `docker compose up -d` again.
+
+| Setting | What it does |
+|---|---|
+| `HOST_PORT=8099` | The port on your computer. The default is 8000. |
+| `COOKIE_SECURE=1` | The browser sends the session cookie over HTTPS only. Set it when the app is served over HTTPS. |
+| `TRUST_PROXY=1` | Limits attempts by the last address in `X-Forwarded-For`, not the connection's. Set it only behind a proxy you run that adds that header: otherwise anyone can write it. |
+| `ENABLE_EXPLAIN=1` | Shows the Explain tab and turns its API on. |
+| `GEMINI_API_KEY=...` | The key Explain needs. |
+
+Each of the three switches is on only when set to `1`. The database folder inside the container is `DATA_DIR`, `/data`
+unless you change it.
+
+Behind a proxy, keep the `Host` header as the browser sent it: account requests that seem to come from another site
+are refused.
+
 ## Optional: AI explanations
 
-Everything except the Explain button works without a key. To turn it on, get a Gemini API key from
-[Google AI Studio](https://aistudio.google.com/), and put it in the `.env` file in the project folder:
+The Explain tab is hidden and its API is off unless you turn it on. Get a Gemini API key from
+[Google AI Studio](https://aistudio.google.com/), and put both lines in the `.env` file in the project folder:
 
 ```
+ENABLE_EXPLAIN=1
 GEMINI_API_KEY=your-key-here
 ```
 
@@ -103,10 +168,12 @@ some circuits, and their solutions say so.
 ```mermaid
 flowchart LR
     B["Browser<br>React and TypeScript"] -- "circuit as JSON" --> A["FastAPI<br>checks it and writes the netlist"]
+    B -- "sign up, sign in" --> A
+    A -- "accounts and sessions" --> D[("SQLite")]
     A -- "netlist" --> N["ngspice"]
     N -- "voltages and currents" --> A
     A -- "results" --> B
-    A -. "only for Explain" .-> G["Gemini"]
+    A -. "only for Explain, if on" .-> G["Gemini"]
     G -. "text" .-> A
 ```
 
@@ -129,7 +196,7 @@ These parts do not use ngspice:
 | `src/labs/` | One folder for each lab, with its circuits as JSON |
 | `src/ui/` | The pages, the circuit bench, the guide and the styles |
 | `src/content/` | The written manuals, solutions and component pages, in Markdown |
-| `api/` | The FastAPI server: netlist builder, ngspice runner, Explain and the device models |
+| `api/` | The FastAPI server: netlist builder, ngspice runner, accounts, Explain and the device models |
 | `public/photos/` | The component and equipment photos, with their credits |
 | `tests/` | JavaScript tests (`*.test.ts`) and Python tests (`test_*.py`) |
 | `design/` | Design notes and page mock-ups |

@@ -46,7 +46,25 @@ def google(monkeypatch):
     monkeypatch.setattr(explain.urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(explain, "_limits", explain.new_limits())
     monkeypatch.setenv("GEMINI_API_KEY", KEY)
+    monkeypatch.setenv("ENABLE_EXPLAIN", "1")
+    monkeypatch.delenv("TRUST_PROXY", raising=False)
     return state
+
+
+@pytest.mark.parametrize("setting", [None, "", "0", "true"])
+def test_off_unless_enabled(monkeypatch, google, setting):
+    if setting is None:
+        monkeypatch.delenv("ENABLE_EXPLAIN")
+    else:
+        monkeypatch.setenv("ENABLE_EXPLAIN", setting)
+    assert client.post("/api/explain", json=divider()).status_code == 404
+    assert client.post("/api/explain", json={}).status_code == 404
+    assert client.get("/api/features").json() == {"explain": False}
+    assert not google["sent"]
+
+
+def test_the_pages_are_told_when_it_is_enabled():
+    assert client.get("/api/features").json() == {"explain": True}
 
 
 def test_without_a_key_the_app_still_works(monkeypatch, google):
@@ -111,14 +129,16 @@ def test_netlist_text_cannot_be_posted():
 
 
 @needs_ngspice
-def test_rate_limit_per_student(google):
+def test_rate_limit_per_student(monkeypatch, google):
     for _ in range(5):
         assert client.post("/api/explain", json=divider()).status_code == 200
     response = client.post("/api/explain", json=divider())
     assert response.status_code == 429
     assert 0 < int(response.headers["Retry-After"]) <= 60
-    other = client.post("/api/explain", json=divider(), headers={"X-Forwarded-For": "203.0.113.9"})
-    assert other.status_code == 200
+    elsewhere = {"X-Forwarded-For": "203.0.113.9"}
+    assert client.post("/api/explain", json=divider(), headers=elsewhere).status_code == 429
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    assert client.post("/api/explain", json=divider(), headers=elsewhere).status_code == 200
     assert len(google["sent"]) == 6
 
 

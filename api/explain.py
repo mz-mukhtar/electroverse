@@ -15,11 +15,11 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from collections import deque
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .library import PART_MODELS
+from .limits import RateLimit, client_of, take_turn
 from .netlist import CircuitError, build_netlist
 from .results import results
 from .schema import Circuit
@@ -53,25 +53,14 @@ log = logging.getLogger("uvicorn.error")
 router = APIRouter()
 
 
-class RateLimit:
-    """At most `calls` in any `seconds`, per key. Kept in memory."""
+def enabled() -> bool:
+    """Off unless the server is started with ENABLE_EXPLAIN=1."""
+    return os.environ.get("ENABLE_EXPLAIN") == "1"
 
-    def __init__(self, calls: int, seconds: float, clock=time.monotonic):
-        self.calls, self.seconds, self.clock = calls, seconds, clock
-        self.seen: dict[str, deque] = {}
 
-    def wait(self, key: str) -> float:
-        """Seconds until `key` may call again; 0 if it may now."""
-        now = self.clock()
-        for other in [k for k, times in self.seen.items() if times[-1] <= now - self.seconds]:
-            del self.seen[other]
-        times = self.seen.get(key, deque())
-        while times and times[0] <= now - self.seconds:
-            times.popleft()
-        return times[0] + self.seconds - now if len(times) >= self.calls else 0
-
-    def record(self, key: str) -> None:
-        self.seen.setdefault(key, deque()).append(self.clock())
+def only_when_enabled() -> None:
+    if not enabled():
+        raise HTTPException(404, "Not Found")
 
 
 def new_limits():
@@ -80,24 +69,7 @@ def new_limits():
 
 
 _limits = new_limits()
-_limit_lock = threading.Lock()
 _calls = threading.BoundedSemaphore(3)
-
-
-def take_turn(client: str) -> None:
-    with _limit_lock:
-        waits = [limit.wait(key or client) for limit, key in _limits]
-        if max(waits) > 0:
-            raise HTTPException(429, "Too many explanations. Try again later.",
-                                headers={"Retry-After": str(math.ceil(max(waits)))})
-        for limit, key in _limits:
-            limit.record(key or client)
-
-
-def client_of(request: Request) -> str:
-    # A hosting proxy appends the address it saw as the last entry.
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
-    return forwarded or (request.client.host if request.client else "unknown")
 
 
 SAFE_ID = re.compile(r"^[A-Z]{1,3}[A-Za-z]?[0-9]{0,3}[a-z]?$")
@@ -221,14 +193,16 @@ def ask_model(model: str, prompt: str, key: str, timeout: float) -> str:
     return text + (" …(cut off)" if reply["status"] == "incomplete" else "")
 
 
-@router.post("/api/explain")
+@router.post("/api/explain", dependencies=[Depends(only_when_enabled)])
 def explain(circuit: Circuit, request: Request):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         raise HTTPException(503, "AI explanations are not set up on this server.")
     if len(circuit.parts) > MAX_PARTS:
         raise HTTPException(413, "This circuit is too large to explain.")
-    take_turn(client_of(request))
+    client = client_of(request)
+    take_turn([(limit, key or client) for limit, key in _limits],
+              "Too many explanations. Try again later.")
     try:
         netlist, nodes, elements = build_netlist(circuit)
         result = results(circuit, nodes, elements, run(netlist))

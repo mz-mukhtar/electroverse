@@ -1,0 +1,8 @@
+/* Sign in, sign up and the account page. */
+main.signin, main.signup, main.account { max-width: 26rem; padding-top: 1.5rem; }
+:is(main.signin, main.signup, main.account) h1 { font-size: 2rem; }
+:is(main.signin, main.signup, main.account) form { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
+:is(main.signin, main.signup, main.account) label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; }
+:is(main.signin, main.signup, main.account) label input { min-height: 2.75rem; box-sizing: border-box; font-weight: 400; }
+:is(main.signin, main.signup, main.account) label small { font-weight: 400; }
+:is(main.signin, main.signup, main.account) .error { margin: 0; color: var(--lead); font-weight: 600; }

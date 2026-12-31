@@ -66,7 +66,9 @@ pre { white-space: pre-wrap; font-size: 0.8rem; }
 .topbar nav a { color: var(--muted); padding: 0.5rem 0; border-bottom: 3px solid transparent; }
 .topbar nav a:hover { color: var(--ink); text-decoration: none; }
 .topbar nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--action); }
-.topbar .end { margin-left: auto; }
+.topbar .end { display: flex; align-items: center; gap: 1.25rem; min-width: 0; margin-left: auto; }
+.topbar .end a { color: var(--ink); font-weight: 600; }
+.topbar .end .who { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 40rem) { .topbar { padding: 0.6rem 1rem; } }
 /* Lab rows on Home and Labs: the whole row is the link. */
 .lablist { display: grid; grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr)); column-gap: 2.5rem; list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }

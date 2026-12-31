@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import counter from "../src/content/parts/counter.md?raw";
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { expect, it } from "vitest";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import credits from "virtual:photo-credits";
 import { Components } from "../src/ui/parts/Components";
@@ -11,9 +11,18 @@ import { ITEMS } from "../src/ui/parts/list";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+// Left mounted, a page can still be working after its window has gone.
+const roots: Root[] = [];
+function mounted(element: HTMLElement) {
+  const root = createRoot(element);
+  roots.push(root);
+  return root;
+}
+afterEach(() => act(async () => roots.splice(0).forEach((r) => r.unmount())));
+
 it("says only that a missing photo is coming", async () => {
   const root = document.body.appendChild(document.createElement("div"));
-  await act(async () => createRoot(root).render(createElement(Components, { item: "power-supply" })));
+  await act(async () => mounted(root).render(createElement(Components, { item: "power-supply" })));
   const photo = root.querySelector(".photo")!;
   await act(async () => void photo.querySelector("img")!.dispatchEvent(new Event("error")));
   expect(photo.textContent).toBe("Photo coming soon");
@@ -23,7 +32,7 @@ it("says only that a missing photo is coming", async () => {
 
 it("draws the 4029 while there is no photo of it, and says it is a drawing", async () => {
   const root = document.body.appendChild(document.createElement("div"));
-  await act(async () => createRoot(root).render(createElement(Components, { item: "counter" })));
+  await act(async () => mounted(root).render(createElement(Components, { item: "counter" })));
   await act(async () => void root.querySelector(".photo img")!.dispatchEvent(new Event("error")));
   const photo = root.querySelector(".photo")!;
   expect(photo.querySelector("figcaption")!.textContent).toContain("A drawing, not a photo");

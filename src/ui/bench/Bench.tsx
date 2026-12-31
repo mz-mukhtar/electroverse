@@ -3,7 +3,7 @@ import {
   useEdgesState, useNodesInitialized, useNodesState, useReactFlow, type Connection, type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { reading, toCircuit } from "../../core/bench";
 import { checkCircuit, type Report } from "../../core/check";
 import { MODELS, type Analysis, type Circuit, type Part, type PartType, type SimulationResult } from "../../core/circuit";
@@ -14,6 +14,7 @@ import { FrequencyResponse, Oscilloscope } from "../plots/Plots";
 import { Layout, SidePanel, type View } from "../experiment/Layout";
 import { AnalysisSelect, AnalysisSettings } from "./AnalysisControls";
 import { Explain } from "./Explain";
+import { ExplainContext } from "../session";
 import { Steps } from "../experiment/Steps";
 import { leads, startEdges, startNodes } from "./flow";
 import "./bench.css";
@@ -90,6 +91,7 @@ function Workbench({
   useEffect(() => onBoard?.({ nodes, edges, analysis }), [nodes, edges, analysis, onBoard]);
   const [error, setError] = useState<string>();
   const [running, setRunning] = useState(false);
+  const explaining = useContext(ExplainContext);
   const [tab, setTab] = useState("steps");
   const [view, setView] = useState("circuit");
   const [prediction, setPrediction] = useState("");
@@ -443,13 +445,13 @@ function Workbench({
               content: checked ?? <p>Build the circuit from the manual, then press Check my circuit. It looks at what is joined to what, not at where the parts sit.</p>,
             }] : []),
             { id: "readings", label: "Readings", content: readings },
-            {
+            ...(explaining ? [{
               id: "explain",
               label: "Explain",
               content: result && solved
                 ? <Explain key={version.current} circuit={solved} />
                 : <p>Run the simulation first, then ask for an explanation.</p>,
-            },
+            }] : []),
           ]}
         />
       }

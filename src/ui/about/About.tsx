@@ -1,6 +1,8 @@
+import { useContext } from "react";
 import { available, CATALOGUE } from "../catalogue";
 import { hrefOf } from "../links";
 import { ITEMS } from "../parts/list";
+import { ExplainContext } from "../session";
 import { Wire } from "../Wire";
 import "./about.css";
 import digitaljs from "./digitaljs.txt?raw";
@@ -27,6 +29,7 @@ const SOFTWARE: { name: string; url: string; use: string; licence: string; text?
 ];
 
 export function About() {
+  const explaining = useContext(ExplainContext);
   const labs = CATALOGUE.filter((g) => g.id && available(g).length);
   const count = labs.reduce((sum, g) => sum + available(g).length, 0);
   return (
@@ -36,7 +39,12 @@ export function About() {
       <h2>What it is, and who it is for</h2>
       <p>
         ElectroVerse is a virtual laboratory for electrical engineering students. Use it to prepare for a session at
-        the real bench, or to check your work after one. It runs in a browser, with no account.
+        the real bench, or to check your work after one. It runs in a browser.
+      </p>
+      <p>
+        Every page works without an account. If you <a href="#/signup">sign up</a>, this server keeps your name, your
+        email address, a scrambled (hashed) form of your password and the time you signed up, and your browser keeps
+        a cookie that keeps you signed in for up to 30 days. Your circuits and readings are not saved.
       </p>
 
       <h2>How an experiment works</h2>
@@ -70,7 +78,7 @@ export function About() {
           <strong>The instruments on the equipment pages</strong> are teaching illustrations drawn in the browser from
           their settings. They are not circuit simulations.
         </li>
-        <li><strong>Explain</strong> sends the circuit and its results to Google's Gemini, only when you ask.</li>
+        {explaining && <li><strong>Explain</strong> sends the circuit and its results to Google's Gemini, only when you ask.</li>}
       </ul>
 
       <h2>What the results are, and are not</h2>
@@ -85,7 +93,7 @@ export function About() {
         </li>
         <li>Circuits are simulated by ngspice. Logic circuits are simulated by DigitalJS, as ideal logic levels.</li>
         <li>The bit error rate lab is computed in TypeScript, and lamp wiring only checks what is connected.</li>
-        <li>AI explanations can be wrong.</li>
+        {explaining && <li>AI explanations can be wrong.</li>}
       </ul>
 
       <h2>Who made it</h2>

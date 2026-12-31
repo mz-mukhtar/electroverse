@@ -6,11 +6,11 @@ export class ApiError extends Error {
   }
 }
 
-async function post<T>(url: string, circuit: Circuit, failure: string, signal?: AbortSignal): Promise<T> {
+export async function post<T>(url: string, content: unknown, failure: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(circuit),
+    body: JSON.stringify(content),
     signal,
   });
   if (!response.ok) {

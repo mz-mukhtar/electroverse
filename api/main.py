@@ -5,7 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .explain import router as explain_router
+from . import explain
+from .accounts import router as account_router
 from .limits import BodyLimit
 from .schema import Circuit
 from .netlist import CircuitError, build_netlist
@@ -16,7 +17,8 @@ MAX_BODY_BYTES = 64 * 1024
 
 app = FastAPI(title="ElectroVerse")
 app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
-app.include_router(explain_router)
+app.include_router(account_router)
+app.include_router(explain.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -30,6 +32,12 @@ async def invalid_request(_: Request, error: RequestValidationError):
 @app.get("/api/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/api/features")
+async def features():
+    """What this server has turned on, so that the pages can match."""
+    return {"explain": explain.enabled()}
 
 
 @app.post("/api/simulate")

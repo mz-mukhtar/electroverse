@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { currentUser, features, type User } from "../core/account";
 import { About } from "./about/About";
+import { AccountPage, SignInPage, SignUpPage } from "./account/AccountPages";
 import { LABS } from "./catalogue";
 import { ExperimentPage } from "./experiment/ExperimentPage";
 import { Home } from "./Home";
 import { LabPage } from "./LabPage";
 import { LabsPage } from "./LabsPage";
 import { Components, TryBench } from "./parts/Components";
-import { parseRoute } from "./route";
+import { isAccountPage, parseRoute } from "./route";
+import { ExplainContext, SessionContext } from "./session";
 import { TopBar } from "./TopBar";
 import { openTour } from "./tour";
 
@@ -26,18 +29,39 @@ function useHash() {
   return hash;
 }
 
+/** Who is signed in, and whether Explain is on. A server that does not answer means neither. */
+function useServer() {
+  const [user, setUser] = useState<User | null>();
+  const [explaining, setExplaining] = useState(false);
+  useEffect(() => {
+    // An answer that comes late does not undo a sign-in made meanwhile.
+    const known = (found: User | null) => setUser((now) => (now === undefined ? found : now));
+    currentUser().then(known, () => known(null));
+    features().then((f) => setExplaining(f.explain), () => {});
+  }, []);
+  const session = useMemo(() => ({ user, setUser }), [user]);
+  return { session, explaining };
+}
+
 export function App() {
   const preview = new URLSearchParams(window.location.search).has("preview");
   const route = parseRoute(useHash(), preview);
+  const { session, explaining } = useServer();
 
-  // The guide, on a first visit to any page, once that page is drawn.
+  // The guide, on a first visit to any page, once that page is drawn. It waits
+  // while an account page is open, rather than take someone away from its form.
+  const onForm = isAccountPage(route);
   useEffect(() => {
+    if (onForm) return;
     const timer = setTimeout(openTour, 500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [onForm]);
 
   function content() {
     if (route.page === "about") return <About />;
+    if (route.page === "signin") return <SignInPage />;
+    if (route.page === "signup") return <SignUpPage />;
+    if (route.page === "account") return <AccountPage />;
     if (route.page === "components") {
       return route.bench ? <TryBench item={route.item!} /> : <Components item={route.item} />;
     }
@@ -54,15 +78,21 @@ export function App() {
   }
 
   // A bench has its own slim header and its own main.
-  if (route.page === "experiment" || (route.page === "components" && route.bench)) return content();
+  const bench = route.page === "experiment" || (route.page === "components" && route.bench);
 
   return (
-    <>
-      <TopBar page={route.page} />
-      <main className={route.page}>
-        {content()}
-        <footer>Device models are generic and nothing was measured on hardware.</footer>
-      </main>
-    </>
+    <SessionContext.Provider value={session}>
+      <ExplainContext.Provider value={explaining}>
+        {bench ? content() : (
+          <>
+            <TopBar page={route.page} />
+            <main className={route.page}>
+              {content()}
+              <footer>Device models are generic and nothing was measured on hardware.</footer>
+            </main>
+          </>
+        )}
+      </ExplainContext.Provider>
+    </SessionContext.Provider>
   );
 }

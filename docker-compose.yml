@@ -7,6 +7,13 @@ services:
       PORT: 8000
       # Taken from .env or the shell; empty means AI explanations are off.
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Each of these is on only when set to 1. See README.md.
+      ENABLE_EXPLAIN: ${ENABLE_EXPLAIN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+    volumes:
+      # Accounts and sessions. `docker compose down` keeps it; `down -v` deletes it.
+      - data:/data
     ports:
       - "127.0.0.1:${HOST_PORT:-8000}:8000"
 
@@ -16,3 +23,6 @@ services:
       target: test
     profiles: [test]
     network_mode: none
+
+volumes:
+  data:

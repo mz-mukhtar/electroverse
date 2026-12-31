@@ -181,7 +181,8 @@ describe("experiment pages", () => {
     expect(tray).toContain("R1 1 kΩ");
     expect(tray).toContain("Ground");
     expect(html).not.toContain('class="react-flow__node ');
-    for (const tab of ["Steps", "Check", "Readings", "Explain"]) expect(html).toContain(`>${tab}</button>`);
+    for (const tab of ["Steps", "Check", "Readings"]) expect(html).toContain(`>${tab}</button>`);
+    expect(html).not.toContain(">Explain</button>");
     expect(html).toContain("Run circuit");
   });
 

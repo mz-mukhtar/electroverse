@@ -9,20 +9,28 @@ export type Route =
   | { page: "home" }
   | { page: "labs" }
   | { page: "about" }
+  | { page: "signin" }
+  | { page: "signup" }
+  | { page: "account" }
   | { page: "components"; item?: string; bench?: boolean }
   | { page: "lab"; lab: string }
   | { page: "experiment"; lab: string; experiment: string; tab: PageTab };
 
+export const isAccountPage = (route: Route): route is Extract<Route, { page: "signin" | "signup" | "account" }> =>
+  route.page === "signin" || route.page === "signup" || route.page === "account";
+
 /**
- * #/, #/components, #/components/<id>, #/components/<id>/try, #/labs, #/labs/<lab>, #/labs/<lab>/<experiment>/<tab> and #/about. The
- * tab is manual (the default) or experiment. Links made before these,
- * #/<lab>/<experiment>, still open. An experiment marked Coming opens only
- * with `preview`.
+ * #/, #/components, #/components/<id>, #/components/<id>/try, #/labs,
+ * #/labs/<lab>, #/labs/<lab>/<experiment>/<tab>, #/about, #/signin, #/signup
+ * and #/account. The tab is manual (the default), experiment or solution. Links
+ * made before these, #/<lab>/<experiment>, still open. An experiment marked
+ * Coming opens only with `preview`.
  */
 export function parseRoute(hash: string, preview: boolean): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (!parts.length) return { page: "home" };
   if (parts[0] === "about") return { page: "about" };
+  if (parts[0] === "signin" || parts[0] === "signup" || parts[0] === "account") return { page: parts[0] };
   if (parts[0] === "components") {
     const [, item, rest] = parts;
     if (!ITEMS.some((i) => i.id === item)) return { page: "components" };

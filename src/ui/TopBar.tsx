@@ -1,8 +1,11 @@
+import { useContext } from "react";
 import { Mark } from "./Logo";
 import { startTour } from "./tour";
 import type { Route } from "./route";
+import { SessionContext } from "./session";
 
 export function TopBar({ page }: { page: Route["page"] }) {
+  const { user } = useContext(SessionContext);
   const link = (href: string, text: string, current: boolean) => (
     <a href={href} aria-current={current ? "page" : undefined}>{text}</a>
   );
@@ -15,7 +18,16 @@ export function TopBar({ page }: { page: Route["page"] }) {
         {link("#/labs", "Labs", page === "labs" || page === "lab" || page === "experiment")}
         {link("#/about", "About", page === "about")}
       </nav>
-      <button className="outline end" onClick={startTour}>Show me around</button>
+      <div className="end">
+        {/* Nothing until the server has said who it is, so that "Sign in" does not flash by. */}
+        {user && (
+          <a className="who" href="#/account" title="Your account" aria-current={page === "account" ? "page" : undefined}>
+            {user.name}
+          </a>
+        )}
+        {user === null && link("#/signin", "Sign in", page === "signin" || page === "signup")}
+        <button className="outline" onClick={startTour}>Show me around</button>
+      </div>
     </header>
   );
 }

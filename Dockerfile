@@ -30,8 +30,10 @@ CMD ["pytest", "-p", "no:cacheprovider"]
 # Keep this stage last: it is the one built by default.
 FROM base AS runtime
 COPY --from=web /app/dist ./dist
-RUN useradd --system app
+# The database is in /data. A fixed user id keeps a volume readable after a rebuild.
+RUN useradd --system --uid 999 --user-group app \
+    && install -d -o app -g app -m 700 /data
 USER app
 ENV PORT=8000
 EXPOSE 8000
-CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port \"$PORT\""]
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port \"$PORT\" --no-proxy-headers"]
