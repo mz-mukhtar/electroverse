@@ -244,3 +244,44 @@ describe("the words", () => {
     expect(checkCircuit(divider.circuit, board, linksOf(divider.circuit)).ok).toBe(true);
   });
 });
+
+describe("30 parts, 28 of them identical", () => {
+  // A public project may be this large, and Check runs on the page itself.
+  const parts: Circuit["parts"] = [
+    { id: "V1", type: "vsource", value: 5 }, { id: "GND1", type: "ground" },
+    ...Array.from({ length: 28 }, (_, i) => ({ id: `R${i}`, type: "resistor" as const, value: 1000 })),
+  ];
+  const board: Placed[] = parts.map((part) => ({ part, rotate: 0 }));
+  /** Resistor i between the two nodes of edge i. */
+  const graph = (edges: [number, number][]): Link[] => {
+    const nodes: string[][] = Array.from({ length: Math.max(...edges.flat()) + 1 }, () => []);
+    nodes[0].push("V1.-", "GND1.gnd");
+    nodes[1].push("V1.+");
+    edges.forEach(([a, b], i) => { nodes[a].push(`R${i}.a`); nodes[b].push(`R${i}.b`); });
+    return nodes.flatMap((node) => node.slice(1).map((end) => {
+      const [[source, sourceHandle], [target, targetHandle]] = [node[0].split("."), end.split(".")];
+      return { source, sourceHandle, target, targetHandle };
+    }));
+  };
+  const each = (n: number, edge: (i: number) => [number, number]) => Array.from({ length: n }, (_, i) => edge(i));
+  const circulant = (step: number) => [...each(14, (i) => [i, (i + 1) % 14]), ...each(14, (i) => [i, (i + step) % 14])];
+  const CASES: [string, [number, number][], [number, number][]][] = [
+    ["one ring, built as two", each(28, (i) => [i, (i + 1) % 28]), each(28, (i) => (i < 14 ? [i, (i + 1) % 14] : [i, i === 27 ? 14 : i + 1]))],
+    ["alike everywhere, crossed otherwise", circulant(4), circulant(5)],
+    ["14 branches, one shorted", each(28, (i) => (i % 2 ? [2 + (i >> 1), 1] : [0, 2 + (i >> 1)])), each(28, (i) => (i === 27 ? [15, 0] : i % 2 ? [2 + (i >> 1), 1] : [0, 2 + (i >> 1)]))],
+  ];
+
+  it.each(CASES)("%s: is answered at once, right and wrong", (_, wanted, wrong) => {
+    const target: Circuit = {
+      parts, analysis: { type: "op" },
+      wires: graph(wanted).map((l) => ({ from: { part: l.source, terminal: l.sourceHandle! }, to: { part: l.target, terminal: l.targetHandle! } })),
+    };
+    const start = performance.now();
+    expect(checkCircuit(target, board, graph([...wanted].reverse())).ok).toBe(true);
+    expect(checkCircuit(target, board, graph(wrong)).ok).toBe(false);
+    expect(checkCircuit(target, board, graph(wrong).slice(0, 20)).ok).toBe(false);
+    expect(checkCircuit(target, board, []).ok).toBe(false);
+    // About 0.2 s together; it was up to 2 s for one of them.
+    expect(performance.now() - start).toBeLessThan(1500);
+  });
+});

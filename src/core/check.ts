@@ -88,10 +88,43 @@ function groupsOf(parts: Part[]): number[] {
   return kinds.map((k) => kinds.indexOf(k));
 }
 
+/**
+ * Tells parts apart by what is joined to them, and what to that, and so on, in
+ * both circuits at once. Only parts of one colour can stand for each other, so
+ * the search below need not try the rest: with many identical parts it would
+ * otherwise go through their every order. Undefined if the two cannot match.
+ */
+function coloursOf(parts: Part[], wanted: number[][], built: number[][], group: number[]): [wanted: number[], built: number[]] | undefined {
+  // Pins that may be exchanged, such as a resistor's two, count as the same one.
+  const kinds = parts.map((p) => {
+    const { same, turns } = turnsOf(p.type);
+    return TERMINALS[p.type].map((_, k) => Math.min(...turns.slice(0, same).map((turn) => turn[k])));
+  });
+  const sides = [wanted, built];
+  let nets = sides.map((side) => new Map(side.flat().map((net) => [net, 0])));
+  const alike = (a: number[], b: number[]) => a.length === b.length && [...a].sort((x, y) => x - y).join() === [...b].sort((x, y) => x - y).join();
+  for (let count = 1; ;) {
+    const [names, partNames] = [new Map<string, number>(), new Map<string, number>()];
+    const number = (of: Map<string, number>, name: string) => of.get(name) ?? (of.set(name, of.size), of.size - 1);
+    const seen = sides.map((side, s) => side.map((pins, i) =>
+      number(partNames, `${group[i]}:${pins.map((net, k) => `${kinds[i][k]}/${nets[s].get(net)}`).sort().join()}`)));
+    if (!alike(seen[0], seen[1])) return undefined;
+    nets = sides.map((side, s) => {
+      const at = new Map([...nets[s]].map(([net, colour]): [number, (string | number)[]] => [net, [colour]]));
+      side.forEach((pins, i) => pins.forEach((net, k) => at.get(net)!.push(`${seen[s][i]}/${kinds[i][k]}`)));
+      return new Map([...at].map(([net, [colour, ...pins]]) => [net, number(names, `${colour}:${pins.sort().join()}`)]));
+    });
+    if (names.size === count) return [seen[0], seen[1]];
+    count = names.size;
+  }
+}
+
 /** A match in which every net agrees exactly, or undefined if there is none. */
 function exact(parts: Part[], wanted: number[][], built: number[][], group: number[]): Match | undefined {
   const n = parts.length;
   if (new Set(wanted.flat()).size !== new Set(built.flat()).size) return undefined;
+  const colours = coloursOf(parts, wanted, built, group);
+  if (!colours) return undefined;
   const match: Match = { as: Array(n).fill(-1), turn: Array(n).fill(0) };
   const taken = new Set<number>();
   const to = new Map<number, number>(); // built net -> wanted net
@@ -113,7 +146,7 @@ function exact(parts: Part[], wanted: number[][], built: number[][], group: numb
     if (!budget--) return false;
     const i = next();
     const { same, turns } = turnsOf(parts[i].type);
-    const slots = [i, ...parts.keys()].filter((j, at, all) => group[j] === group[i] && !taken.has(j) && all.indexOf(j) === at);
+    const slots = [i, ...parts.keys()].filter((j, at, all) => colours[0][j] === colours[1][i] && !taken.has(j) && all.indexOf(j) === at);
     for (const j of slots)
       for (const [t, turn] of turns.slice(0, same).entries()) {
         const added: [number, number][] = [];
@@ -149,49 +182,79 @@ function exact(parts: Part[], wanted: number[][], built: number[][], group: numb
  */
 function closest(parts: Part[], wanted: number[][], built: number[][], group: number[], here: boolean[]): Match {
   const turns = parts.map((p) => turnsOf(p.type));
-  const cost = ({ as, turn }: Match) => {
-    const pairs = new Set<number>(), left = new Set<number>(), right = new Set<number>();
-    let wrong = 0;
-    parts.forEach((_, i) => {
-      if (!here[i]) return;
-      if (turn[i] >= turns[i].same) wrong++;
-      built[i].forEach((b, k) => {
-        const w = wanted[as[i]][turns[i].turns[turn[i]][k]];
-        pairs.add(b * 1000 + w);
-        left.add(b);
-        right.add(w);
-      });
-    });
-    return 2 * pairs.size - left.size - right.size + wrong;
+  // Counts how often each built net meets each wanted one, so that a change to
+  // one part costs only its own pins and not a look at the whole board.
+  const width = Math.max(...wanted.flat()) + 1;
+  const pairs = new Int32Array((Math.max(...built.flat()) + 1) * width);
+  const right = new Int32Array(width);
+  let cost = 0;
+  const count = (i: number, slot: number, t: number, by: 1 | -1) => {
+    if (!here[i]) return;
+    if (t >= turns[i].same) cost += by;
+    const [own, theirs, turn] = [built[i], wanted[slot], turns[i].turns[t]];
+    for (let k = 0; k < own.length; k++) {
+      const w = theirs[turn[k]], pair = own[k] * width + w;
+      if (by === 1) {
+        if (!pairs[pair]++) cost += 2;
+        if (!right[w]++) cost--;
+      } else {
+        if (!--pairs[pair]) cost -= 2;
+        if (!--right[w]) cost++;
+      }
+    }
   };
+  const nets = new Set(built.filter((_, i) => here[i]).flat()).size;
 
-  const improve = (match: Match): [Match, number] => {
-    let best = match, least = cost(match);
+  const improve = ({ as, turn }: Match): [Match, number] => {
+    pairs.fill(0);
+    right.fill(0);
+    cost = -nets;
+    parts.forEach((_, i) => count(i, as[i], turn[i], 1));
+    let least = cost;
     // Of all single changes, take the one that helps most, until none does.
-    for (let moved = true; moved;) {
-      moved = false;
-      const from = best;
-      const attempt = (change: (m: Match) => void) => {
-        const m = { as: [...from.as], turn: [...from.turn] };
-        change(m);
-        const c = cost(m);
-        if (c < least) [best, least, moved] = [m, c, true];
-      };
+    for (;;) {
+      let taken: [i: number, a: number, j?: number, b?: number] | undefined;
       for (let i = 0; i < parts.length; i++) {
-        if (here[i]) turns[i].turns.forEach((_, t) => attempt((m) => { m.turn[i] = t; }));
+        if (here[i]) {
+          count(i, as[i], turn[i], -1);
+          for (let t = 0; t < turns[i].turns.length; t++) {
+            count(i, as[i], t, 1);
+            if (cost < least) [taken, least] = [[i, t], cost];
+            count(i, as[i], t, -1);
+          }
+          count(i, as[i], turn[i], 1);
+        }
         for (let j = i + 1; j < parts.length; j++) {
           if (group[i] !== group[j] || !(here[i] || here[j])) continue;
           const ways = turns[i].same;
-          for (let a = 0; a < ways; a++)
-            for (let b = 0; b < ways; b++)
-              attempt((m) => {
-                [m.as[i], m.as[j]] = [m.as[j], m.as[i]];
-                if (ways > 1) [m.turn[i], m.turn[j]] = [a, b];
-              });
+          count(i, as[i], turn[i], -1);
+          count(j, as[j], turn[j], -1);
+          for (let a = 0; a < ways; a++) {
+            const own = ways > 1 ? a : turn[i];
+            count(i, as[j], own, 1);
+            for (let b = 0; b < ways; b++) {
+              const other = ways > 1 ? b : turn[j];
+              count(j, as[i], other, 1);
+              if (cost < least) [taken, least] = [[i, own, j, other], cost];
+              count(j, as[i], other, -1);
+            }
+            count(i, as[j], own, -1);
+          }
+          count(i, as[i], turn[i], 1);
+          count(j, as[j], turn[j], 1);
         }
       }
+      if (!taken) return [{ as, turn }, least];
+      const [i, a, j, b] = taken;
+      [as, turn] = [[...as], [...turn]];
+      for (const p of j === undefined ? [i] : [i, j]) count(p, as[p], turn[p], -1);
+      if (j !== undefined) {
+        [as[i], as[j]] = [as[j], as[i]];
+        turn[j] = b!;
+      }
+      turn[i] = a;
+      for (const p of j === undefined ? [i] : [i, j]) count(p, as[p], turn[p], 1);
     }
-    return [best, least];
   };
 
   let [best, least] = improve({ as: parts.map((_, i) => i), turn: parts.map(() => 0) });
