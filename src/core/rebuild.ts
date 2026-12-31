@@ -14,17 +14,17 @@ export const MOST_PARTS = 30;
 export const linksOf = (wires: Wire[]): Link[] =>
   wires.map(({ from, to }) => ({ source: from.part, sourceHandle: from.terminal, target: to.part, targetHandle: to.terminal }));
 
-/** Why this circuit cannot be handed out to be rebuilt, or nothing. That it simulates, the server finds out. */
-export function whyNotRebuild(board: Drawing): string | undefined {
+/** Why no other circuit can be compared with this one, or nothing. That it simulates, the server finds out. */
+export function whyNotRebuild(board: Drawing, what = "A circuit to rebuild"): string | undefined {
   const parts = board.parts.map((p) => p.part);
   const grounds = parts.filter((p) => p.type === "ground").length;
-  if (parts.length > MOST_PARTS) return `A circuit to rebuild has at most ${MOST_PARTS} parts. This one has ${parts.length}.`;
-  if (!grounds) return "A circuit to rebuild needs a ground.";
-  if (grounds > 1) return `A circuit to rebuild has one ground. This one has ${grounds}: join their wires to one of them.`;
+  if (parts.length > MOST_PARTS) return `${what} has at most ${MOST_PARTS} parts. This one has ${parts.length}.`;
+  if (!grounds) return `${what} needs a ground.`;
+  if (grounds > 1) return `${what} has one ground. This one has ${grounds}: join their wires to one of them.`;
   const links = linksOf(board.wires);
   const [fault] = findFaults(parts, links, board.analysis);
   if (fault) return `Check circuit finds something in this version: ${fault.text}`;
-  if (!checkCircuit(circuitOf(board), board.parts, links).ok) return "The check does not recognise this circuit, so it could not tell when it is rebuilt.";
+  if (!checkCircuit(circuitOf(board), board.parts, links).ok) return "The check does not recognise this circuit, so it could not tell when another is the same.";
 }
 
 /** The author's circuit as a guided one: its parts wait in the tray under their own names. */

@@ -60,7 +60,7 @@ async function visit(page: Page, paths: string[], ready = "h1") {
 test("J: the site's pages", async ({ page }) => {
   test.setTimeout(180_000);
   const paths = ["", "components", "labs", ...["lab1", "lab2", "lab3", "digital", "wiring", "comms"].map((l) => `labs/${l}`),
-    "about", "signin", "signup", "help", ...ERRORS.map((e) => `help/${e.code}`)];
+    "about", "gallery", "signin", "signup", "help", ...ERRORS.map((e) => `help/${e.code}`)];
   expect(await visit(page, paths)).toEqual([]);
 });
 
@@ -81,7 +81,7 @@ for (const view of ["manual", "experiment", "solution"])
 test("J: the pages of a signed-in student", async ({ page }) => {
   await signUp(page, newAccount("A student with a rather long name indeed"));
   const { id } = await createProject(page, "A project with quite a long name to fit in the header", divider());
-  expect(await visit(page, ["account", "projects", "", "labs"])).toEqual([]);
+  expect(await visit(page, ["account", "projects", "classes", "gallery", "", "labs"])).toEqual([]);
   expect(await visit(page, ["open", `projects/${id}`], ".react-flow__controls")).toEqual([]);
   // Each panel of a project.
   for (const size of SIZES) {

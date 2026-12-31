@@ -179,6 +179,51 @@ MIGRATIONS = [
             title TEXT NOT NULL
         )""",
     ],
+    # 10: classes. What is submitted is a copy, so nothing here points at a project.
+    [
+        """CREATE TABLE classes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,  -- its instructor
+            name TEXT NOT NULL,
+            created_at INTEGER NOT NULL
+        )""",
+        "CREATE INDEX classes_of_instructor ON classes (user_id)",
+        """CREATE TABLE class_invites (
+            class_id INTEGER PRIMARY KEY REFERENCES classes (id) ON DELETE CASCADE,
+            token_hash TEXT NOT NULL UNIQUE,
+            expires_at INTEGER NOT NULL
+        )""",
+        """CREATE TABLE students (
+            class_id INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            joined_at INTEGER NOT NULL,
+            PRIMARY KEY (class_id, user_id)
+        )""",
+        "CREATE INDEX classes_of_student ON students (user_id)",
+        """CREATE TABLE assignments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            class_id INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            instructions TEXT NOT NULL,
+            due_at INTEGER,
+            reference TEXT,              -- a circuit as JSON, for the instructor only
+            created_at INTEGER NOT NULL
+        )""",
+        "CREATE INDEX assignments_of_class ON assignments (class_id)",
+        """CREATE TABLE submissions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            assignment_id INTEGER NOT NULL REFERENCES assignments (id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            board TEXT NOT NULL,         -- with its documentation
+            revision INTEGER NOT NULL,   -- counts the times it was handed in
+            submitted_at INTEGER NOT NULL,
+            feedback TEXT,
+            mark INTEGER,
+            reviewed_at INTEGER,
+            UNIQUE (assignment_id, user_id)
+        )""",
+    ],
 ]
 
 

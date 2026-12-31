@@ -78,7 +78,7 @@ def test_no_request_body_sets_a_role():
                 continue
             tried += 1
             url = path
-            for name in ("project_id", "branch_id", "version_id", "member_id", "comment_id", "message_id"):
+            for name in ("project_id", "branch_id", "version_id", "member_id", "comment_id", "message_id", "class_id", "assignment_id", "submission_id", "student_id"):
                 url = url.replace("{%s}" % name, "1")
             url = url.replace("{role}", "viewer")
             known = BODIES.get(path, {})

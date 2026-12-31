@@ -34,8 +34,8 @@ class Rebuild(Model):
     on: bool
 
 
-def must_rebuild(board: str) -> None:
-    """Refuses a board that nobody could be asked to wire and have checked.
+def must_be_checkable(board: str, what: str = "A circuit to rebuild") -> None:
+    """Refuses a board that a student's cannot be compared with.
 
     The checker in src/core/check.ts takes one ground as its fixed point. The
     open lab's general checks run in the browser, before this is asked and again
@@ -45,10 +45,10 @@ def must_rebuild(board: str) -> None:
     parts = [placed["part"] for placed in content["parts"]]
     grounds = sum(part["type"] == "ground" for part in parts)
     if len(parts) > MAX_REBUILD_PARTS:
-        raise HTTPException(422, f"A circuit to rebuild has at most {MAX_REBUILD_PARTS} parts. This one has {len(parts)}.")
+        raise HTTPException(422, f"{what} has at most {MAX_REBUILD_PARTS} parts. This one has {len(parts)}.")
     if grounds != 1:
-        raise HTTPException(422, "A circuit to rebuild needs a ground." if not grounds
-                            else f"A circuit to rebuild has one ground. This one has {grounds}: join their wires to one of them.")
+        raise HTTPException(422, f"{what} needs a ground." if not grounds
+                            else f"{what} has one ground. This one has {grounds}: join their wires to one of them.")
     try:
         circuit = Circuit.model_validate_json(json.dumps({"parts": parts, "wires": content["wires"], "analysis": content["analysis"]}))
         netlist, nodes, elements = build_netlist(circuit)
@@ -56,9 +56,9 @@ def must_rebuild(board: str) -> None:
     except SimulatorBusy as error:
         raise HTTPException(503, str(error), {"Retry-After": "5"})
     except ValidationError as error:
-        raise HTTPException(422, f"A circuit to rebuild has to run. {error.errors()[0]['msg'].removeprefix('Value error, ')}")
+        raise HTTPException(422, f"{what} has to run. {error.errors()[0]['msg'].removeprefix('Value error, ')}")
     except (CircuitError, SimulationError) as error:
-        raise HTTPException(504 if isinstance(error, SimulationTimeout) else 422, f"A circuit to rebuild has to run. {error}")
+        raise HTTPException(504 if isinstance(error, SimulationTimeout) else 422, f"{what} has to run. {error}")
 
 
 router = APIRouter(dependencies=[Depends(same_origin), Depends(not_kept)])
@@ -73,7 +73,7 @@ def publish(project_id: InPath, body: Publish, user: User):
         with connect() as db:
             access(db, project_id, user, "owner")
             board = version_of(db, project_id, body.version)["board"]
-        must_rebuild(board)  # outside the transaction: it may take seconds, and a saved version never changes
+        must_be_checkable(board)  # outside the transaction: it may take seconds, and a saved version never changes
     with connect(write=True) as db:
         project = access(db, project_id, user, "owner")
         version_of(db, project_id, body.version)
@@ -101,7 +101,7 @@ def set_rebuild(project_id: InPath, body: Rebuild, user: User):
         row = published(db, project_id, user)
         board = board_of(db, row)
     if body.on:
-        must_rebuild(board)
+        must_be_checkable(board)
     with connect(write=True) as db:
         access(db, project_id, user, "owner")
         if published(db, project_id, user)["version_id"] != row["version_id"]:

@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import attempts, chat, comments, explain, live, members, merging, moderation, public
+from . import attempts, chat, classes, comments, explain, live, members, merging, moderation, public
 from .accounts import router as account_router
 from .limits import BodyLimit
 from .schema import PART_ID, Circuit
@@ -29,6 +29,7 @@ app.include_router(chat.router)
 app.include_router(live.router)
 app.include_router(public.router)
 app.include_router(moderation.router)
+app.include_router(classes.router)
 app.include_router(attempts.router)
 app.include_router(explain.router)
 

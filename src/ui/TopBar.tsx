@@ -24,6 +24,7 @@ export function TopBar({ page }: { page: Route["page"] }) {
         {user && (
           <>
             {link("#/projects", "My projects", page === "projects")}
+            {link("#/classes", "Classes", page === "classes")}
             <a className="who" href="#/account" title="Your account" aria-current={page === "account" ? "page" : undefined}>
               {user.name}
             </a>
