@@ -29,11 +29,46 @@ export async function clickWire(page: Page, wire: Locator) {
   await page.mouse.click(at!.x, at!.y);
 }
 
+/** Pans the board with a finger until a terminal is on it, as one does with a large circuit on a phone. */
+async function reach(page: Page, pin: string) {
+  const pane = page.locator(".react-flow__pane").first();
+  await pane.scrollIntoViewIfNeeded();
+  for (let tries = 0; tries < 8; tries++) {
+    const [at, board] = [(await handle(page, pin).boundingBox())!, (await pane.boundingBox())!];
+    const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+    // Nothing over it: not the edge of the board, the zoom buttons or the box of the selected part's settings.
+    if (await handle(page, pin).evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === el;
+    })) return;
+    const bare = await pane.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      for (let py = b.top + 30; py < b.bottom - 30; py += 20)
+        for (let px = b.left + 30; px < b.right - 30; px += 20) if (document.elementFromPoint(px, py) === el) return { x: px, y: py };
+      return null;
+    });
+    expect(bare, "no bare board to pan by").not.toBeNull();
+    const limit = (d: number, most: number) => Math.max(-most, Math.min(most, d));
+    await swipe(page, bare!.x, bare!.y, limit(board.x + board.width / 2 - x, 150), limit(board.y + board.height / 3 - y, 150));
+  }
+}
+
+async function swipe(page: Page, x: number, y: number, dx: number, dy: number) {
+  const finger = await page.context().newCDPSession(page);
+  const at = (type: "touchStart" | "touchMove" | "touchEnd", px: number, py: number) =>
+    finger.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: px, y: py }] });
+  await at("touchStart", x, y);
+  for (let i = 1; i <= 8; i++) await at("touchMove", x + (dx * i) / 8, y + (dy * i) / 8);
+  await at("touchEnd", x + dx, y + dy);
+}
+
 /** By dragging from one terminal to the other; on a phone by tapping one, then the other. */
 export async function connect(page: Page, from: string, to: string, phone: boolean) {
   const before = await wires(page).count();
   if (phone) {
+    await reach(page, from);
     await handle(page, from).tap();
+    await reach(page, to);
     await handle(page, to).tap();
   } else {
     await handle(page, from).hover();
@@ -50,14 +85,8 @@ export async function drag(page: Page, target: Locator, dx: number, dy: number, 
   await target.scrollIntoViewIfNeeded();
   const box = (await target.boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  if (phone) {
-    const finger = await page.context().newCDPSession(page);
-    const at = (type: "touchStart" | "touchMove" | "touchEnd", px: number, py: number) =>
-      finger.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: px, y: py }] });
-    await at("touchStart", x, y);
-    for (let i = 1; i <= 8; i++) await at("touchMove", x + (dx * i) / 8, y + (dy * i) / 8);
-    await at("touchEnd", x + dx, y + dy);
-  } else {
+  if (phone) await swipe(page, x, y, dx, dy);
+  else {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + dx, y + dy, { steps: 8 });

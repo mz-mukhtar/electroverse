@@ -68,7 +68,7 @@ test("J: the component pages and their benches", async ({ page, watch }) => {
   test.setTimeout(240_000);
   watch.refused(404, "/photos/counter.jpg");
   expect(await visit(page, PARTS.map((p) => `components/${p}`))).toEqual([]);
-  expect(await visit(page, ["resistor", "diode", "op-amp"].map((p) => `components/${p}/try`), ".react-flow__node")).toEqual([]);
+  expect(await visit(page, ["resistor", "capacitor", "inductor", "diode", "zener", "transistor", "op-amp"].map((p) => `components/${p}/try`), ".react-flow__node")).toEqual([]);
 });
 
 for (const view of ["manual", "experiment", "solution"])
@@ -86,9 +86,8 @@ test("J: the pages of a signed-in student", async ({ page }) => {
   // Each panel of a project.
   for (const size of SIZES) {
     await page.setViewportSize(size);
-    for (const name of ["Documentation", "Versions", "Check"]) {
+    for (const name of ["Documentation", "Versions"]) {
       await page.goto(`/#/projects/${id}`);
-      if (name === "Check") continue;
       await page.getByRole("tab", { name, exact: true }).click();
       expect(await faults(page), `${size.width}px ${name}`).toEqual([]);
     }
@@ -137,7 +136,8 @@ test("J: signs in and saves a project with the keyboard alone", async ({ page, p
   await page.keyboard.press("Enter");
   await expect(page.locator(".react-flow__node")).toHaveCount(1);
 
-  await page.goto("/#/open");
+  // Loaded afresh, so that Tab starts from the top of the page.
+  await page.reload();
   await tabTo(page, ".openbar button", "Save as project");
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
