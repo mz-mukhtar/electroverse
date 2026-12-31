@@ -7,5 +7,12 @@ import remarkMath from "remark-math";
 
 /** Raw HTML is off: it is left out. */
 export default function Preview({ text }: { text: string }) {
-  return <Markdown skipHtml remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{text}</Markdown>;
+  return (
+    <Markdown skipHtml remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} components={{
+      // An unsafe address is emptied, and an empty link, followed, would load the app afresh and leave the project.
+      a: ({ node, href, ...link }) => <a {...link} href={href} onClick={href ? undefined : (e) => e.preventDefault()} />,
+    }}>
+      {text}
+    </Markdown>
+  );
 }
