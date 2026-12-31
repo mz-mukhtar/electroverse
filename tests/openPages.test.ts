@@ -324,6 +324,31 @@ describe("documentation", () => {
     }
   });
 
+  it("scrolls to a footnote and back in its own field, and leaves the address alone", async () => {
+    window.location.hash = "#/projects/3";
+    const scrolled: Element[] = [];
+    Element.prototype.scrollIntoView = function () { scrolled.push(this); };
+    vi.stubGlobal("CSS", { escape: (id: string) => id.replace(/["\\]/g, "\\$&") });
+    // Two fields, whose footnotes have the same ids.
+    const field = (text: string) => createElement("div", { className: "preview-text", key: text }, createElement(Preview, { text }));
+    await mount(createElement("div", { className: "docs" }, [field("One[^1]\n\n[^1]: first"), field("Two[^1] and [none](#nowhere)\n\n[^1]: second")]));
+    const second = page.querySelectorAll(".preview-text")[1];
+    const click = (link: Element) => {
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+      link.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    };
+    const [ref, none, back] = second.querySelectorAll("a");
+    expect(ref.getAttribute("target")).toBeNull();
+    click(ref);
+    expect(scrolled).toEqual([second.querySelector("li")]);
+    click(back);
+    expect(scrolled[1]).toBe(ref);
+    click(none);
+    expect(scrolled).toHaveLength(2);
+    expect(window.location.hash).toBe("#/projects/3");
+  });
+
   it("limits each field to 5000 characters", async () => {
     await mount(createElement(Documentation, { docs: BOARD.docs, board: "", onChange: () => {} }));
     expect([...page.querySelectorAll("textarea")].map((t) => t.maxLength)).toEqual([5000, 5000, 5000, 5000, 5000]);
