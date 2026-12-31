@@ -41,3 +41,5 @@ textarea { font: inherit; background: var(--surface); color: var(--ink); border:
   .openbar > .home, .openbar > button { flex: none; }
   .openbar .save-state { flex: 0 1 24rem; min-width: 0; }
 }
+/* The open lab's toolbar has more buttons than an experiment's, and may need a second row. */
+.openbar ~ main.bench .toolbar { flex-wrap: wrap; }

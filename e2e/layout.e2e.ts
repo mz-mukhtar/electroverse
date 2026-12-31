@@ -1,6 +1,6 @@
 // J: every route at both sizes, and the keyboard alone.
 import { readFileSync } from "node:fs";
-import { createProject, divider } from "./support/bench";
+import { boardOf, createProject, divider, link, part, run } from "./support/bench";
 import { ROOT } from "./support/stack";
 import { expect, newAccount, signUp, test } from "./support/test";
 import type { Page } from "@playwright/test";
@@ -156,4 +156,22 @@ test("J: signs in and saves a project with the keyboard alone", async ({ page, p
   await page.keyboard.type("By keyboard");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("By keyboard (main)");
+});
+
+test("J: the open lab's buttons stay on screen at laptop widths, with plots showing", async ({ page, account }) => {
+  expect(account).toBeTruthy();
+  const board = boardOf(
+    [part("V1", "vsource", 40, 100, { value: 5 }), part("R1", "resistor", 200, 40, { value: 1000 }), part("GND1", "ground", 40, 240)],
+    [link("V1.+", "R1.a"), link("R1.b", "V1.-"), link("V1.-", "GND1.gnd")], { type: "tran", stop: 0.005, step: 0.000005 });
+  const { id } = await createProject(page, "Transient", board);
+  for (const width of [1100, 1180, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("about:blank");
+    await page.goto(`/#/projects/${id}`);
+    await expect(page.locator(".react-flow__node").first()).toBeVisible();
+    expect((await run(page)).status()).toBe(200);
+    // Now there is a Circuit and Plots switch in the toolbar too.
+    await expect(page.locator(".toolbar .switch")).toBeVisible();
+    expect(await faults(page), `${width}px`).toEqual([]);
+  }
 });
