@@ -202,6 +202,28 @@ SIM_URL=http://localhost:8000 npx vitest run tests/solutions.live.test.ts
 It also lists the readings where the hand calculation and the simulator are more than 5 % apart. That is expected for
 some circuits, and their solutions say so.
 
+**End-to-end tests** drive the real pages in Chromium, Firefox, WebKit and on a phone with touch. They need Node.js and
+Docker. The first time, install the browsers:
+
+```sh
+npm ci
+npx playwright install chromium firefox webkit
+npm run e2e
+```
+
+The suite starts its own copy of the app, the Compose project `ev-e2e` on port 8199, rebuilds it from your files, and
+restarts it and **empties its database** as it goes. Your normal app and its accounts are not touched. To run a part of
+it, or one browser:
+
+```sh
+npm run e2e -- versions --project=firefox
+node e2e/summary.mjs
+```
+
+`summary.mjs` prints the last run as a table. WebKit needs Ubuntu or Debian; on another Linux the suite runs it from
+Playwright's Docker image, which it downloads once. When you are done, `docker compose -p ev-e2e down -v` removes the
+test copy.
+
 ## How it works
 
 ```mermaid
