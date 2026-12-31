@@ -178,7 +178,7 @@ export function description(part: Part): string {
   }
 }
 
-export function PartNode({ id, data: { part, rotate }, selected }: NodeProps<PartNodeType>) {
+export function PartNode({ id, data: { part, rotate }, selected, isConnectable }: NodeProps<PartNodeType>) {
   const result = useContext(ResultContext);
   const updateInternals = useUpdateNodeInternals();
   useEffect(() => updateInternals(id), [id, rotate, updateInternals]);
@@ -200,7 +200,7 @@ export function PartNode({ id, data: { part, rotate }, selected }: NodeProps<Par
       {terminalsOf(part.type, rotate).map(({ pin, x, y, side }) => {
         const position = SIDES[side];
         const along = position === Position.Left || position === Position.Right ? { top: y } : { left: x };
-        return <Handle key={pin} type="source" id={pin} position={position} style={along} title={pin} />;
+        return <Handle key={pin} type="source" id={pin} position={position} style={along} title={pin} isConnectable={isConnectable} />;
       })}
       {part.type !== "ground" && (
         <>

@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import attempts, explain
+from . import attempts, comments, explain, members, merging
 from .accounts import router as account_router
 from .limits import BodyLimit
 from .schema import PART_ID, Circuit
@@ -22,6 +22,9 @@ app = FastAPI(title="ElectroVerse")
 app.add_middleware(BodyLimit, max_bytes=MAX_BODY_BYTES)
 app.include_router(account_router)
 app.include_router(project_router)
+app.include_router(members.router)
+app.include_router(comments.router)
+app.include_router(merging.router)
 app.include_router(attempts.router)
 app.include_router(explain.router)
 

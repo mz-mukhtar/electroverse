@@ -10,6 +10,7 @@ import { Home } from "./Home";
 import { LabPage } from "./LabPage";
 import { LabsPage } from "./LabsPage";
 import { Components, TryBench } from "./parts/Components";
+import { JoinPage } from "./projects/JoinPage";
 import { OpenLab } from "./projects/OpenLab";
 import { ProjectPage } from "./projects/ProjectPage";
 import { ProjectsPage } from "./projects/ProjectsPage";
@@ -74,6 +75,7 @@ export function App() {
     if (route.page === "account") return <AccountPage />;
     if (route.page === "open") return <OpenLab />;
     if (route.page === "help") return <Help code={route.code} />;
+    if (route.page === "join") return <JoinPage key={route.token} token={route.token} />;
     if (route.page === "projects") return route.project ? <ProjectPage key={route.project} id={route.project} /> : <ProjectsPage />;
     if (route.page === "components") {
       return route.bench ? <TryBench item={route.item!} /> : <Components item={route.item} />;

@@ -1,4 +1,6 @@
 .error { color: var(--lead); font-weight: 600; margin: 0.3rem 0; }
+/* Switches everything in it off at once, and is not itself seen. */
+.lockable { display: contents; }
 .canvas { position: relative; height: 100%; }
 .canvas .react-flow { --xy-background-color: transparent; --xy-edge-stroke-default: var(--ink); --xy-edge-stroke-width: 2; }
 .part { position: relative; display: grid; place-items: center; }

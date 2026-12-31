@@ -43,3 +43,18 @@ textarea { font: inherit; background: var(--surface); color: var(--ink); border:
 }
 /* The open lab's toolbar has more buttons than an experiment's, and may need a second row. */
 .openbar ~ main.bench .toolbar { flex-wrap: wrap; }
+.versions > .merge { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; }
+.questions fieldset { margin: 0 0 0.7rem; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 4px; }
+.questions legend { font-weight: 600; }
+.versions label.pick { flex-direction: row; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; font-weight: 400; }
+.questions .long { display: block; max-height: 8rem; overflow: auto; white-space: pre-wrap; }
+.comments { align-self: stretch; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.3rem; padding-left: 0.7rem; border-left: 3px solid var(--rule); }
+.comments p, .version-list .comments p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tabpanel ul.member-list { list-style: none; margin: 0; padding: 0; }
+.member-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); }
+.member-list li > span { flex: 1 1 8rem; overflow-wrap: anywhere; }
+.invite { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.invite .made { display: flex; align-items: center; gap: 0.5rem; width: 100%; }
+.invite input { flex: 1; min-width: 0; }
+main.join { max-width: 26rem; }
+main.projects h2 { margin-top: 2rem; }

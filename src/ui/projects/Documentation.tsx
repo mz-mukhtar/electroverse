@@ -5,7 +5,7 @@ import { description } from "../bench/PartNode";
 
 const Preview = lazy(() => import("./Preview"));
 
-const FIELDS: [keyof Docs, string][] = [
+export const FIELDS: [keyof Docs, string][] = [
   ["aim", "Aim"], ["parts", "Parts"], ["steps", "Steps"], ["theory", "Theory"], ["observations", "Observations"],
 ];
 
@@ -14,11 +14,13 @@ export const partsList = (parts: PlacedPart[]) =>
   parts.map(({ part }) => [`- ${part.id}: ${PARTS[part.type].name}`, description(part)].filter(Boolean).join(", ")).join("\n")
     .slice(0, DOC_LIMIT);
 
-export function Documentation({ docs, board, onChange }: {
+export function Documentation({ docs, board, onChange, locked }: {
   docs: Docs;
   /** The list made from the board as it is now. */
   board: string;
   onChange: (docs: Docs) => void;
+  /** It can be read but not written. */
+  locked?: boolean;
 }) {
   const [reading, setReading] = useState(false);
   return (
@@ -38,10 +40,10 @@ export function Documentation({ docs, board, onChange }: {
                 {text ? <Suspense fallback={<p>Loading…</p>}><Preview text={text} /></Suspense> : <small>Nothing written.</small>}
               </div>
             ) : (
-              <textarea aria-labelledby={`doc-${field}`} rows={field === "aim" ? 3 : 6} maxLength={DOC_LIMIT}
+              <textarea aria-labelledby={`doc-${field}`} rows={field === "aim" ? 3 : 6} maxLength={DOC_LIMIT} readOnly={locked}
                         value={text} onChange={(e) => onChange({ ...docs, [field]: e.target.value })} />
             )}
-            {field === "parts" && !reading && (
+            {field === "parts" && !reading && !locked && (
               docs.parts === null ? <small>Filled from the board, and follows it until you edit it.</small>
                 : <button className="link" onClick={() => onChange({ ...docs, parts: null })}>Fill from the board again</button>
             )}

@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { autosaver, type SaveState } from "../../core/autosave";
 import type { Docs, Drawing, ProjectBoard } from "../../core/board";
-import { getProject, saveDraft, type ProjectView } from "../../core/projects";
+import { getProject, saveDraft, type MergeResult, type ProjectView } from "../../core/projects";
 import { ApiError } from "../../core/simulate";
 import { Bench, type Board } from "../bench/Bench";
 import { boardOf, drawingOf } from "../bench/flow";
@@ -10,15 +10,19 @@ import { SessionContext } from "../session";
 import { Dialog, SignInHere } from "./Dialog";
 import { Documentation, partsList } from "./Documentation";
 import { BLANK } from "./OpenLab";
+import { Merged } from "./Merge";
+import { People } from "./People";
 import { failureOf } from "./ProjectsPage";
 import { Versions, type Act } from "./Versions";
 
 /** One branch of a project on the bench, saving itself. */
-function Workspace({ project, onProject }: {
+function Workspace({ project, onProject, onMerged }: {
   project: ProjectView;
   /** `moves` puts the reply's board on the bench, in place of this one. */
   onProject: (project: ProjectView, moves: boolean) => void;
+  onMerged: (result: MergeResult, branch: string) => void;
 }) {
+  const locked = project.role === "viewer";
   const [start] = useState<ProjectBoard>(project.branch.board);
   const drawing = useRef<Drawing>(start);
   const docs = useRef<Docs>(start.docs);
@@ -68,7 +72,8 @@ function Workspace({ project, onProject }: {
         setNotice("Your latest changes are not saved yet, so nothing was done.");
         return false;
       }
-      onProject(await request(saver.revision), moves);
+      const next = await request(saver.revision);
+      if (next) onProject(next, moves);
       return true;
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) setState({ status: "conflict" });
@@ -89,8 +94,10 @@ function Workspace({ project, onProject }: {
 
   const board = useMemo(() => boardOf(start), [start]);
   const tabs = [
-    { id: "docs", label: "Documentation", content: <Documentation docs={written} board={parts} onChange={write} /> },
-    { id: "versions", label: "Versions", content: <Versions project={project} act={act} busy={busy} /> },
+    { id: "docs", label: "Documentation", content: <Documentation docs={written} board={parts} onChange={write} locked={locked} /> },
+    { id: "versions", label: "Versions", content: <Versions project={project} act={act} busy={busy} onMerged={onMerged} onComments={(version, comments) =>
+      onProject({ ...project, versions: project.versions.map((v) => (v.id === version ? { ...v, comments } : v)) }, false)} /> },
+    { id: "people", label: "People", content: <People project={project} onSharing={(sharing) => onProject({ ...project, ...sharing }, false)} /> },
   ];
 
   return (
@@ -103,6 +110,7 @@ function Workspace({ project, onProject }: {
         </div>
         <div className="save-state" role="status">
           {notice ? <span className="error">{notice}</span>
+            : locked ? "View only"
             : state.status === "saved" ? "Saved"
               : state.status === "saving" ? "Saving…"
                 : state.status === "failed" ? <span className="error">Not saved: {state.message}</span>
@@ -117,7 +125,7 @@ function Workspace({ project, onProject }: {
       </header>
       {/* No editing while the board is about to be replaced. */}
       <main className="bench" inert={busy}>
-        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{ tabs }} place={`project-${project.id}`} />
+        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{ tabs, locked }} place={`project-${project.id}`} />
       </main>
       {signingIn && (
         <Dialog title="Sign in again" onClose={() => setSigningIn(false)}>
@@ -134,6 +142,7 @@ export function ProjectPage({ id }: { id: number }) {
   const [failure, setFailure] = useState<string>();
   /** Bumped when the board is replaced, which starts the bench afresh. */
   const [generation, setGeneration] = useState(0);
+  const [merged, setMerged] = useState<{ result: MergeResult; branch: string }>();
   const signedIn = !!user;
 
   useEffect(() => {
@@ -148,10 +157,13 @@ export function ProjectPage({ id }: { id: number }) {
 
   if (project && project.id === id)
     return (
-      <Workspace key={`${project.branch.id}/${generation}`} project={project} onProject={(next, moves) => {
-        setProject(next);
-        if (moves) setGeneration((g) => g + 1);
-      }} />
+      <>
+        <Workspace key={`${project.branch.id}/${generation}`} project={project} onProject={(next, moves) => {
+          setProject(next);
+          if (moves) setGeneration((g) => g + 1);
+        }} onMerged={(result, branch) => setMerged({ result, branch })} />
+        {merged && <Merged {...merged} onClose={() => setMerged(undefined)} />}
+      </>
     );
   return (
     <main className="signin">

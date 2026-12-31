@@ -52,6 +52,8 @@ export interface Board {
 export interface OpenBench {
   /** Panel tabs of its own, after Readings. */
   tabs?: Tab[];
+  /** The board can be looked at and run, but not changed. */
+  locked?: boolean;
 }
 
 export interface BenchProps {
@@ -96,6 +98,7 @@ function Workbench({
   setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, extra, open, place, onReset,
 }: BenchProps & { onReset: () => void }) {
   const building = mode === "build";
+  const locked = !!open?.locked;
   const [nodes, setNodes, onNodesChange] = useNodesState<PartNodeType>(board?.nodes ?? (building ? [] : startNodes(setup)));
   const [edges, setEdges, onEdgesChange] = useEdgesState(board?.edges ?? (building ? [] : startEdges(setup)));
   const [result, setResult] = useState<SimulationResult>();
@@ -172,10 +175,13 @@ function Workbench({
   }
   const travelling = useRef(travel);
   travelling.current = travel;
+  const openRef = useRef(open);
+  openRef.current = open;
   useEffect(() => {
     if (!undoable) return;
     const key = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== "z") return;
+      if (openRef.current?.locked) return;
       // A text box has an undo of its own.
       if ((e.target as Element).closest?.('textarea, input:not([type="checkbox"])')) return;
       e.preventDefault();
@@ -322,7 +328,7 @@ function Workbench({
   }, [building, nodes, setup]);
 
   const palette = (
-    <>
+    <fieldset className="lockable" disabled={locked}>
       {onMode && (
         <div className="switch small mode" role="group" aria-label="How to start">
           <button aria-pressed={building} onClick={() => onMode("build")}>Build it yourself</button>
@@ -347,7 +353,7 @@ function Workbench({
           </div>
         </section>
       ))}
-    </>
+    </fieldset>
   );
 
   const toolbar = circuits && (
@@ -365,10 +371,10 @@ function Workbench({
     <>
       {open && (
         <>
-          <button onClick={() => travel(undo)} disabled={!history?.past.length} title="Undo (Ctrl+Z)">Undo</button>
-          <button onClick={() => travel(redo)} disabled={!history?.future.length} title="Redo (Ctrl+Shift+Z)">Redo</button>
+          <button onClick={() => travel(undo)} disabled={locked || !history?.past.length} title="Undo (Ctrl+Z)">Undo</button>
+          <button onClick={() => travel(redo)} disabled={locked || !history?.future.length} title="Redo (Ctrl+Shift+Z)">Redo</button>
           {/* Undo brings it all back, so it asks nothing first. */}
-          <button disabled={!nodes.length} onClick={() => { changed(); setNodes([]); setEdges([]); }}>Clear</button>
+          <button disabled={locked || !nodes.length} onClick={() => { changed(); setNodes([]); setEdges([]); }}>Clear</button>
         </>
       )}
       {!open && (building ? (
@@ -388,7 +394,7 @@ function Workbench({
   const editor = (
     <div className={folded ? "editor folded" : "editor"} role="group" aria-label="Selected part" onBlur={leftField}>
       {anySelected ? (
-        <>
+        <fieldset className="lockable" disabled={locked}>
           <strong>{part ? `${part.id} selected` : "Selected"}</strong>
           {part && PARTS[part.type].fields.map((field) => (
             <ValueInput
@@ -428,10 +434,11 @@ function Workbench({
           {part?.type === "oneshot" && <small>A simplified 74121. Pins 1, 6 and 9 may stay open. For a resistor of your own, wire it from pin 11 to the supply.</small>}
           {part?.type === "nand" && <small>A simplified 7400 gate with its 5 V supply inside. It draws no input current.</small>}
           {part?.type === "opamp" && <small>Connect both supply pins, for example to +12 V and −12 V.</small>}
-        </>
+        </fieldset>
       ) : (
         <span>
           {building && !nodes.length ? "Click a part in the list, or drag it here."
+            : locked ? "Select a part to see its settings."
             : open && !nodes.length ? "Click a part in the list to put it on the board."
             : "Select a part to change it. Drag from one terminal to another to wire."}
         </span>
@@ -545,6 +552,8 @@ function Workbench({
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
               onDelete={changed}
+              nodesDraggable={!locked}
+              nodesConnectable={!locked}
               onConnect={(c: Connection) => {
                 changed();
                 setEdges((all) => addEdge(c, all));
@@ -552,7 +561,7 @@ function Workbench({
               isValidConnection={(c) => c.source !== c.target || c.sourceHandle !== c.targetHandle}
               connectionMode={ConnectionMode.Loose}
               defaultEdgeOptions={{ type: "smoothstep" }}
-              deleteKeyCode={["Backspace", "Delete"]}
+              deleteKeyCode={locked ? null : ["Backspace", "Delete"]}
               snapToGrid
               snapGrid={[10, 10]}
               // The mouse wheel scrolls; zoom with the buttons or by pinching.
@@ -572,8 +581,10 @@ function Workbench({
           onChoose={setTab}
           settings={
             <div className="settings" onBlur={leftField}>
-              <AnalysisSelect {...forAnalysis} />
-              <AnalysisSettings key={`${analysis.type}.${travels}`} {...forAnalysis} />
+              <fieldset className="lockable" disabled={locked}>
+                <AnalysisSelect {...forAnalysis} />
+                <AnalysisSettings key={`${analysis.type}.${travels}`} {...forAnalysis} />
+              </fieldset>
               <small>Device models are generic and nothing was measured on hardware.</small>
             </div>
           }

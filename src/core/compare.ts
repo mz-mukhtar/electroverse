@@ -27,7 +27,7 @@ function shown(part: Part, key: string, value: unknown): string {
   return unit === "%" ? `${value} %` : format(value, unit);
 }
 
-function analysisText(a: Analysis): string {
+export function analysisText(a: Analysis): string {
   if (a.type === "op") return "DC";
   if (a.type === "tran") return `transient, ${format(a.stop, "s")} in steps of ${format(a.step, "s")}` +
     (a.start ? `, recorded from ${format(a.start, "s")}` : "");
@@ -35,9 +35,9 @@ function analysisText(a: Analysis): string {
 }
 
 /** A wire is the two terminals it joins, whichever way round it was drawn. */
-const wireKey = ({ from, to }: Wire) => [`${from.part}.${from.terminal}`, `${to.part}.${to.terminal}`].sort().join(" ");
+export const wireKey = ({ from, to }: Wire) => [`${from.part}.${from.terminal}`, `${to.part}.${to.terminal}`].sort().join(" ");
 
-function wireText(wire: Wire, parts: PlacedPart[]): string {
+export function wireText(wire: Wire, parts: PlacedPart[]): string {
   const end = ({ part, terminal }: Terminal) => {
     const placed = parts.find((p) => p.part.id === part)!;
     return placed.part.type === "ground" ? part : `${part}’s ${pinName(placed, terminal)}`;

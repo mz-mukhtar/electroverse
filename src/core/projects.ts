@@ -1,6 +1,7 @@
 // The project requests. See api/projects.py.
 
-import type { Drawing, ProjectBoard } from "./board";
+import type { Docs, Drawing, PlacedPart, ProjectBoard } from "./board";
+import type { Analysis, Wire } from "./circuit";
 import { ApiError } from "./simulate";
 import { format } from "./units";
 
@@ -8,6 +9,30 @@ export interface ProjectSummary {
   id: number;
   name: string;
   updated_at: number;
+  owner: string;
+  role: Role;
+}
+
+export type Role = "owner" | "editor" | "viewer";
+
+export interface Member {
+  id: number;
+  name: string;
+  role: Exclude<Role, "owner">;
+}
+
+/** An invite link that is on. The link itself is known only when it is made. */
+export interface Invite {
+  role: Member["role"];
+  expires_at: number;
+}
+
+export interface Comment {
+  id: number;
+  by: string;
+  mine: boolean;
+  text: string;
+  created_at: number;
 }
 
 export interface VersionSummary {
@@ -16,15 +41,30 @@ export interface VersionSummary {
   note: string;
   branch: number;
   created_at: number;
+  /** Who saved it, and how many comments it has. */
+  by?: string | null;
+  comments?: number;
+}
+
+/** What every member sees the same, whichever branch they are on. */
+export interface ProjectInfo {
+  id: number;
+  name: string;
+  owner: string;
+  /** Everyone but the owner. A project without any is private. */
+  members: Member[];
+  branches: { id: number; name: string }[];
+  versions: VersionSummary[];
 }
 
 /** A project as one of its branches has it. */
-export interface ProjectView {
-  id: number;
-  name: string;
+export interface ProjectView extends ProjectInfo {
+  role: Role;
+  /** The number of this account among the members. */
+  you: number;
+  /** For the owner only. */
+  invites: Invite[];
   branch: { id: number; name: string; revision: number; board: ProjectBoard };
-  branches: { id: number; name: string }[];
-  versions: VersionSummary[];
 }
 
 type Numbers = Record<string, [name: string, unit: string]>;
@@ -77,8 +117,11 @@ function said(detail: unknown, board?: Drawing): string | undefined {
   }).join("; ");
 }
 
-async function send<T>(method: string, path: string, content?: object, board?: Drawing): Promise<T> {
-  const response = await fetch(`/api/projects${path}`, {
+const send = <T>(method: string, path: string, content?: object, board?: Drawing) =>
+  request<T>(method, `/api/projects${path}`, content, board);
+
+async function request<T>(method: string, url: string, content?: object, board?: Drawing): Promise<T> {
+  const response = await fetch(url, {
     method,
     headers: content && { "Content-Type": "application/json" },
     body: content && JSON.stringify(content),
@@ -93,21 +136,90 @@ async function send<T>(method: string, path: string, content?: object, board?: D
 }
 
 export const listProjects = async () => (await send<{ projects: ProjectSummary[] }>("GET", "")).projects;
+/** A project with nobody else in it needs to say no more than its boards. */
+const asView = (view: ProjectView): ProjectView => ({ ...PRIVATE, ...view });
+const PRIVATE = { role: "owner" as const, owner: "", you: 0, members: [], invites: [] };
+const sendForView = async (method: string, path: string, content?: object, board?: Drawing) =>
+  asView(await send<ProjectView>(method, path, content, board));
+
 export const createProject = (name: string, board?: ProjectBoard) =>
-  send<ProjectView>("POST", "", board ? { name, board } : { name }, board);
+  sendForView("POST", "", board ? { name, board } : { name }, board);
 export const getProject = (id: number, branch?: number) =>
-  send<ProjectView>("GET", `/${id}${branch ? `?branch=${branch}` : ""}`);
-export const renameProject = (id: number, name: string) => send<ProjectView>("PATCH", `/${id}`, { name });
-export const switchBranch = (id: number, branch: number) => send<ProjectView>("PATCH", `/${id}`, { branch });
+  sendForView("GET", `/${id}${branch ? `?branch=${branch}` : ""}`);
+export const renameProject = (id: number, name: string) => sendForView("PATCH", `/${id}`, { name });
+export const switchBranch = (id: number, branch: number) => sendForView("PATCH", `/${id}`, { branch });
 export const deleteProject = (id: number) => send<object>("DELETE", `/${id}`);
 
 export const saveDraft = async (id: number, branch: number, revision: number, board: ProjectBoard) =>
   (await send<{ revision: number }>("PUT", `/${id}/branches/${branch}`, { revision, board }, board)).revision;
-export const saveVersion = (id: number, branch: number, revision: number, name: string, note: string) =>
-  send<ProjectView>("POST", `/${id}/versions`, { branch, revision, name, note });
+export const saveVersion = (id: number, branch: number, revision: number | undefined, name: string, note: string) =>
+  sendForView("POST", `/${id}/versions`, { branch, revision, name, note });
 export const getVersion = (id: number, version: number) =>
   send<{ id: number; name: string; note: string; board: ProjectBoard }>("GET", `/${id}/versions/${version}`);
-export const restoreVersion = (id: number, version: number, branch: number, revision: number) =>
-  send<ProjectView>("POST", `/${id}/versions/${version}/restore`, { branch, revision });
+export const restoreVersion = (id: number, version: number, branch: number, revision: number | undefined) =>
+  sendForView("POST", `/${id}/versions/${version}/restore`, { branch, revision });
 export const newBranch = (id: number, name: string, version: number) =>
-  send<ProjectView>("POST", `/${id}/branches`, { name, version });
+  sendForView("POST", `/${id}/branches`, { name, version });
+
+// ---- Members and invite links. See api/members.py ----
+
+export type Sharing = Pick<ProjectView, "members" | "invites">;
+export const inviteBy = (id: number, role: Member["role"]) => send<Sharing & { token: string }>("POST", `/${id}/invites`, { role });
+export const switchOffInvite = (id: number, role: Member["role"]) => send<Sharing>("DELETE", `/${id}/invites/${role}`);
+export const changeRole = (id: number, member: number, role: Member["role"]) =>
+  send<Sharing>("PATCH", `/${id}/members/${member}`, { role });
+export const removeMember = (id: number, member: number) => send<Sharing>("DELETE", `/${id}/members/${member}`);
+export const leaveProject = (id: number, you: number) => send<object>("DELETE", `/${id}/members/${you}`);
+
+/** What an invite link leads to. `member` is the project's number for someone who is in it already. */
+export interface Invitation {
+  project: string;
+  owner: string;
+  role: Role;
+  member: number | null;
+}
+export const lookAtInvite = (token: string) => request<Invitation>("POST", "/api/invites/look", { token });
+export const joinProject = (token: string) => request<{ id: number; role: Role }>("POST", "/api/invites/join", { token });
+
+// ---- Comments on a version. See api/comments.py ----
+
+export const COMMENT_LIMIT = 2000;
+type Comments = { comments: Comment[] };
+const commentsAt = (id: number, version: number) => `/${id}/versions/${version}/comments`;
+export const getComments = async (id: number, version: number) => (await send<Comments>("GET", commentsAt(id, version))).comments;
+export const addComment = async (id: number, version: number, text: string) =>
+  (await send<Comments>("POST", commentsAt(id, version), { text })).comments;
+export const deleteComment = async (id: number, version: number, comment: number) =>
+  (await send<Comments>("DELETE", `${commentsAt(id, version)}/${comment}`)).comments;
+
+// ---- Merging a branch into main. See api/merging.py ----
+
+export type Side = "main" | "branch";
+/** Something both sides changed, and what each has: null where it was removed. */
+export type Question =
+  | { item: `part:${string}`; main: PlacedPart | null; branch: PlacedPart | null }
+  | { item: `wire:${string}`; main: Wire | null; branch: Wire | null }
+  | { item: "analysis"; main: Analysis; branch: Analysis }
+  | { item: `doc:${keyof Docs}`; main: { text: string | null }; branch: { text: string | null } };
+type Tip = ProjectView["branch"];
+export interface MergePreview {
+  main: Tip;
+  branch: Tip;
+  /** False for a branch made before starting points were recorded: every difference is then a question. */
+  known_start: boolean;
+  questions: Question[];
+  renamed: Record<string, string>;
+}
+export interface MergeResult {
+  project: ProjectView;
+  /** The branch's parts that were given another name. */
+  renamed: Record<string, string>;
+  /** Wires left out because a part they join is gone. */
+  dropped: Wire[];
+}
+export const previewMerge = (id: number, branch: number) => send<MergePreview>("GET", `/${id}/branches/${branch}/merge`);
+export const mergeBranch = async (id: number, shown: MergePreview, picks: Record<string, Side>): Promise<MergeResult> => {
+  const result = await send<MergeResult>("POST", `/${id}/branches/${shown.branch.id}/merge`,
+    { main: shown.main.revision, branch: shown.branch.revision, picks });
+  return { ...result, project: asView(result.project) };
+};

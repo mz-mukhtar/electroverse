@@ -1,20 +1,34 @@
 import { useState, type FormEvent } from "react";
+import type { ProjectBoard } from "../../core/board";
 import { compareBoards, compareReadings, type Changes, type Readings } from "../../core/compare";
-import { getVersion, newBranch, restoreVersion, saveVersion, switchBranch, type ProjectView } from "../../core/projects";
+import {
+  getVersion, newBranch, restoreVersion, saveVersion, switchBranch, type MergeResult, type ProjectView,
+} from "../../core/projects";
 import { simulate } from "../../core/simulate";
 import { description } from "../bench/PartNode";
 import { HelpLink } from "../help/Help";
-import { failureOf } from "./ProjectsPage";
-
-const day = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+import { Comments } from "./Comments";
+import { Merge } from "./Merge";
+import { day, failureOf } from "./ProjectsPage";
 
 /**
  * Runs a request that depends on the saved draft, once it is saved. `moves` says
- * that the board on screen is to be replaced by the reply's.
+ * that the board on screen is to be replaced by the reply's. A request that
+ * changes nothing about the project answers with nothing.
  */
-export type Act = (request: (revision: number) => Promise<ProjectView>, moves: boolean) => Promise<boolean>;
+export type Act = (request: (revision: number | undefined) => Promise<ProjectView | undefined>, moves: boolean) => Promise<boolean>;
 
-function Compared({ changes, readings, names }: { changes: Changes; readings: Readings; names: [string, string] }) {
+export interface Comparison {
+  changes: Changes;
+  readings: Readings;
+  names: [string, string];
+}
+
+/** Both are simulated again: no readings are stored. */
+export const compareTwo = async (a: { name: string; board: ProjectBoard }, b: { name: string; board: ProjectBoard }): Promise<Comparison> =>
+  ({ changes: compareBoards(a.board, b.board), readings: await compareReadings(a.board, b.board, simulate), names: [a.name, b.name] });
+
+export function Compared({ changes, readings, names }: Comparison) {
   const lists: [string, string[]][] = [
     ["Parts added", changes.added.map((p) => `${p.id} ${description(p)}`.trim())],
     ["Parts removed", changes.removed.map((p) => `${p.id} ${description(p)}`.trim())],
@@ -54,9 +68,19 @@ function Compared({ changes, readings, names }: { changes: Changes; readings: Re
   );
 }
 
-export function Versions({ project, act, busy }: { project: ProjectView; act: Act; busy: boolean }) {
-  const { id, branch, branches, versions } = project;
-  const [compared, setCompared] = useState<{ changes: Changes; readings: Readings; names: [string, string] }>();
+export function Versions({ project, act, busy, onComments, onMerged }: {
+  project: ProjectView;
+  act: Act;
+  busy: boolean;
+  /** A version has this many comments now. */
+  onComments: (version: number, count: number) => void;
+  onMerged: (result: MergeResult, branch: string) => void;
+}) {
+  const { id, branch, branches, versions, role } = project;
+  const mayEdit = role !== "viewer";
+  const [compared, setCompared] = useState<Comparison>();
+  /** The version whose comments are open. */
+  const [reading, setReading] = useState<number>();
   const [comparing, setComparing] = useState(false);
   const [failure, setFailure] = useState<string>();
   const branchName = (of: number) => branches.find((b) => b.id === of)?.name;
@@ -74,8 +98,7 @@ export function Versions({ project, act, busy }: { project: ProjectView; act: Ac
     setCompared(undefined);
     try {
       const [a, b] = await Promise.all([getVersion(id, Number(field("from"))), getVersion(id, Number(field("to")))]);
-      const changes = compareBoards(a.board, b.board);
-      setCompared({ changes, readings: await compareReadings(a.board, b.board, simulate), names: [a.name, b.name] });
+      setCompared(await compareTwo(a, b));
     } catch (e) {
       setFailure(failureOf(e));
     } finally {
@@ -105,7 +128,7 @@ export function Versions({ project, act, busy }: { project: ProjectView; act: Ac
         </select>
       </label>
 
-      <form className="save-version" onSubmit={async (e) => {
+      {mayEdit && <form className="save-version" onSubmit={async (e) => {
         const field = fields(e);
         const form = e.currentTarget;
         if (await act((revision) => saveVersion(id, branch.id, revision, field("name"), field("note")), false)) form.reset();
@@ -114,7 +137,7 @@ export function Versions({ project, act, busy }: { project: ProjectView; act: Ac
         <label>Name<input name="name" required maxLength={80} /></label>
         <label>Note<textarea name="note" rows={2} maxLength={500} /></label>
         <button disabled={busy}>Save version</button>
-      </form>
+      </form>}
 
       <h3>Versions</h3>
       {!versions.length && <p><small>None yet. A version is a point you can come back to.</small></p>}
@@ -122,15 +145,25 @@ export function Versions({ project, act, busy }: { project: ProjectView; act: Ac
         {versions.map((v) => (
           <li key={v.id}>
             <strong>{v.name}</strong>
-            <small>{day(v.created_at)}, on {branchName(v.branch)}</small>
+            <small>{day(v.created_at)}, on {branchName(v.branch)}{v.by && `, by ${v.by}`}</small>
             {v.note && <p>{v.note}</p>}
-            <button disabled={busy} aria-label={`Restore ${v.name}`}
-                    onClick={() => void act((revision) => restoreVersion(id, v.id, branch.id, revision), true)}>Restore</button>
+            <span>
+              {mayEdit && (
+                <button disabled={busy} aria-label={`Restore ${v.name}`}
+                        onClick={() => void act((revision) => restoreVersion(id, v.id, branch.id, revision), true)}>Restore</button>
+              )}{" "}
+              <button aria-expanded={reading === v.id} aria-label={`Comments on ${v.name}: ${v.comments ?? 0}`}
+                      onClick={() => setReading(reading === v.id ? undefined : v.id)}>Comments ({v.comments ?? 0})</button>
+            </span>
+            {reading === v.id && (
+              <Comments project={id} version={v.id} name={v.name} count={v.comments ?? 0} owner={role === "owner"}
+                        onCount={(count) => onComments(v.id, count)} />
+            )}
           </li>
         ))}
       </ul>
 
-      {versions.length > 0 && (
+      {mayEdit && versions.length > 0 && (
         <form key={`branch-${versions.length}`} onSubmit={(e) => {
           const field = fields(e);
           void act(() => newBranch(id, field("name"), Number(field("version"))), true);
@@ -141,6 +174,8 @@ export function Versions({ project, act, busy }: { project: ProjectView; act: Ac
           <button disabled={busy}>Create branch</button>
         </form>
       )}
+
+      {role === "owner" && branches.length > 1 && <Merge project={project} act={act} busy={busy} onMerged={onMerged} />}
 
       {versions.length > 1 && (
         <form key={`compare-${versions.length}`} onSubmit={compare}>

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, type FormEvent } from "react";
-import { createProject, deleteProject, listProjects, renameProject, type ProjectSummary } from "../../core/projects";
+import { createProject, deleteProject, listProjects, renameProject, type ProjectSummary, type Role } from "../../core/projects";
 import { ApiError } from "../../core/simulate";
 import { SessionContext } from "../session";
 import { SignInHere } from "./Dialog";
@@ -7,7 +7,9 @@ import "./projects.css";
 
 export const failureOf = (e: unknown) => (e instanceof ApiError ? e.message : "The server could not be reached.");
 
-const day = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+export const day = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+export const roleName = (role: Role) => ({ owner: "its owner", editor: "an editor", viewer: "a viewer" })[role];
 
 const nameIn = (event: FormEvent<HTMLFormElement>) => {
   event.preventDefault();
@@ -44,6 +46,9 @@ export function ProjectsPage() {
       </>
     );
 
+  const own = projects?.filter((p) => p.role !== "editor" && p.role !== "viewer");
+  const shared = projects?.filter((p) => p.role === "editor" || p.role === "viewer") ?? [];
+
   return (
     <>
       <h1>My projects</h1>
@@ -56,9 +61,9 @@ export function ProjectsPage() {
       </form>
       {failure && <p className="error" role="alert">{failure}</p>}
       {!projects && !failure && <p>Loading…</p>}
-      {projects?.length === 0 && <p>You have no projects yet. Name one above, or save a board from the <a href="#/open">open lab</a>.</p>}
+      {own?.length === 0 && <p>You have no projects yet. Name one above, or save a board from the <a href="#/open">open lab</a>.</p>}
       <ul className="rows projects">
-        {projects?.map((p) => (
+        {own?.map((p) => (
           <li key={p.id}>
             {renaming === p.id ? (
               <form className="named" onSubmit={(e) => {
@@ -86,6 +91,20 @@ export function ProjectsPage() {
           </li>
         ))}
       </ul>
+      {shared.length > 0 && (
+        <>
+          <h2>Shared with me</h2>
+          <ul className="rows projects shared">
+            {shared.map((p) => (
+              <li key={p.id}>
+                <a href={`#/projects/${p.id}`}>
+                  <span className="what"><strong>{p.name}</strong><span>From {p.owner}. You are {roleName(p.role)}. Changed {day(p.updated_at)}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }

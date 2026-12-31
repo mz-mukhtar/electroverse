@@ -1,4 +1,4 @@
-"""The SQLite database in DATA_DIR: accounts, sessions and projects.
+"""The SQLite database in DATA_DIR: accounts, sessions, projects and their members.
 
 PRAGMA user_version counts the MIGRATIONS a database has had. A Phase 1 database
 says 0 but already holds the first one's tables, so that one only creates what
@@ -66,6 +66,41 @@ MIGRATIONS = [
             action TEXT NOT NULL,        -- check or run
             codes TEXT NOT NULL          -- error codes, with commas between
         )""",
+    ],
+    # 4: groups. A project's owner is projects.user_id and is not in members.
+    [
+        """CREATE TABLE members (
+            project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            role TEXT NOT NULL,          -- editor or viewer
+            branch_id INTEGER,           -- the one this member last opened; projects.branch_id is the owner's
+            joined_at INTEGER NOT NULL,
+            PRIMARY KEY (project_id, user_id)
+        )""",
+        "CREATE INDEX members_of_user ON members (user_id)",
+        """CREATE TABLE invites (
+            project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+            role TEXT NOT NULL,
+            token_hash TEXT NOT NULL UNIQUE,
+            expires_at INTEGER NOT NULL,
+            PRIMARY KEY (project_id, role)
+        )""",
+        """CREATE TABLE comments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            version_id INTEGER NOT NULL REFERENCES versions (id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            text TEXT NOT NULL,
+            created_at INTEGER NOT NULL
+        )""",
+        "CREATE INDEX comments_of_version ON comments (version_id)",
+        # Who saved it. Until now only the owner could.
+        "ALTER TABLE versions ADD COLUMN user_id INTEGER REFERENCES users (id) ON DELETE SET NULL",
+        "UPDATE versions SET user_id = (SELECT user_id FROM projects WHERE projects.id = versions.project_id)",
+        # The last board a branch had in common with main, for merging: the one it started from, or the one it had
+        # when it was last merged. Not known for main, nor for a branch made before this.
+        "ALTER TABLE branches ADD COLUMN base TEXT",
+        # The version saved by its last merge: versions of the branch older than it are in main.
+        "ALTER TABLE branches ADD COLUMN merged INTEGER",
     ],
 ]
 

@@ -5,7 +5,7 @@ import { SessionContext } from "../session";
 import "./projects.css";
 
 /** A box over the page, which stays as it is underneath. */
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ title, onClose, close = "Cancel", children }: { title: string; onClose: () => void; close?: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [opener] = useState(() => document.activeElement);
   // The box takes the keyboard when it opens, and hands it back when it closes.
@@ -34,7 +34,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       <div className="dialog" role="dialog" aria-modal="true" aria-label={title} ref={box}>
         <h2>{title}</h2>
         {children}
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{close}</button>
       </div>
     </div>
   );
