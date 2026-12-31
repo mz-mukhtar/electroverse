@@ -75,6 +75,7 @@ export function ExperimentView({ experiment, extra, build = true }: { experiment
   const [passed, setPassed] = useState<Record<string, boolean>>({});
   // Circuits that have been run, built or shown: only those show their expected readings.
   const [ran, setRan] = useState<Record<string, boolean>>({});
+  const [notes, setNotes] = useState("");
   const setup = experiment.setups[index];
   const key = `${experiment.id}/${setup.id}/${mode}`;
   const keep = useCallback((board?: Board) => { boards.current[key] = board; }, [key]);
@@ -96,6 +97,10 @@ export function ExperimentView({ experiment, extra, build = true }: { experiment
       extra={extra}
       onChangeIt={build && setup.circuit.parts.every(inOpenLab) ? openInLab : undefined}
       place={experiment.id}
+      paper={build ? {
+        title: experiment.title, circuit: experiment.setups.length > 1 ? setup.title : undefined, notes: { text: notes, onChange: setNotes },
+        expected: ran[key] ? <ExpectedTable setup={setup} /> : undefined,
+      } : undefined}
       expected={ran[key] ? <ExpectedTable setup={setup} />
         : <p>Expected readings appear {mode === "build" ? "when your circuit has passed the check and you have run it" : "after your first run"}.</p>}
     />

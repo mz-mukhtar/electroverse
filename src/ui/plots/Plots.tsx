@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { AcResult, Part, TranResult } from "../../core/circuit";
 import type { Setup } from "../../core/experiment";
 import { phasors, probesOf, samples, signalsOf, stats, type Signal } from "../../core/signals";
@@ -8,6 +8,10 @@ import { Chart } from "./Chart";
 interface Channels {
   parts: Part[];
   plot: Setup["plot"];
+  /** Told what is on screen, for the printed report. */
+  onShown?: (plot: NonNullable<Setup["plot"]>) => void;
+  /** On paper: as `plot` says, with nothing to press. */
+  still?: boolean;
 }
 
 function Picker({ label, value, signals, none, onChange }: {
@@ -34,12 +38,13 @@ function download(name: string, header: string[], columns: number[][]) {
 }
 
 /** Two channels against time, or one against the other (X-Y). */
-export function Oscilloscope({ result, parts, plot }: { result: TranResult } & Channels) {
+export function Oscilloscope({ result, parts, plot, onShown, still }: { result: TranResult } & Channels) {
   const signals = signalsOf(parts, result);
   const initial = (name?: string) => signals.find((s) => s.name === name)?.name;
   const [ch1, setCh1] = useState(initial(plot?.ch1) ?? signals[0]?.name ?? "");
   const [ch2, setCh2] = useState(initial(plot?.ch2) ?? "");
   const [xy, setXy] = useState(plot?.mode === "xy");
+  useEffect(() => onShown?.({ ch1, ch2: ch2 || undefined, mode: xy ? "xy" : "time" }), [ch1, ch2, xy, onShown]);
 
   const chosen = [ch1, ch2].flatMap((name) => signals.find((s) => s.name === name) ?? []);
   if (!chosen.length) return null;
@@ -50,14 +55,14 @@ export function Oscilloscope({ result, parts, plot }: { result: TranResult } & C
 
   return (
     <section className="scope" aria-label="Oscilloscope">
-      <div className="toolbar">
+      {!still && <div className="toolbar">
         <Picker label={xy ? "X (CH1)" : "CH1"} value={ch1} signals={signals} onChange={setCh1} />
         <Picker label={xy ? "Y (CH2)" : "CH2"} value={ch2} signals={signals} none onChange={setCh2} />
         <label><input type="checkbox" checked={xy} disabled={!second} onChange={(e) => setXy(e.target.checked)} /> X-Y</label>
         <button onClick={() => download("waveform.csv", ["time_s", ...traces.map((t) => t.name)], [result.x, ...traces.map((t) => t.y)])}>
           Download CSV
         </button>
-      </div>
+      </div>}
       {xy && second ? (
         <div className="xy">
           <Chart title={`${second.name} against ${first.name}`} path xUnit={first.unit} yUnit={second.unit}
@@ -90,11 +95,12 @@ export function Oscilloscope({ result, parts, plot }: { result: TranResult } & C
 }
 
 /** Gain and phase against frequency, relative to the swept source. */
-export function FrequencyResponse({ result, parts, plot, source }: { result: AcResult; source: string } & Channels) {
+export function FrequencyResponse({ result, parts, plot, source, onShown, still }: { result: AcResult; source: string } & Channels) {
   const signals = signalsOf(parts, result);
   const initial = (name?: string) => signals.find((s) => s.name === name)?.name;
   const [name, setName] = useState(initial(plot?.ch1) ?? signals[0]?.name ?? "");
   const signal = signals.find((s) => s.name === name) ?? signals[0];
+  useEffect(() => onShown?.({ ch1: name }), [name, onShown]);
   const driver = parts.find((p) => p.id === source);
   if (!signal || !driver) return null;
 
@@ -111,13 +117,13 @@ export function FrequencyResponse({ result, parts, plot, source }: { result: AcR
 
   return (
     <section className="scope" aria-label="Frequency response">
-      <div className="toolbar">
+      {!still && <div className="toolbar">
         <Picker label="Output" value={signal.name} signals={signals} onChange={setName} />
         <span>relative to V({source})</span>
         <button onClick={() => download("response.csv", ["frequency_Hz", "gain", "gain_dB", "phase_deg"], [result.x, gain, decibels, phase])}>
           Download CSV
         </button>
-      </div>
+      </div>}
       <Chart title={`Gain of ${signal.name} (${of})`} logX xUnit="Hz" yUnit={of} xLabel="frequency"
              series={[{ name: "gain", x: result.x, y: decibels }]}
              more={(i) => signal.unit === "V"

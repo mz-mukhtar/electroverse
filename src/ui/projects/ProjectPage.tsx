@@ -159,7 +159,8 @@ function Workspace({ project, onProject, onShared, onMerged }: {
       </header>
       {/* No editing while the board is about to be replaced. */}
       <main className="bench" inert={busy}>
-        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{ tabs }} place={`project-${project.id}`} />
+        <Bench setup={BLANK} mode="show" board={board} onBoard={onBoard} open={{ tabs }} place={`project-${project.id}`}
+               paper={{ title: project.name, docs: written }} />
       </main>
       {signingIn && (
         <Dialog title="Sign in again" onClose={() => setSigningIn(false)}>

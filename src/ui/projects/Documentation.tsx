@@ -26,7 +26,7 @@ export function ReadDocs({ docs, parts }: { docs: Docs; parts: PlacedPart[] }) {
       {written.map(({ field, label, text }) => (
         <section key={field}>
           <h3>{label}</h3>
-          <div className="preview-text"><Suspense fallback={<p>Loading…</p>}><Preview text={text} /></Suspense></div>
+          <div className="preview-text"><Suspense fallback={<p className="loading">Loading…</p>}><Preview text={text} /></Suspense></div>
         </section>
       ))}
     </div>

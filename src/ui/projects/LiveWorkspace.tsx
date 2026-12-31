@@ -163,7 +163,8 @@ export function LiveWorkspace({ project: given, unsent, onProject, onMerged }: {
         {state.status === "signed-out" && <button className="outline" onClick={() => setSigningIn(true)}>Sign in</button>}
       </header>
       <main className="bench" inert={busy}>
-        <Bench setup={BLANK} mode="show" board={board} open={{ tabs, locked, live, holders, onTab }} place={`project-${given.id}`} />
+        <Bench setup={BLANK} mode="show" board={board} open={{ tabs, locked, live, holders, onTab }} place={`project-${given.id}`}
+               paper={{ title: project.name, docs }} />
       </main>
       {signingIn && (
         <Dialog title="Sign in again" onClose={() => setSigningIn(false)}>

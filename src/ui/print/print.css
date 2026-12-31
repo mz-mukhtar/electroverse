@@ -1,0 +1,38 @@
+/* The report. On screen it is there but not seen, so that its fonts load. */
+.paper { position: absolute; top: 0; left: 0; width: 180mm; height: 0; overflow: hidden; visibility: hidden; }
+
+@page { size: A4; margin: 15mm; }
+
+@media print {
+  body.printing { background: #fff; }
+  body.printing > :not(.paper) { display: none !important; }
+  .paper { position: static; width: auto; height: auto; overflow: visible; visibility: visible; color: #000; font-size: 10.5pt; line-height: 1.4; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .paper h1 { margin: 0; font-size: 20pt; }
+  .paper h2 { margin: 6mm 0 2mm; font-size: 14pt; break-after: avoid; }
+  .paper h3 { margin: 4mm 0 1mm; font-size: 11.5pt; break-after: avoid; }
+  .paper .which { margin: 0; }
+  .paper .who { display: flex; justify-content: space-between; gap: 10mm; padding-bottom: 3mm; border-bottom: 1px solid #000; }
+  .paper .blank { display: inline-block; width: 70mm; border-bottom: 1px solid #000; }
+  .paper table { width: 100%; margin: 2mm 0 4mm; background: none; }
+  .paper th, .paper td { text-align: left; overflow-wrap: anywhere; }
+  .paper tr, .paper figure, .paper .whole { break-inside: avoid; }
+  .paper .chart .at { display: none; }
+  .paper .chart svg { width: 100%; max-width: 150mm; }
+  .paper .preview-text { overflow-wrap: anywhere; }
+  .paper .preview-text pre { white-space: pre-wrap; }
+  .paper .small { margin-top: 8mm; font-size: 8.5pt; }
+}
+
+/* The drawing keeps its shape and stays within the page, however large the circuit. */
+.circuit-figure { display: block; max-width: 100%; max-height: 150mm; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; }
+.circuit-figure text { fill: currentColor; stroke: none; font-size: 11px; }
+.circuit-figure .symbol text { text-anchor: middle; font-size: 16px; }
+.circuit-figure .chip text { font-size: 9px; }
+.circuit-figure .sign { stroke-width: 1.5; }
+.circuit-figure .solid, .circuit-figure .end { fill: currentColor; }
+.circuit-figure .end { stroke: none; }
+.circuit-figure .lead { stroke: var(--lead); }
+
+.notes { display: flex; flex-direction: column; gap: 0.3rem; margin: 1rem 0 0.6rem; font-weight: 600; }
+.notes textarea { font: inherit; font-weight: 400; box-sizing: border-box; width: 100%; }
+.print { margin-top: 0.75rem; }

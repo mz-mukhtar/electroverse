@@ -18,7 +18,7 @@ export const HoldersContext = createContext<Map<string, Holder[]> | undefined>(u
 export const ResultContext = createContext<SimulationResult | undefined>(undefined);
 
 // Clockwise order, so rotating by 90 degrees moves one step along.
-const SIDES = [Position.Left, Position.Top, Position.Right, Position.Bottom];
+export const SIDES = [Position.Left, Position.Top, Position.Right, Position.Bottom];
 const [LEFT, TOP, RIGHT, BOTTOM] = [0, 1, 2, 3];
 
 /** The side of a part's square box. */
@@ -84,7 +84,7 @@ function Mark({ x, y, turn, children }: { x: number; y: number; turn: number; ch
   );
 }
 
-function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: number }) {
+export function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn: number }) {
   if (type === "diode" || type === "zener")
     return (
       <>

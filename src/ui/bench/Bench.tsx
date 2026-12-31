@@ -3,7 +3,7 @@ import {
   useEdgesState, useNodesInitialized, useNodesState, useReactFlow, type Connection, type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { reading, toCircuit } from "../../core/bench";
 import type { Drawing } from "../../core/board";
 import { checkCircuit, type Report } from "../../core/check";
@@ -23,6 +23,7 @@ import { HelpLink } from "../help/Help";
 import { AttemptContext, ExplainContext } from "../session";
 import { Steps } from "../experiment/Steps";
 import { minZoom } from "../phone";
+import { PrintButton, type Paper } from "../print/PrintReport";
 import { boardOf, drawingOf, leads, patchBoard, startEdges, startNodes } from "./flow";
 import "./bench.css";
 import { HoldersContext, PartIcon, PartNode, ResultContext, type Holder, sizeOf, type PartNodeType } from "./PartNode";
@@ -100,6 +101,8 @@ export interface BenchProps {
   /** A further view beside the circuit, such as the converter's counter. */
   extra?: View;
   open?: OpenBench;
+  /** Offers the report to print, with what this page adds to it. */
+  paper?: Paper;
   /** What the attempt log calls this: the experiment, "open" or the project. */
   place?: string;
 }
@@ -116,7 +119,7 @@ function areaOf(setup: Setup) {
 }
 
 function Workbench({
-  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, guide, extra, open, place, onChangeIt, onReset,
+  setup, mode, onMode, board, onBoard, passed, onPassed, circuits, circuit = 0, onCircuit, onRan, expected, note, guide, extra, open, place, paper, onChangeIt, onReset,
 }: BenchProps & { onReset: () => void }) {
   const building = mode === "build";
   const locked = !!open?.locked;
@@ -157,6 +160,10 @@ function Workbench({
 
   // The circuit of the result on screen; only that one can be explained.
   const [solved, setSolved] = useState<Circuit>();
+
+  /** The channels that the plots show, for the printed report. */
+  const onScreen = useRef<Setup["plot"]>(undefined);
+  const shows = useCallback((plot: Setup["plot"]) => { onScreen.current = plot; }, []);
 
   const live = open?.live;
   const now = () => live?.state;
@@ -537,6 +544,20 @@ function Workbench({
       {result && result.type !== "op" && <p><small>The plots are over the circuit: use the Circuit and Plots switch.</small></p>}
       {others.length > 0 && <ul>{others.map(([id, shown]) => <li key={id}><strong>{id}</strong>: {shown}</li>)}</ul>}
       {expected}
+      {paper && (
+        <>
+          {paper.notes && (
+            <label className="notes">
+              Notes for your report
+              <textarea rows={4} maxLength={5000} value={paper.notes.text} onChange={(e) => paper.notes!.onChange(e.target.value)} />
+              <small>They are printed with it, and not saved anywhere.</small>
+            </label>
+          )}
+          <PrintButton paper={paper} disabled={running} take={() => ({
+            nodes, edges, circuit: toCircuit(parts, edges, analysis), solved, result, old, failure: error?.message, plot: onScreen.current ?? setup.plot,
+          })} />
+        </>
+      )}
     </>
   );
 
@@ -580,9 +601,9 @@ function Workbench({
   const plots = result && result.type !== "op" && (
     <>
       {old && <p className="old">Old: the board has changed since this was simulated.</p>}
-      {result.type === "tran" && <Oscilloscope result={result} parts={read.parts} plot={setup.plot} />}
+      {result.type === "tran" && <Oscilloscope result={result} parts={read.parts} plot={setup.plot} onShown={shows} />}
       {result.type === "ac" && read.analysis.type === "ac" && (
-        <FrequencyResponse result={result} parts={read.parts} plot={setup.plot} source={read.analysis.source} />
+        <FrequencyResponse result={result} parts={read.parts} plot={setup.plot} source={read.analysis.source} onShown={shows} />
       )}
     </>
   );
