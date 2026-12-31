@@ -1,7 +1,10 @@
 // The project requests. See api/projects.py.
 
 import type { Drawing, ProjectBoard } from "./board";
+import type { Part } from "./circuit";
+import { PARTS } from "./parts";
 import { ApiError } from "./simulate";
+import { format } from "./units";
 
 export interface ProjectSummary {
   id: number;
@@ -26,14 +29,27 @@ export interface ProjectView {
   versions: VersionSummary[];
 }
 
+/** A value under its smallest, in plain words. */
+function tooSmall(part: Part, key: string, msg: string): string | undefined {
+  const field = PARTS[part.type].fields.find((f) => f.key === key);
+  const least = Number(/^Input should be greater than or equal to (\S+)$/.exec(msg)?.[1]);
+  if (!field || Number.isNaN(least)) return undefined;
+  const { label, unit } = field;
+  // format() reads anything under a picounit as zero, and a capacitor may be as small as 1 fF.
+  const shown = unit === "%" ? `${least} %`
+    : least && Math.abs(least) < 1e-12 ? `${least * 1e15} f${unit}` : format(least, unit);
+  return `${part.id}: the ${label} must be at least ${shown}`;
+}
+
 /** Names the part a refused value belongs to. */
 function said(detail: unknown, board?: Drawing): string | undefined {
   if (!Array.isArray(detail)) return typeof detail === "string" ? detail : undefined;
   return detail.map(({ loc, msg }: { loc: unknown[]; msg: string }) => {
     const at = loc.indexOf("parts");
-    const part = at >= 0 ? board?.parts[loc[at + 1] as number]?.part.id : undefined;
-    const field = part ? String(loc.at(-1)) : loc.includes("docs") ? String(loc.at(-1)) : undefined;
-    return [part, field].filter(Boolean).join(" ") + (part || field ? ": " : "") + msg;
+    const part = at >= 0 ? board?.parts[loc[at + 1] as number]?.part : undefined;
+    const field = part || loc.includes("docs") ? String(loc.at(-1)) : undefined;
+    return (part && tooSmall(part, field!, msg))
+      ?? [part?.id, field].filter(Boolean).join(" ") + (part || field ? ": " : "") + msg;
   }).join("; ");
 }
 

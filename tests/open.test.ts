@@ -1,10 +1,11 @@
 // The open lab's logic: undo and redo, saved boards, autosave and comparing.
 import { describe, expect, it, vi } from "vitest";
 import { autosaver, type SaveState } from "../src/core/autosave";
-import { canonical, circuitOf, emptyDrawing, same, type Drawing } from "../src/core/board";
+import { canonical, circuitOf, emptyDrawing, noDocs, same, type Drawing } from "../src/core/board";
 import type { Circuit, SimulationResult } from "../src/core/circuit";
 import { compareBoards, compareReadings } from "../src/core/compare";
 import { begin, record, redo, seal, typingIn, undo } from "../src/core/history";
+import { saveDraft } from "../src/core/projects";
 import { ApiError } from "../src/core/simulate";
 import { boardOf, drawingOf } from "../src/ui/bench/flow";
 import { partsList } from "../src/ui/projects/Documentation";
@@ -195,6 +196,30 @@ describe("autosave", () => {
     expect(save).toHaveBeenCalledTimes(3);
     expect(saver.unsaved).toBe(true);
   }));
+});
+
+describe("a value the server refuses as too small", () => {
+  async function refused(part: object, type: string, key: string, least: string) {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({
+      detail: [{ loc: ["body", "board", "parts", 0, "part", type, key], msg: `Input should be greater than or equal to ${least}` }],
+    }), { status: 422 }));
+    try {
+      await saveDraft(1, 1, 1, { parts: [{ part: part as never, x: 0, y: 0, rotate: 0 }], wires: [], analysis: { type: "op" }, docs: noDocs });
+    } catch (e) {
+      return (e as Error).message;
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+
+  it.each([
+    [{ id: "R1", type: "resistor", value: 0 }, "value", "0.001", "R1: the resistance must be at least 1 mΩ"],
+    [{ id: "C2", type: "capacitor", value: 0 }, "value", "1e-15", "C2: the capacitance must be at least 1 fF"],
+    [{ id: "L1", type: "inductor", value: 0 }, "value", "1e-12", "L1: the inductance must be at least 1 pH"],
+    [{ id: "VSQ1", type: "square", value: 1, frequency: 1, duty: 0 }, "duty", "1", "VSQ1: the duty cycle must be at least 1 %"],
+  ])("is said in plain words: %o", async (part, key, least, words) => {
+    expect(await refused(part, part.type, key, least)).toBe(words);
+  });
 });
 
 describe("compare", () => {
