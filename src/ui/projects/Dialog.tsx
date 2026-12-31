@@ -11,7 +11,23 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
   // The box takes the keyboard when it opens, and hands it back when it closes.
   useEffect(() => {
     box.current?.querySelector<HTMLElement>("input, button")?.focus();
-    return () => (opener as HTMLElement | null)?.focus?.();
+    // Tab goes round what is in the box, and never to the page behind it. Every
+    // press is handled here, so that Safari, which skips buttons, cannot slip out.
+    const keep = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !box.current) return;
+      const inside = [...box.current.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea")]
+        .filter((el) => !el.matches(":disabled") && !el.hidden);
+      if (!inside.length) return;
+      e.preventDefault();
+      const at = inside.indexOf(document.activeElement as HTMLElement);
+      const next = at < 0 ? (e.shiftKey ? inside.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + inside.length) % inside.length;
+      inside[next].focus();
+    };
+    window.addEventListener("keydown", keep);
+    return () => {
+      window.removeEventListener("keydown", keep);
+      (opener as HTMLElement | null)?.focus?.();
+    };
   }, []);
   return (
     <div className="veil" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>

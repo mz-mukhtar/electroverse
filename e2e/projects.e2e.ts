@@ -88,6 +88,22 @@ test("C: a value the server refuses is said in plain words", async ({ page, acco
   await expect(saveState(page)).toHaveText("Saved");
 });
 
+test("C: a value too large, or a setting the server cannot keep, is said plainly", async ({ page, account, watch }) => {
+  expect(account).toBeTruthy();
+  watch.refused(422, "/branches/");
+  const { id } = await createProject(page, "Large", divider());
+  await openProject(page, id);
+  await setValue(page, "R1", "resistance", "1e13");
+  await expect(saveState(page)).toHaveText("Not saved: R1: the resistance should be at most 1000 GΩ");
+  await setValue(page, "R1", "resistance", "1000");
+  await expect(saveState(page)).toHaveText("Saved");
+  await page.getByLabel("analysis").selectOption("ac");
+  await page.getByLabel("points", { exact: true }).fill("1e21");
+  await expect(saveState(page)).toHaveText("Not saved: The number of points is too large");
+  await page.getByLabel("points", { exact: true }).fill("11");
+  await expect(saveState(page)).toHaveText("Saved");
+});
+
 test("C: keeps a change made just before leaving for another page", async ({ page, account }) => {
   expect(account).toBeTruthy();
   const { id } = await createProject(page, "Leaving", divider());

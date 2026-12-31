@@ -1,8 +1,6 @@
 // The project requests. See api/projects.py.
 
 import type { Drawing, ProjectBoard } from "./board";
-import type { Part } from "./circuit";
-import { PARTS } from "./parts";
 import { ApiError } from "./simulate";
 import { format } from "./units";
 
@@ -29,27 +27,53 @@ export interface ProjectView {
   versions: VersionSummary[];
 }
 
-/** A value under its smallest, in plain words. */
-function tooSmall(part: Part, key: string, msg: string): string | undefined {
-  const field = PARTS[part.type].fields.find((f) => f.key === key);
-  const least = Number(/^Input should be greater than or equal to (\S+)$/.exec(msg)?.[1]);
-  if (!field || Number.isNaN(least)) return undefined;
-  const { label, unit } = field;
-  // format() reads anything under a picounit as zero, and a capacitor may be as small as 1 fF.
-  const shown = unit === "%" ? `${least} %`
-    : least && Math.abs(least) < 1e-12 ? `${least * 1e15} f${unit}` : format(least, unit);
-  return `${part.id}: the ${label} should be at least ${shown}`;
+type Numbers = Record<string, [name: string, unit: string]>;
+const PERIODIC: Numbers = { value: ["amplitude", "V"], frequency: ["frequency", "Hz"], offset: ["offset", "V"] };
+// What each number is called and measured in, by part type or analysis type.
+// Mirrors api/wording.py, so that saving and running say the same.
+const NUMBERS: Record<string, Numbers> = {
+  resistor: { value: ["resistance", "Ω"] },
+  capacitor: { value: ["capacitance", "F"] },
+  inductor: { value: ["inductance", "H"] },
+  vsource: { value: ["voltage", "V"] },
+  step: { value: ["final voltage", "V"], initial: ["initial voltage", "V"], delay: ["delay", "s"] },
+  sine: PERIODIC,
+  square: { ...PERIODIC, duty: ["duty cycle", "%"] },
+  triangle: PERIODIC,
+  tran: { stop: ["stop time", "s"], step: ["time step", "s"], start: ["start of the recording", "s"] },
+  ac: { start: ["start frequency", "Hz"], stop: ["stop frequency", "Hz"], points: ["number of points", ""] },
+};
+
+// format() reads anything under a picounit as zero, and a capacitor may be as small as 1 fF.
+const amount = (value: number, unit: string) =>
+  unit === "%" ? `${value} %` : value && Math.abs(value) < 1e-12 ? `${value * 1e15} f${unit}` : format(value, unit);
+
+/** A refused part value or analysis setting in plain words, or undefined for any other refusal. */
+function plainly(loc: unknown[], msg: string, board?: Drawing): string | undefined {
+  const at = loc.indexOf("parts");
+  const part = at >= 0 ? board?.parts[loc[at + 1] as number]?.part : undefined;
+  const type = part ? part.type : loc.includes("analysis") ? String(loc.at(-2)) : "";
+  const number = NUMBERS[type]?.[String(loc.at(-1))];
+  if (!number) return undefined;
+  const [name, unit] = number;
+  const subject = part ? `${part.id}: the ${name}` : `The ${name}`;
+  const bound = /^Input should be (greater|less) than or equal to (\S+)$/.exec(msg);
+  if (bound) return `${subject} should be ${bound[1] === "greater" ? "at least" : "at most"} ${amount(Number(bound[2]), unit)}`;
+  if (msg !== "Input should be a valid integer") return undefined;
+  const points = board?.analysis.type === "ac" ? board.analysis.points : 0;
+  return Math.abs(points) > 1e9 ? `${subject} is too large` : `${subject} should be a whole number`;
 }
 
 /** Names the part a refused value belongs to. */
 function said(detail: unknown, board?: Drawing): string | undefined {
   if (!Array.isArray(detail)) return typeof detail === "string" ? detail : undefined;
   return detail.map(({ loc, msg }: { loc: unknown[]; msg: string }) => {
+    const plain = plainly(loc, msg, board);
+    if (plain) return plain;
     const at = loc.indexOf("parts");
     const part = at >= 0 ? board?.parts[loc[at + 1] as number]?.part : undefined;
     const field = part || loc.includes("docs") ? String(loc.at(-1)) : undefined;
-    return (part && tooSmall(part, field!, msg))
-      ?? [part?.id, field].filter(Boolean).join(" ") + (part || field ? ": " : "") + msg;
+    return [part?.id, field].filter(Boolean).join(" ") + (part || field ? ": " : "") + msg;
   }).join("; ");
 }
 

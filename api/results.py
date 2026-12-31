@@ -40,7 +40,7 @@ def results(circuit: Circuit, nodes: dict, elements: dict[str, str], vectors: di
                 currents[f"{part.id}.{terminal}"] = [sign * v for v in vectors[vector]]
         x = [] if analysis == "op" else vectors["time" if analysis == "tran" else "frequency"]
     except KeyError as error:
-        raise SimulationError("Unexpected ngspice output") from error
+        raise SimulationError("Unexpected output from the simulator") from error
 
     pins = {f"{part}.{t}": node for (part, t), node in nodes.items()}
     if analysis == "op":

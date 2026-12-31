@@ -28,7 +28,16 @@ test("G: the labs list these experiments and no others", async ({ page }) => {
   }
 });
 
-async function runEveryCircuit(page: Page) {
+/** The parts that do not lie wholly on the board as it is shown. */
+const offBoard = (page: Page) => page.evaluate(() => {
+  const board = document.querySelector(".react-flow__pane")!.getBoundingClientRect();
+  return [...document.querySelectorAll(".react-flow__node")].filter((n) => {
+    const b = n.getBoundingClientRect();
+    return b.left < board.left - 1 || b.right > board.right + 1 || b.top < board.top - 1 || b.bottom > board.bottom + 1;
+  }).map((n) => n.getAttribute("data-id"));
+});
+
+async function runEveryCircuit(page: Page, phone: boolean) {
   await button(page, "Show circuit").click();
   const chooser = page.locator("select.circuits");
   const count = await chooser.locator("option").count();
@@ -38,6 +47,7 @@ async function runEveryCircuit(page: Page) {
     await button(page, "Show circuit").click();
     await expect(page.locator(".react-flow__node").first()).toBeVisible();
     const title = await chooser.locator("option").nth(i).innerText();
+    if (phone) await expect.poll(() => offBoard(page), { message: `${title}: parts off the board` }).toEqual([]);
     const reply = await run(page);
     expect(reply.status(), `${title}: ${await reply.text().then((t) => t.slice(0, 200))}`).toBe(200);
     const result = await reply.json();
@@ -54,17 +64,18 @@ async function runEveryCircuit(page: Page) {
 
 for (const list of Object.values(EXPERIMENTS))
   for (const [path, kind] of list)
-    test(`G: ${path} works`, async ({ page }) => {
+    test(`G: ${path} works`, async ({ page, phone }) => {
       test.setTimeout(180_000);
       await page.goto(`/#/labs/${path}`);
       await expect(page.locator("main.read h2").first()).toBeVisible(); // the manual
       await page.locator(".switch a", { hasText: "Experiment" }).click();
 
       if (kind === "bench") {
-        await runEveryCircuit(page);
+        await runEveryCircuit(page, phone);
         if (path === "digital/V-3") {
           await button(page, "Counter").click();
           await expect(page.getByRole("status").filter({ hasText: "Code" })).toContainText(/output -?[\d.]+ ?[mµ]?V/);
+          await expect(page.getByRole("status").filter({ hasText: "Code" })).toContainText("voltage by the simulator");
         }
       } else if (kind === "logic") {
         const chooser = page.locator("select.circuits");

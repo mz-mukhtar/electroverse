@@ -47,7 +47,7 @@ def parse_raw(text: str) -> dict[str, list]:
     tokens = " ".join(lines[data:]).split()
     width = len(names) + 1  # each point starts with its index
     if not tokens or len(tokens) % width:
-        raise SimulationError("Unexpected ngspice output")
+        raise SimulationError("Unexpected output from the simulator")
 
     def value(token: str):
         if "," in token:
@@ -82,7 +82,7 @@ def _run(netlist: str) -> dict[str, list]:
             raise SimulationTimeout("Simulation took too long") from error
         raw = Path(folder, "out.raw")
         if done.returncode != 0 or not raw.exists():
-            raise SimulationError("ngspice could not solve this circuit")
+            raise SimulationError("The simulator could not solve this circuit")
         if raw.stat().st_size > MAX_RAW_BYTES:
             raise SimulationError("The result is too large; use fewer points", "too-large")
         return parse_raw(raw.read_text())

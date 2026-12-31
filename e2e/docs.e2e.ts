@@ -57,6 +57,34 @@ test("E: HTML and script links do nothing", async ({ page, account }) => {
   expect(asked).toEqual([]);
 });
 
+test("E: an ordinary link opens in a new tab, and the project stays", async ({ page, account }) => {
+  expect(account).toBeTruthy();
+  await open(page);
+  await box(page, "Theory").fill("[about](/#/about) and [elsewhere](https://example.org/) and [bad](javascript:alert(1))");
+  await button(page, "Preview").click();
+  const docs = page.locator(".docs");
+  for (const name of ["about", "elsewhere"]) {
+    const link = docs.getByRole("link", { name });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  const here = page.url();
+  const opened = page.context().waitForEvent("page");
+  await docs.getByRole("link", { name: "about" }).click();
+  const other = await opened;
+  await expect(other.getByRole("heading", { level: 1 })).toHaveText("About ElectroVerse");
+  expect(await other.evaluate(() => window.opener)).toBeNull();
+  await other.close();
+  expect(page.url()).toBe(here);
+
+  // The unsafe one opens nothing, by either button.
+  const tabs = page.context().pages().length;
+  for (const mouse of ["left", "middle"] as const) await docs.getByText("bad", { exact: true }).click({ button: mouse });
+  await page.waitForTimeout(700);
+  expect(page.context().pages()).toHaveLength(tabs);
+  expect(page.url()).toBe(here);
+});
+
 test("E: is saved with versions and comes back with them", async ({ page, account }) => {
   expect(account).toBeTruthy();
   const id = await open(page);

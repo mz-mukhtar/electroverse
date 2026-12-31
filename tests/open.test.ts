@@ -222,6 +222,40 @@ describe("a value the server refuses as too small", () => {
   });
 });
 
+describe("other values the server refuses on saving", () => {
+  async function refused(loc: (string | number)[], msg: string, parts: object[] = [], analysis: object = { type: "op" }) {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ detail: [{ loc: ["body", "board", ...loc], msg }] }), { status: 422 }));
+    try {
+      const board = { parts: parts.map((part) => ({ part, x: 0, y: 0, rotate: 0 })), wires: [], analysis, docs: noDocs };
+      await saveDraft(1, 1, 1, board as never);
+    } catch (e) {
+      return (e as Error).message;
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+  const above = (most: string) => `Input should be less than or equal to ${most}`;
+
+  it.each([
+    [{ id: "R1", type: "resistor" }, "value", above("1000000000000"), "R1: the resistance should be at most 1000 GΩ"],
+    [{ id: "C1", type: "capacitor" }, "value", above("10"), "C1: the capacitance should be at most 10 F"],
+    [{ id: "VST1", type: "step" }, "value", above("1000000"), "VST1: the final voltage should be at most 1 MV"],
+    [{ id: "VSQ1", type: "square" }, "duty", above("99"), "VSQ1: the duty cycle should be at most 99 %"],
+    [{ id: "VS1", type: "sine" }, "offset", "Input should be greater than or equal to -1000000", "VS1: the offset should be at least -1 MV"],
+  ])("says a value that is too large plainly: %o", async (part, key, msg, words) => {
+    expect(await refused(["parts", 0, "part", part.type, key], msg, [part])).toBe(words);
+  });
+
+  it("says the same of analysis settings", async () => {
+    const ac = (points: number) => ({ type: "ac", source: "", start: 1, stop: 10, points });
+    const whole = "Input should be a valid integer";
+    expect(await refused(["analysis", "ac", "points"], whole, [], ac(1e21))).toBe("The number of points is too large");
+    expect(await refused(["analysis", "ac", "points"], whole, [], ac(2.5))).toBe("The number of points should be a whole number");
+    expect(await refused(["analysis", "tran", "stop"], above("100000"))).toBe("The stop time should be at most 100 ks");
+    expect(await refused(["analysis", "ac", "start"], "Input should be greater than or equal to 0.001")).toBe("The start frequency should be at least 1 mHz");
+  });
+});
+
 describe("compare", () => {
   const after: Drawing = {
     parts: [

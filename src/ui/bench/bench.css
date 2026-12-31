@@ -45,6 +45,13 @@
 .editor input:not([type="checkbox"]) { width: 6rem; }
 .editor button:not(.react-flow__controls-button) { min-height: 2.25rem; padding: 0.25rem 0.75rem; }
 .editor small { flex-basis: 100%; }
+/* Only a phone folds the box away: elsewhere it covers little of the board. The query is PHONE in phone.ts. */
+.editor button.fold:not(.react-flow__controls-button) { display: none; }
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  .editor button.fold:not(.react-flow__controls-button) { display: inline-block; margin-left: auto; }
+  .editor.folded { padding: 0.25rem; }
+  .editor.folded > :not(.fold) { display: none; }
+}
 .prediction { display: flex; flex-direction: column; gap: 0.4rem; font-weight: 600; }
 .prediction input { font-size: 1.125rem; padding: 0.6rem; }
 .meters { margin: 0.9rem 0; border-top: 2px solid var(--ink); }

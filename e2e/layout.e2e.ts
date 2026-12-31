@@ -1,6 +1,6 @@
 // J: every route at both sizes, and the keyboard alone.
 import { readFileSync } from "node:fs";
-import { boardOf, createProject, divider, link, part, run } from "./support/bench";
+import { boardOf, button, createProject, divider, link, palette, part, run } from "./support/bench";
 import { ROOT } from "./support/stack";
 import { expect, newAccount, signUp, test } from "./support/test";
 import type { Page } from "@playwright/test";
@@ -173,5 +173,70 @@ test("J: the open lab's buttons stay on screen at laptop widths, with plots show
     // Now there is a Circuit and Plots switch in the toolbar too.
     await expect(page.locator(".toolbar .switch")).toBeVisible();
     expect(await faults(page), `${width}px`).toEqual([]);
+  }
+});
+
+// The widest circuit, and a lamp wiring board with its solution drawn on it.
+for (const [what, path, pick] of [
+  ["the widest circuit", "lab2/lab2-3", "regulation"], ["a wiring board", "wiring/wiring-13", ""],
+]) {
+  test(`J: on a phone ${what} fits the board`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`/#/labs/${path}/experiment`);
+    if (pick) {
+      await page.locator("select.circuits").selectOption({ index: 7 });
+      await button(page, "Show circuit").click();
+    }
+    await expect(page.locator(".react-flow__node").first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+      const board = document.querySelector(".react-flow__pane")!.getBoundingClientRect();
+      return [...document.querySelectorAll(".react-flow__node")].filter((n) => {
+        const b = n.getBoundingClientRect();
+        return b.left < board.left - 1 || b.right > board.right + 1 || b.top < board.top - 1 || b.bottom > board.bottom + 1;
+      }).length;
+    })).toBe(0);
+  });
+}
+
+test("J: on a phone the box of a part's settings folds away, and elsewhere it has no need to", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/#/open");
+  await palette(page, "Resistor");
+  const box = page.locator(".editor");
+  const covers = async () => {
+    const { width, height } = (await box.boundingBox())!;
+    return width * height;
+  };
+  const open = await covers();
+  await box.getByRole("button", { name: "Hide" }).click();
+  await expect(box.getByRole("textbox")).toBeHidden();
+  await expect(box.getByRole("button", { name: "Delete" })).toBeHidden();
+  expect(await covers()).toBeLessThan(open / 4);
+  // It stays folded for the next part, and opens again when asked.
+  await palette(page, "Capacitor");
+  await expect(box.getByRole("textbox")).toBeHidden();
+  await box.getByRole("button", { name: "C1 settings" }).click();
+  await expect(box.getByLabel("C1 capacitance (F)")).toBeVisible();
+
+  await page.setViewportSize({ width: 1366, height: 700 });
+  await expect(box.locator("button.fold")).toBeHidden();
+  await expect(box.getByRole("textbox")).toBeVisible();
+});
+
+test("J: Tab stays in the box that is open over the page", async ({ page, browserName }) => {
+  await page.goto("/#/open");
+  await button(page, "Save as project").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Email")).toBeFocused();
+  const inside = () => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'));
+  for (const key of ["Tab", "Shift+Tab"]) {
+    const reached = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press(key);
+      expect(await inside(), `${browserName}: ${key} left the box`).toBe(true);
+      reached.add(await page.evaluate(() => document.activeElement!.outerHTML.slice(0, 80)));
+    }
+    // Every control in it: two fields and three buttons.
+    expect(reached.size, key).toBe(5);
   }
 });

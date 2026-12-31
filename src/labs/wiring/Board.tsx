@@ -4,6 +4,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Fit } from "../../ui/bench/CircuitDrawing";
+import { minZoom } from "../../ui/phone";
 import { createContext, useContext, useMemo, useState } from "react";
 import { Layout, SidePanel } from "../../ui/experiment/Layout";
 import { Steps } from "../../ui/experiment/Steps";
@@ -157,6 +158,7 @@ function Workbench({ task }: { task: WiringTask }) {
             snapToGrid
             snapGrid={[10, 10]}
             fitView
+            minZoom={minZoom()}
             fitViewOptions={{ maxZoom: 1.1, padding: "48px" }}
           >
             <Controls showInteractive={false} position="top-right" />

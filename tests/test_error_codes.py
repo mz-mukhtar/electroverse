@@ -2,12 +2,13 @@
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from api import main, netlist
+from api import main, netlist, spice
 from api.codes import CODES
 from api.main import app
 from api.spice import SimulationError, SimulationTimeout, SimulatorBusy
@@ -124,6 +125,20 @@ def test_a_failed_run_has_a_code(monkeypatch, error, status, code):
     monkeypatch.setattr(main, "run", run)
     response = client.post("/api/simulate", json=circuit())
     assert (response.status_code, response.json()) == (status, {"detail": str(error), "code": code})
+
+
+def test_no_message_names_the_simulator_program(monkeypatch):
+    def fails(*_, **__):
+        return subprocess.CompletedProcess([], 1, b"", b"Error: raw ngspice text")
+
+    monkeypatch.setattr(spice.subprocess, "run", fails)
+    response = client.post("/api/simulate", json=circuit())
+    assert response.json() == {"detail": "The simulator could not solve this circuit", "code": "cannot-solve"}
+
+    with pytest.raises(SimulationError, match="^Unexpected output from the simulator$"):
+        spice.parse_raw("Variables:\n\t0 v(n1) voltage\nValues:\n")
+    monkeypatch.setattr(main, "run", lambda _: {})
+    assert client.post("/api/simulate", json=circuit()).json()["detail"] == "Unexpected output from the simulator"
 
 
 def test_every_code_the_server_gives_is_in_the_list():

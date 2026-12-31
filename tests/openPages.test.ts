@@ -284,12 +284,44 @@ describe("a project", () => {
   });
 });
 
+describe("the box over the page", () => {
+  it("keeps the Tab key, both ways round", async () => {
+    await mount(createElement(OpenLab), null);
+    await press("Save as project");
+    const dialog = page.querySelector('[role="dialog"]')!;
+    const tab = (shiftKey = false) => act(async () => void document.activeElement!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true })));
+    const first = document.activeElement;
+    expect(dialog.contains(first)).toBe(true);
+    await tab(true); // back from the first is the last
+    expect(document.activeElement!.textContent).toBe("Cancel");
+    await tab();
+    expect(document.activeElement).toBe(first);
+    // Even from outside it, after a click on the page behind, say.
+    (document.activeElement as HTMLElement).blur();
+    await tab();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+});
+
 describe("documentation", () => {
   it("draws Markdown and leaves raw HTML out", async () => {
     await mount(createElement(Preview, { text: '# Aim\n\n**bold** <img src=x onerror=alert(1)> <script>x()</script>\n\n[go](javascript:alert(1))' }));
     expect(page.querySelector("strong")!.textContent).toBe("bold");
     expect(page.querySelector("img, script")).toBeNull();
     expect(page.querySelector("a")!.getAttribute("href")).toBe("");
+  });
+
+  it("opens ordinary links in a tab of their own, and leaves unsafe ones dead", async () => {
+    await mount(createElement(Preview, { text: "[site](https://example.org/a) [bad](javascript:alert(1))" }));
+    const [site, bad] = page.querySelectorAll("a");
+    expect([site.target, site.rel, site.getAttribute("href")]).toEqual(["_blank", "noopener noreferrer", "https://example.org/a"]);
+    expect([bad.getAttribute("href"), bad.target]).toEqual(["", ""]);
+    for (const type of ["click", "auxclick"]) {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: type === "auxclick" ? 1 : 0 });
+      bad.dispatchEvent(event);
+      expect(event.defaultPrevented, type).toBe(true);
+    }
   });
 
   it("limits each field to 5000 characters", async () => {

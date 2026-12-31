@@ -10,7 +10,7 @@ import type { Page } from "@playwright/test";
 interface Entry { code: string; title: string }
 const ERRORS: Entry[] = JSON.parse(readFileSync(`${ROOT}/src/core/errors.json`, "utf8"));
 /** Words no student should meet. */
-const JARGON = /pydantic|Input should|String should|regex|pattern|Traceback|ngspice -|vector|netlist|undefined|\[object|Value error|NaN/i;
+const JARGON = /pydantic|Input should|String should|regex|pattern|Traceback|ngspice|vector|netlist|undefined|\[object|Value error|NaN/i;
 
 /** The message says it plainly, and its link opens the page for this code. */
 async function checkHelp(page: Page, within: ReturnType<Page["locator"]>, code: string) {

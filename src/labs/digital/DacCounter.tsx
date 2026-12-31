@@ -49,7 +49,7 @@ export function DacCounter({ ladders }: { ladders: Setup[] }) {
       <Drawing setup={COUNTER} onChange={(outputs) => setCode(outputs.count)} />
       <p role="status">
         Code <strong>{code}</strong>: output <strong>{volts === undefined ? "…" : format(volts, "V")}</strong>{" "}
-        <small>(counter by DigitalJS, voltage by ngspice)</small>
+        <small>(counter by DigitalJS, voltage by the simulator)</small>
       </p>
       {error && <p className="error" role="alert">{error}</p>}
       {Object.keys(seen).length > 1 && (

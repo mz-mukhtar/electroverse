@@ -21,6 +21,7 @@ import { Explain } from "./Explain";
 import { HelpLink } from "../help/Help";
 import { AttemptContext, ExplainContext } from "../session";
 import { Steps } from "../experiment/Steps";
+import { minZoom } from "../phone";
 import { boardOf, drawingOf, leads, startEdges, startNodes } from "./flow";
 import "./bench.css";
 import { PartIcon, PartNode, ResultContext, sizeOf, type PartNodeType } from "./PartNode";
@@ -109,6 +110,8 @@ function Workbench({
   const log = useContext(AttemptContext);
   const [tab, setTab] = useState(open ? "readings" : "steps");
   const [view, setView] = useState("circuit");
+  /** On a phone, the box of the selected part's settings may be folded out of the way. */
+  const [folded, setFolded] = useState(false);
   const [prediction, setPrediction] = useState("");
   const { deleteElements, fitView, fitBounds, screenToFlowPosition } = useReactFlow<PartNodeType, Edge>();
   const pad = useRef<HTMLDivElement>(null);
@@ -383,7 +386,7 @@ function Workbench({
 
   // The selected part's settings float on the pad, so that nothing moves.
   const editor = (
-    <div className="editor" role="group" aria-label="Selected part" onBlur={leftField}>
+    <div className={folded ? "editor folded" : "editor"} role="group" aria-label="Selected part" onBlur={leftField}>
       {anySelected ? (
         <>
           <strong>{part ? `${part.id} selected` : "Selected"}</strong>
@@ -433,6 +436,9 @@ function Workbench({
             : "Select a part to change it. Drag from one terminal to another to wire."}
         </span>
       )}
+      <button type="button" className="fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>
+        {folded ? (part ? `${part.id} settings` : "Settings") : "Hide"}
+      </button>
     </div>
   );
 
@@ -552,6 +558,7 @@ function Workbench({
               // The mouse wheel scrolls; zoom with the buttons or by pinching.
               zoomOnScroll={false}
               preventScrolling={false}
+              minZoom={minZoom()}
             >
               <Controls showInteractive={false} position="top-right" />
             </ReactFlow>
