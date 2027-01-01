@@ -19,9 +19,11 @@ students who want to prepare for a session at the real bench, or check their wor
   parts and have their wiring checked.
 - **Classes.** An instructor sets assignments, students hand in a saved circuit, and the instructor runs it, writes
   feedback and sees the common errors.
-- **A lab report.** *Print or save as PDF* on a project or a guided experiment.
-- **32 experiments in 6 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
-  Digital Electronics (6), Building Wiring (4) and Communication Systems (1).
+- **A lab report.** *Print or save as PDF* on a project or on any experiment.
+- **43 experiments in 7 groups.** Circuit Basics (8), Diodes and Transistors (7), Amplifiers and Oscillators (6),
+  Digital Electronics (6), Building Wiring (4), Communication Systems (1) and Electrical Machines (11).
+- **A machines lab.** Transformers, induction motors and DC machines on a virtual bench with a nameplate, switches,
+  meters, a readings table and your own results to check. See [Electrical machines](#electrical-machines).
 - **Three tabs for each experiment.** *Manual* has the aim, theory and steps. *Experiment* is the bench, where you
   wire, change and run the circuit. *Solution* has the worked answer, hidden until you ask for it.
 - **26 component and equipment pages.** 18 components, from resistor to binary counter, and 8 pieces of equipment, from
@@ -159,13 +161,39 @@ Before joining, a student is told what the instructor will see: their name, thei
 | Assignments in a class | 50 |
 | Classes of one instructor | 50 |
 
+## Electrical machines
+
+The eleven experiments follow the machines laboratory manual. ngspice does not model these machines: **every figure is
+computed in TypeScript from equivalent-circuit and machine equations**, and each screen and report says "Calculated
+model of a typical machine. These are not measurements."
+
+The manual gives no ratings, so the ratings and parameters are **assumed typical values**, shown on each bench's
+nameplate. They are all in [`src/labs/machines/ratings.ts`](src/labs/machines/ratings.ts), so that a lab can put in its
+own nameplates. The unit tests (`tests/machines*.test.ts`) state what the present values give and would need the new
+figures.
+
+- Connections are chosen with selectors, not wired. They are locked while the power is on.
+- A supply must be at zero before it is switched on, and a running current above 125 % of rating opens the breaker.
+  Starting surges do not, except a DC motor started with too little resistance.
+- Changing a connection clears its readings table, after asking. The starting methods and the terminal search keep
+  theirs, as each row says what it was taken with.
+- A typed result is marked right within 5 %, or 10 % where the manual's method is approximate.
+- Nothing is sent to the server or stored.
+
 ## Lab reports
 
-**Print or save as PDF**, on the *Readings* tab of a project or a guided experiment, opens the browser's own print window,
-where "Save as PDF" is one of the printers. The report has the name (a blank line when signed out), the date, the
-circuit, its parts and values, the readings and graphs of the last run, and the documentation or notes. If the circuit
-has been changed since that run, the report says so and leaves the readings out. The lamp wiring, logic and
-communications labs do not have it.
+**Print or save as PDF** opens the browser's own print window, where "Save as PDF" is one of the printers. It is on the
+*Readings* tab of a project or an experiment. Every report has the name (a blank line when signed out) and the date.
+
+| Report | What is on it |
+|---|---|
+| Circuit bench | the circuit, its parts and values, the readings and graphs of the last run, the documentation or notes |
+| Electrical machines | the nameplate, each connection diagram, the readings, graphs, your results and the calculated-model line |
+| Building wiring | the task, the board and its wires, and the result of the check |
+| Logic circuits | the circuit, and every input switch and output as it is |
+| Communications | the settings, the plots and the table |
+
+A report never carries readings or a pass mark for something since changed: it says so and leaves them out.
 
 ## Accounts
 
@@ -281,8 +309,8 @@ To list the records, with the app running:
 docker compose exec app python -c "import sqlite3; [print(*row) for row in sqlite3.connect('/data/electroverse.db').execute('SELECT user_id, datetime(at, \'unixepoch\'), place, action, codes FROM attempts')]"
 ```
 
-The circuit checks of the guided experiments and the open lab are recorded, and simulator runs. The lamp wiring, logic
-and communications labs have checks of their own and are not.
+The circuit checks of the guided experiments and the open lab are recorded, and simulator runs. The lamp wiring, logic,
+communications and machines labs have checks of their own and are not.
 
 ## Optional: AI explanations
 
@@ -372,6 +400,8 @@ These parts do not use ngspice:
   analogue circuits do use ngspice.
 - **Building Wiring** follows what is connected to what, with its own check in the browser.
 - **Bit error rate** in Communication Systems is computed in the browser in TypeScript.
+- **Electrical Machines** is computed in the browser in TypeScript, from equivalent-circuit and machine equations, with
+  assumed ratings.
 - **The instruments on the equipment pages** are teaching illustrations, drawn from their settings.
 
 ## Project structure
@@ -403,6 +433,8 @@ These parts do not use ngspice:
   differently.
 - **The written content is a draft.** The manuals, solutions and component pages have not yet been checked by a
   teacher, and each says "Draft, not yet checked".
+- **The machine models are simple.** Transformer cores are linear, losses other than those listed are left out, and the
+  ratings are assumed. A real machine will read differently.
 - **AI explanations can be wrong.**
 
 ## Credits

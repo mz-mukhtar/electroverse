@@ -1,9 +1,8 @@
 // T: the report that "Print or save as PDF" gives.
-import { writeFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
 import type { Page } from "@playwright/test";
 import { boardOf, button, createProject, link, NO_DOCS, part, run, tab } from "./support/bench";
 import { another } from "./support/people";
+import { isA4, onReport, pdfOf, print, watchPrint } from "./support/print";
 import { expect, newAccount, signUp, test } from "./support/test";
 
 /** An RC low-pass on a sine, spread wide enough that the board on screen would not fit a page. */
@@ -13,36 +12,6 @@ const RC = boardOf(
   [link("V1.+", "R1.a"), link("R1.b", "C1.a"), link("C1.b", "GND1.gnd"), link("V1.-", "GND1.gnd"), link("VM1.+", "C1.a"), link("VM1.-", "C1.b")],
   { type: "tran", stop: 0.005, step: 0.00001 },
   { ...NO_DOCS, aim: "Smooth a **sine** with $\\tau = RC$.", observations: "Smaller, and later." });
-
-/** Headless browsers have no print dialogue: count the times it would have opened. */
-const watchPrint = (page: Page) => page.addInitScript(() => {
-  (window as any).printed = 0;
-  window.print = () => { (window as any).printed++; };
-});
-
-async function print(page: Page) {
-  const before = await page.evaluate(() => (window as any).printed);
-  await tab(page, "Readings");
-  await button(page, "Print or save as PDF").click();
-  await expect.poll(() => page.evaluate(() => (window as any).printed)).toBe(before + 1);
-}
-
-/** The PDF, and what is drawn in it: its page boxes, and how many lines its pages have. */
-async function pdfOf(page: Page, name: string) {
-  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-  writeFileSync(`e2e/screenshots/${name}-${test.info().project.name}.pdf`, pdf);
-  const text = pdf.toString("latin1");
-  let lines = 0;
-  for (const m of text.matchAll(/stream\r?\n/g)) {
-    const start = m.index + m[0].length;
-    try {
-      lines += (inflateSync(pdf.subarray(start, text.indexOf("endstream", start))).toString("latin1").match(/^-?[\d.]+ -?[\d.]+ l$/gm) ?? []).length;
-    } catch {
-      // A font or an image that is packed otherwise.
-    }
-  }
-  return { boxes: [...text.matchAll(/\/MediaBox\s*\[([^\]]+)\]/g)].map((m) => m[1].trim().split(/\s+/).map(Number)), lines };
-}
 
 /** What would be on paper, looked at as a page is laid out for printing. */
 async function onPaper(page: Page) {
@@ -68,12 +37,6 @@ async function onPaper(page: Page) {
   expect(found.figure.height).toBeLessThan(600);
   return found;
 }
-
-const A4 = [0, 0, 595, 842];
-const isA4 = (boxes: number[][]) => {
-  expect(boxes.length).toBeGreaterThan(0);
-  for (const box of boxes) box.forEach((v, i) => expect(Math.abs(v - A4[i])).toBeLessThan(1.5));
-};
 
 test("T: a project's report is A4, with its graphs and without the page round it", async ({ page }) => {
   await watchPrint(page);
@@ -143,4 +106,53 @@ test("T: on a live board, a change by someone else makes the readings old", asyn
   expect(seen.text).toContain("changed since it was last run");
   expect(seen.charts).toBe(0);
   await sara.context().close();
+});
+
+test("T: a wiring report has the board and the check, and no result once a wire has changed", async ({ page }) => {
+  await watchPrint(page);
+  await page.goto("/#/labs/wiring/wiring-11/experiment");
+  await button(page, "Show system I").click();
+  await button(page, "Check my wiring").click();
+  await print(page);
+  const seen = await onReport(page);
+  for (const words of ["Two lamps from two places", "Name:", "Date:", "The board,", "Correct: every switch"]) expect(seen.text).toContain(words);
+  await expect(page.locator(".paper .wiring-figure")).toHaveCount(1);
+  isA4((await pdfOf(page, "report-wiring")).boxes);
+
+  await button(page, "Clear wires").click();
+  await print(page);
+  const after = await onReport(page);
+  expect(after.text).toContain("has not been checked since it was last changed");
+  expect(after.text).not.toContain("Correct:");
+});
+
+test("T: a logic report has the drawing and the states", async ({ page }) => {
+  await watchPrint(page);
+  await page.goto("/#/labs/digital/V-2/experiment");
+  await expect(page.locator(".pad .djs-holder svg")).toBeVisible();
+  await print(page);
+  const seen = await onReport(page);
+  for (const words of ["NAND gate and inverters", "Name:", "Date:", "Input switch", "Output"]) expect(seen.text).toContain(words);
+  expect(seen.drawings).toBeGreaterThan(0); // seen as paper lays it out
+  await expect(page.locator(".paper .logic-picture svg")).toHaveCount(1);
+  isA4((await pdfOf(page, "report-logic")).boxes);
+});
+
+test("T: a communications report has the plots only of the settings that made them", async ({ page }) => {
+  await watchPrint(page);
+  await page.goto("/#/labs/comms/comms-bpsk/experiment");
+  await page.getByLabel("Bits per point").fill("2000");
+  await button(page, "Run").click();
+  await expect(page.locator("#panel-readings tbody tr").first()).toBeVisible();
+  await print(page);
+  const seen = await onReport(page);
+  for (const words of ["BPSK bit error rate", "Name:", "Bits per point", "Simulated BER"]) expect(seen.text).toContain(words);
+  expect(seen.drawings).toBe(2);
+  isA4((await pdfOf(page, "report-comms")).boxes);
+
+  await page.getByRole("textbox", { name: "Random seed" }).fill("9");
+  await print(page);
+  const after = await onReport(page);
+  expect(after.text).toContain("changed since the last run");
+  expect(after.drawings).toBe(0);
 });

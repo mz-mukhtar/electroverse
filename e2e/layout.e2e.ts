@@ -12,6 +12,7 @@ const EXPERIMENTS = [
   ...[1, 2, 3, 4, 5, 6, 7].map((n) => `lab2/lab2-${n}`), ...[1, 2, 3, 4, 5, 6].map((n) => `lab3/lab3-${n}`),
   ...["V-1", "V-2", "V-2-schmitt", "V-2-timer", "V-2-one-shot", "V-3"].map((id) => `digital/${id}`),
   ...[10, 11, 12, 13].map((n) => `wiring/wiring-${n}`), "comms/comms-bpsk",
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `machines/machines-${n}`),
 ];
 const PARTS = ["resistor", "potentiometer", "capacitor", "inductor", "transformer", "diode", "zener", "led", "transistor", "op-amp",
   "timer-555", "nand-gate", "d-flip-flop", "one-shot", "counter", "lamp", "switch", "loudspeaker", "breadboard", "power-supply",
@@ -59,7 +60,7 @@ async function visit(page: Page, paths: string[], ready = "h1") {
 
 test("J: the site's pages", async ({ page }) => {
   test.setTimeout(180_000);
-  const paths = ["", "components", "labs", ...["lab1", "lab2", "lab3", "digital", "wiring", "comms"].map((l) => `labs/${l}`),
+  const paths = ["", "components", "labs", ...["lab1", "lab2", "lab3", "digital", "wiring", "comms", "machines"].map((l) => `labs/${l}`),
     "about", "gallery", "signin", "signup", "help", ...ERRORS.map((e) => `help/${e.code}`)];
   expect(await visit(page, paths)).toEqual([]);
 });

@@ -9,6 +9,10 @@ const BENCH = `
   <div class="stage" data-tour="value"><div class="pad"></div></div>
   <button data-tour="run">Run circuit</button>
   <aside data-tour="predict"><button id="tab-steps">Steps</button><button id="tab-readings">Readings</button></aside>`;
+const MACHINE = `
+  <button data-tour="run">Record reading</button>
+  <div class="stage" data-tour="value"><div class="pad"><div class="mbench"></div></div></div>
+  <aside data-tour="predict"><button id="tab-steps">Steps</button><button id="tab-readings">Readings</button></aside>`;
 const LOGIC = `
   <div class="stage" data-tour="value"><div class="pad"><div class="djs-holder"></div></div></div>
   <aside data-tour="predict"></aside>`;
@@ -21,7 +25,7 @@ function draw(hash: string) {
   if (hash === "#/about") return "<article></article>";
   if (hash === "#/labs") return '<ul data-tour="labs"></ul>';
   if (!experiment) return '<ol data-tour="lab"></ol>';
-  if (tab === "experiment") return bench(experiment === "V-2" ? LOGIC : BENCH);
+  if (tab === "experiment") return bench(experiment === "V-2" ? LOGIC : experiment.startsWith("machines-") ? MACHINE : BENCH);
   if (tab === "solution") return '<a data-tour="solution">Solution</a><section class="try-first"><button id="show">Show the solution</button></section>';
   return '<nav class="onthispage"></nav>';
 }
@@ -193,6 +197,12 @@ it("leaves out what a screen does not have, and words the rest for it", async ()
   const tour = await visit("#/labs/digital/V-2/experiment");
   tour.startTour();
   expect((await walk()).map(([title]) => title)).toEqual(["Work the inputs", "Predict, then compare"]);
+});
+
+it("words the steps for the machines bench, which has no parts tray or circuit check", async () => {
+  const tour = await visit("#/labs/machines/machines-1/experiment");
+  tour.startTour();
+  expect((await walk()).map(([title]) => title)).toEqual(["Set up the bench", "Record a reading", "Work it out, then check"]);
 });
 
 it("shows Readings for the prediction", async () => {

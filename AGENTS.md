@@ -38,8 +38,9 @@ Classes (api/classes.py): every route on one goes through class_of(). Students
 never see each other, the member list, or that there is a reference. A
 submission is a copy, not a link to the project. A new route goes into the
 table in tests/test_classes.py.
-The printed report (src/ui/print) is the browser's own print; no PDF library.
-It prints readings only of the circuit that was simulated, or says why not.
+The printed reports (src/ui/print) are the browser's own print; no PDF library.
+Every lab has one. None prints readings or a pass mark for a circuit, wiring or
+settings that have since changed: it says why not.
 Error codes are one list, src/core/errors.json, read by the pages and the server;
 each has a help page. Every /api/simulate error has a code, in plain words,
 never ngspice's text. A circuit warning never blocks Run.
@@ -48,6 +49,9 @@ it on. It holds user id, time, lab or project, action and codes, nothing else.
 The AI explanation is hidden unless ENABLE_EXPLAIN=1. Keep its code.
 Folders: src/core (shared types), src/labs/<name>, src/ui, api, tests.
 Each lab exports: id, title, experiments, and a React view.
+The machines bench (src/labs/machines/bench.ts) locks connections while the
+power is on, wants supplies at zero to switch on, trips above 125 % of rating
+and shows nothing with the power off. Its ratings are only in ratings.ts.
 Simulation results come only from ngspice. Never fake or hard-code them.
 Exceptions, which are not ngspice: lamp wiring (src/labs/wiring) uses its own
 connection check, communications (src/labs/comms) is computed in TypeScript,
@@ -56,9 +60,10 @@ digital logic (src/labs/digital) by DigitalJS, and electrical machines
 in TypeScript from equivalent-circuit and machine equations. Every machines
 screen and report says "Calculated model of a typical machine. These are not
 measurements." The ratings are assumed, are all in src/labs/machines/ratings.ts,
-and the models are pure functions with no React, each unit tested. The instruments on the equipment
-pages (src/core/instruments, drawn by src/ui/parts/instruments) are teaching
-illustrations computed in TypeScript; each says so under its panel.
+and the models are pure functions with no React, each unit tested. The
+instruments on the equipment pages (src/core/instruments, drawn by
+src/ui/parts/instruments) are teaching illustrations computed in TypeScript;
+each says so under its panel.
 Stay inside the folders named in your task.
 Before finishing: npm run build, npm test, pytest and docker compose build
 must pass.

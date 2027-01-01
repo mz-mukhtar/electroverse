@@ -26,7 +26,7 @@ const says = (title: string, text: string) => () => [title, text] as [string, st
 
 /** Which kind of bench is on screen, for the words. */
 const kindOf = (screen: ParentNode) =>
-  screen.querySelector("form#bpsk") ? "bpsk" : screen.querySelector(".pad .wiring") ? "wiring"
+  screen.querySelector("form#bpsk") ? "bpsk" : screen.querySelector(".pad .mbench") ? "machine" : screen.querySelector(".pad .wiring") ? "wiring"
     : screen.querySelector(".pad .djs-holder") ? "logic" : "circuit";
 
 const onBench = (of: Record<ReturnType<typeof kindOf>, [string, string]>) => (screen: ParentNode) => of[kindOf(screen)];
@@ -54,6 +54,7 @@ export const STOPS: Stop[] = [
       logic: ["Work the inputs", "Click an input to switch it between 0 and 1."],
       wiring: ["Wire it up", "Drag from one terminal to another. Press a switch to flip it."],
       bpsk: ["Choose the settings", "Set the number of bits and the range of Eb/N0."],
+      machine: ["Set up the bench", "Choose the connections, switch on, and raise the supply. The meters read zero until the power is on."],
     }) },
   { page: "experiment", targets: ['[data-tour="check"]'],
     words: says("Check your circuit", "It compares what you joined with the circuit in the manual, and says what to put right first.") },
@@ -63,6 +64,7 @@ export const STOPS: Stop[] = [
       logic: ["Run the circuit", "The outputs follow the inputs as you click."],
       wiring: ["Check your wiring", "Every switch position is tried, and you are told what is wrong."],
       bpsk: ["Run it", "The bits are sent through the noisy channel and the errors counted."],
+      machine: ["Record a reading", "Each press adds what the meters show to your table, and your graphs are drawn from it."],
     }) },
   { page: "experiment", targets: ['aside[data-tour="predict"]'], tab: "#tab-readings",
     words: onBench({
@@ -70,6 +72,7 @@ export const STOPS: Stop[] = [
       logic: ["Predict, then compare", "Say what each output will do before you change an input. The table appears here."],
       wiring: ["Predict, then compare", "Say which lamps will light before you flip a switch. They are listed here."],
       bpsk: ["Predict, then compare", "Guess the error rate before you run. The results appear here."],
+      machine: ["Work it out, then check", "Your readings are here, and under Your results you check what you work out from them."],
     }) },
 ];
 

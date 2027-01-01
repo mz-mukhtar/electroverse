@@ -84,6 +84,10 @@ export function About() {
         <li><strong>Lamp wiring</strong> is checked in the browser by following what is connected to what.</li>
         <li><strong>Bit error rate (BPSK)</strong> is computed in the browser in TypeScript.</li>
         <li>
+          <strong>Electrical machines</strong> are computed in the browser in TypeScript, from equivalent circuits and
+          machine equations, with assumed ratings.
+        </li>
+        <li>
           <strong>The instruments on the equipment pages</strong> are teaching illustrations drawn in the browser from
           their settings. They are not circuit simulations.
         </li>
@@ -102,6 +106,10 @@ export function About() {
         </li>
         <li>Circuits are simulated by ngspice. Logic circuits are simulated by DigitalJS, as ideal logic levels.</li>
         <li>The bit error rate lab is computed in TypeScript, and lamp wiring only checks what is connected.</li>
+        <li>
+          <strong>The machines lab is a calculated model of typical machines.</strong> Its figures are not measurements,
+          and its ratings are assumed.
+        </li>
         {explaining && <li>AI explanations can be wrong.</li>}
       </ul>
 
