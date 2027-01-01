@@ -98,18 +98,11 @@ describe("labs page", () => {
     for (const group of CATALOGUE.filter((g) => g.id)) expect(html).toContain(`>${available(group).length} experiment`);
   });
 
-  it("lists everything Coming once, in one folded section at the bottom", () => {
-    const [before, planned] = html.split('<details class="planned">');
-    expect(planned).toBeDefined();
-    expect(html).not.toContain("<details class=\"planned\" open");
-    expect(count(before, "Coming soon")).toBe(0);
-    const coming = entries.filter((e) => e.coming);
-    expect(planned).toContain(`Coming soon (${coming.length})`);
-    expect(planned).toContain("<h2>Electrical Machines</h2>");
-    for (const e of coming) expect(count(planned, `<span>${e.title}</span>`), e.title).toBe(1);
-    expect(planned).not.toContain("<a ");
+  it("has no Coming soon section now that every experiment is built", () => {
+    expect(entries.filter((e) => e.coming)).toEqual([]);
+    expect(html).not.toContain('class="planned"');
+    expect(html).not.toContain("Coming soon");
   });
-
   it("links the open lab from a card", () => {
     const card = /<a class="own-lab"[\s\S]*?<\/a>/.exec(html)![0];
     expect(card).toContain('href="#/open"');
@@ -117,9 +110,43 @@ describe("labs page", () => {
     expect(html).not.toContain("Coming soon: choose");
   });
 
-  it("links the planned experiments only with ?preview", () => {
-    const preview = renderToStaticMarkup(createElement(LabsPage, { preview: true }));
-    for (const e of entries.filter((e) => e.coming && e.lab)) expect(preview).toContain(`href="#/labs/${e.lab}/${e.id}"`);
+  it("lists anything Coming once, in one folded section at the bottom, linked only with ?preview", () => {
+    // Nothing is planned today, so two entries are made up to hold the page to its rule.
+    const group = CATALOGUE.find((g) => g.id === "machines")!;
+    const made = [
+      { id: "machines-12", title: "A planned experiment", coming: "Not built yet.", lab: "machines" },
+      { id: "machines-13", title: "Another planned one", coming: "Not built yet." },
+    ];
+    group.entries.push(...made);
+    try {
+      const page = (preview: boolean) => renderToStaticMarkup(createElement(LabsPage, { preview }));
+      const [before, planned] = page(false).split('<details class="planned">');
+      expect(planned).toBeDefined();
+      expect(page(false)).not.toContain('<details class="planned" open');
+      expect(count(before, "Coming soon")).toBe(0);
+      expect(planned).toContain(`Coming soon (${made.length})`);
+      expect(planned).toContain("<h2>Electrical Machines</h2>");
+      for (const e of made) expect(count(planned, `<span>${e.title}</span>`), e.title).toBe(1);
+      expect(planned).not.toContain("<a ");
+      expect(page(true)).toContain('href="#/labs/machines/machines-12"');
+    } finally {
+      group.entries.splice(-made.length);
+    }
+  });
+
+  it("has the eleven machines experiments, in the manual's order, to open", () => {
+    const group = CATALOGUE.find((g) => g.id === "machines")!;
+    expect(group.entries.map((e) => e.title)).toEqual([
+      "Single-phase transformer tests", "Three-phase transformer tests", "Transformer connection groups",
+      "Parallel operation of transformers", "Three-phase induction motor", "Induction motor tests",
+      "Induction motor starting", "Induction motor no-load, short-circuit and load tests",
+      "DC generator tests", "Parallel operation of DC generators", "DC motor tests",
+    ]);
+    expect(group.entries.map((e) => e.id)).toEqual(Array.from({ length: 11 }, (_, i) => `machines-${i + 1}`));
+    expect(available(group)).toHaveLength(11);
+    const lab = renderToStaticMarkup(createElement(LabPage, { lab: "machines", preview: false }));
+    for (const e of group.entries) expect(lab).toContain(`href="#/labs/machines/${e.id}"`);
+    expect(html).toContain('href="#/labs/machines"');
   });
 });
 

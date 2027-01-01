@@ -100,6 +100,10 @@ export const DC = {
   reaction: 0.004,
   /** The series winding adds or removes this much for each armature ampere. */
   series: 0.015,
+  /** Separate field current that gives rated voltage with no load. */
+  fieldRated: 0.934,
+  /** Whole shunt field circuit that does the same self-excited. */
+  fieldCircuit: 231,
   /** Motor field current that gives rated speed at the no-load armature current. */
   fieldMotor: 0.883,
   noLoadIa: 0.55,

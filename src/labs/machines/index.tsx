@@ -2,6 +2,8 @@ import type { Lab, ViewTab } from "../../core/experiment";
 import { WrittenManual } from "../../ui/LabView";
 import { freshState } from "./bench";
 import { drawnOf, MachineBench, type BenchViews } from "./Bench";
+import { DC_EXPERIMENTS } from "./dcBench";
+import { DcDiagram } from "./dcDiagrams";
 import type { Experiment } from "./experiment";
 import "./machines.css";
 import { InductionDiagram, Rotor, TorqueSlip } from "./inductionDiagrams";
@@ -29,10 +31,13 @@ const MOTOR_VIEWS: BenchViews = {
       : null,
 };
 
+const DC_VIEWS: BenchViews = { Diagram: DcDiagram };
+
 /** Every experiment with what draws it, in order. */
 export const BENCHES: { experiment: Experiment; views: BenchViews }[] = [
   ...TRANSFORMERS.map((experiment) => ({ experiment, views: TRANSFORMER_VIEWS })),
   ...MOTORS.map((experiment) => ({ experiment, views: MOTOR_VIEWS })),
+  ...DC_EXPERIMENTS.map((experiment) => ({ experiment, views: DC_VIEWS })),
 ];
 
 export const experiments = BENCHES.map(({ experiment: { id, title, objective } }) => ({ id, title, objective }));

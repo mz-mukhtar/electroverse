@@ -18,7 +18,7 @@ export function LabsPage({ preview }: { preview: boolean }) {
           save it as a project.
         </span>
       </a>
-      <details className="planned">
+      {planned.length > 0 && <details className="planned">
         <summary>Coming soon ({planned.reduce((sum, g) => sum + g.entries.length, 0)})</summary>
         {planned.map((group) => (
           <section key={group.title}>
@@ -36,7 +36,7 @@ export function LabsPage({ preview }: { preview: boolean }) {
             </ul>
           </section>
         ))}
-      </details>
+      </details>}
     </>
   );
 }
