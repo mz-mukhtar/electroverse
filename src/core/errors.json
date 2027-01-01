@@ -145,5 +145,68 @@
     "cause": "A part value or an analysis setting is outside what the simulator accepts.",
     "fix": "Correct the value the message names. Resistance, capacitance and inductance must be above zero.",
     "example": "A resistor of 0 Ω is refused: use a wire instead."
+  },
+  {
+    "code": "machine-overcurrent",
+    "title": "The breaker opened: too much current",
+    "cause": "A winding carried more than 125 % of its rated current. On a real bench it would overheat, so the breaker opens.",
+    "fix": "Turn the supply down to zero, or reduce the load, then switch on again and raise it while watching the ammeter.",
+    "example": "In a short-circuit test a few per cent of rated voltage is enough for rated current. Going straight to 20 V trips the breaker."
+  },
+  {
+    "code": "machine-start-current",
+    "title": "The starting current was too large",
+    "cause": "A DC motor at standstill has no back EMF, so only the armature circuit's resistance limits the current.",
+    "fix": "Choose the starter, put enough of its resistance in before you switch on, and cut it out as the motor speeds up.",
+    "example": "On 220 V with 1.2 Ω and no starter the first current is about 182 A. With 11 Ω in series it is under 18 A."
+  },
+  {
+    "code": "machine-overspeed",
+    "title": "The motor ran away",
+    "cause": "With little or no field current a DC motor must turn very fast to make its back EMF, which can wreck it.",
+    "fix": "Have the field connected and set before you give voltage to the armature, and never open the field circuit of a running motor.",
+    "example": "Turning the field current down to raise the speed is safe only a little way above the rated speed."
+  },
+  {
+    "code": "supply-not-zero",
+    "title": "The supply is not at zero",
+    "cause": "Switching on with a supply already turned up puts the whole voltage on the winding at once.",
+    "fix": "Turn the supply control down to zero, switch on, and then raise it while watching the meters.",
+    "example": "In a short-circuit test a variac left at 220 V would drive dozens of times the rated current."
+  },
+  {
+    "code": "live-rewiring",
+    "title": "The power is still on",
+    "cause": "A connection was to be changed while the circuit is live, which risks a shock and a short circuit.",
+    "fix": "Switch the power off, change the connection, check it, and switch on again.",
+    "example": "To move from the open-circuit test to the short-circuit test, switch off first."
+  },
+  {
+    "code": "switches-open",
+    "title": "A switch is closed too early",
+    "cause": "Machines are started or supplied with the switches to the bus bar and the load open.",
+    "fix": "Open the switches named in the message, switch on, and then close them in the order of the procedure.",
+    "example": "For two transformers in parallel, close SW1, read the voltage across SW2, and only then close SW2."
+  },
+  {
+    "code": "parallel-polarity",
+    "title": "Wrong polarity in parallel",
+    "cause": "The two voltages are joined plus to minus, so they add around the loop and drive a current limited only by the windings or armatures.",
+    "fix": "Switch off, exchange the two leads of the incoming unit, and check that the voltmeter across its switch reads nearly zero before closing.",
+    "example": "Two 110 V secondaries joined the wrong way show 220 V across the open switch, and 0 V when they are right."
+  },
+  {
+    "code": "parallel-phase-shift",
+    "title": "These two cannot be paralleled",
+    "cause": "A star-star and a star-delta bank have secondary voltages 30° apart, so there is always a difference voltage between them.",
+    "fix": "Parallel only banks of the same connection group, with equal ratios and the same phase sequence.",
+    "example": "Y/Y 12 goes with Y/Y 12, and Y/Δ 11 with Y/Δ 11, but not Y/Y 12 with Y/Δ 11."
+  },
+  {
+    "code": "motor-not-identified",
+    "title": "Identify the rotor first",
+    "cause": "External resistance can be put in the rotor circuit only if the rotor's winding is brought out on slip rings.",
+    "fix": "Look at the rotor, and say under Your results which kind it is. Then choose rotor resistance starting.",
+    "example": "A squirrel-cage rotor is bars shorted by end rings: there is nothing to connect a resistor to."
   }
 ]

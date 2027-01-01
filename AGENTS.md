@@ -50,8 +50,13 @@ Folders: src/core (shared types), src/labs/<name>, src/ui, api, tests.
 Each lab exports: id, title, experiments, and a React view.
 Simulation results come only from ngspice. Never fake or hard-code them.
 Exceptions, which are not ngspice: lamp wiring (src/labs/wiring) uses its own
-connection check, communications (src/labs/comms) is computed in TypeScript, and
-digital logic (src/labs/digital) by DigitalJS. The instruments on the equipment
+connection check, communications (src/labs/comms) is computed in TypeScript,
+digital logic (src/labs/digital) by DigitalJS, and electrical machines
+(src/labs/machines): ngspice does not model these machines, so they are computed
+in TypeScript from equivalent-circuit and machine equations. Every machines
+screen and report says "Calculated model of a typical machine. These are not
+measurements." The ratings are assumed, are all in src/labs/machines/ratings.ts,
+and the models are pure functions with no React, each unit tested. The instruments on the equipment
 pages (src/core/instruments, drawn by src/ui/parts/instruments) are teaching
 illustrations computed in TypeScript; each says so under its panel.
 Stay inside the folders named in your task.

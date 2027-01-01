@@ -5,6 +5,7 @@ import divider from "../labs/divider";
 import lab1 from "../labs/lab1";
 import lab2 from "../labs/lab2";
 import lab3 from "../labs/lab3";
+import machines from "../labs/machines";
 import wiring from "../labs/wiring";
 
 export interface Entry {
@@ -27,7 +28,7 @@ export interface Group {
   entries: Entry[];
 }
 
-export const LABS: Lab[] = [divider, lab1, lab2, lab3, digital, wiring, comms];
+export const LABS: Lab[] = [divider, lab1, lab2, lab3, digital, wiring, comms, machines];
 
 /** A group named after its first lab. A second lab's experiments follow, under their own addresses. */
 const built = (about: string, ...labs: Lab[]): Group => ({
@@ -44,6 +45,9 @@ const planned = (title: string, prefix: string, coming: string, names: string[])
   entries: names.map((name, i) => ({ id: `${prefix}-${i + 1}`, title: name, coming })),
 });
 
+/** A lab whose remaining experiments are not yet built. */
+const withPlanned = (group: Group, rest: Group): Group => ({ ...group, entries: [...group.entries, ...rest.entries] });
+
 /** In the order the labs are shown. The voltage divider, an example, ends the first. */
 export const CATALOGUE: Group[] = [
   built("Meters, Kirchhoff's laws, bridges, the oscilloscope, transients and resonance.", lab1, divider),
@@ -52,12 +56,14 @@ export const CATALOGUE: Group[] = [
   built("Transistor switching, gates, flip-flops, a Schmitt trigger, the 555 timer, a one-shot and a digital to analog converter.", digital),
   built("Switching lamps from one, two, three and four places.", wiring),
   built("Bits sent through a noisy channel.", comms),
-  planned("Electrical Machines", "M", "Machine and transformer models are not built yet.", [
-    "Single-phase transformer tests", "Three-phase transformer tests", "Transformer connection groups",
-    "Parallel operation of transformers", "Three-phase induction motor", "Induction motor tests",
-    "Induction motor starting", "Induction motor no-load, short-circuit and load tests",
-    "DC generator tests", "Parallel operation of DC generators", "DC motor tests",
-  ]),
+  withPlanned(
+    built("Transformers, induction motors and DC machines, calculated from their equivalent circuits.", machines),
+    planned("Electrical Machines", "M", "Machine and transformer models are not built yet.", [
+      "Three-phase induction motor", "Induction motor tests",
+      "Induction motor starting", "Induction motor no-load, short-circuit and load tests",
+      "DC generator tests", "Parallel operation of DC generators", "DC motor tests",
+    ]),
+  ),
 ];
 
 /** The group a lab's experiments are shown in. */

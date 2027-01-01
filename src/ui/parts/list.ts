@@ -46,7 +46,7 @@ export const ITEMS: Item[] = [
   drawn(PASSIVE, "potentiometer", "Variable resistor (potentiometer)", "potentiometer", ["lab3-3", "lab3-5", "lab3-6"]),
   part(PASSIVE, "capacitor", "Capacitor", "capacitor"),
   part(PASSIVE, "inductor", "Inductor", "inductor"),
-  drawn(PASSIVE, "transformer", "Transformer", "transformer", ["lab2-3"]),
+  drawn(PASSIVE, "transformer", "Transformer", "transformer", ["lab2-3", "machines-1", "machines-2", "machines-3", "machines-4"]),
   part(SEMI, "diode", "Diode", "diode"),
   part(SEMI, "zener", "Zener diode", "zener"),
   drawn(SEMI, "led", "LED", "led", ["V-1", "V-2", "V-2-timer"]),
