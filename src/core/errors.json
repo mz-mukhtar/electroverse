@@ -185,7 +185,7 @@
     "code": "switches-open",
     "title": "A switch is closed too early",
     "cause": "Machines are started or supplied with the switches to the bus bar and the load open.",
-    "fix": "Open the switches named in the message, switch on, and then close them in the order of the procedure.",
+    "fix": "Open the switches, or return the starter, as the message says; switch on, and then close them in the order of the procedure.",
     "example": "For two transformers in parallel, close SW1, read the voltage across SW2, and only then close SW2."
   },
   {

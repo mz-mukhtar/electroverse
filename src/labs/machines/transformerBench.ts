@@ -386,6 +386,7 @@ const TERMINAL_1: Result = {
 const groups: PartSpec[] = [
   {
     id: "dc",
+    unit: "single",
     label: "DC polarity test",
     controls: [],
     toggles: [{ id: "s", open: "Switch open", closed: "Switch closed" }],
@@ -409,6 +410,7 @@ const groups: PartSpec[] = [
   },
   {
     id: "ac",
+    unit: "single",
     label: "AC polarity test",
     controls: [variac("v", "Variac on H1-H2", T.v1, 1)],
     meters: [{ id: "v1", label: "Voltmeter V1, on H1-H2", unit: "V", digits: 1 }, { id: "v", label: "Voltmeter V2, from H2 to terminal 2", unit: "V", digits: 1 }],

@@ -234,9 +234,13 @@ const start: PartSpec = {
       note: "The first three meters hold what they showed as the motor was switched on: a starting surge, which the breaker rides through.",
     };
   },
-  interlock: ({ options }, answers) => (options.method === "rotor" && !answers.rotor?.ok
-    ? { code: "motor-not-identified", text: "Look at the rotor and say what kind it is, under Your results, before putting resistance in its circuit." }
-    : undefined),
+  interlock: ({ options, toggles }, answers) => {
+    if (toggles[`run-${options.method}`])
+      return { code: "switches-open", text: "Put the starter back to its starting position before you switch on: as it is, this would be a direct-on-line start." };
+    return options.method === "rotor" && !answers.rotor?.ok
+      ? { code: "motor-not-identified", text: "Look at the rotor and say what kind it is, under Your results, before putting resistance in its circuit." }
+      : undefined;
+  },
   results: [
     { id: "rotor", label: "The rotor of this motor is", choices: [["wound", "Wound, brought out on slip rings"], ["cage", "Squirrel cage"]],
       expected: () => "wound", method: "Look at the rotor: a wound rotor has three slip rings with brushes on them; a cage has bars and end rings, and nothing to connect to." },

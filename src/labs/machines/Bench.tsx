@@ -169,6 +169,13 @@ export function MachineBench({ experiment, Diagram, Extra, seed }: BenchViews & 
 
   const renewable = experiment.id === "machines-3" || part.id === "terminals";
 
+  function another() {
+    const lost = parts.some((p) => (p === part || (part.unit && p.unit === part.unit))
+      && (state.parts[p.id].rows.length > 0 || Object.values(state.parts[p.id].answers).some((a) => a.text.trim() !== "")));
+    if (!powered && lost && !window.confirm("Taking another clears the readings and your results for this one. Take another?")) return;
+    send({ type: "renew", seed: Math.floor(Math.random() * 1e6) });
+  }
+
   const bench = (
     <div className="mbench">
       <p className="m-model">{MODEL_NOTE}</p>
@@ -245,7 +252,7 @@ export function MachineBench({ experiment, Diagram, Extra, seed }: BenchViews & 
               {parts.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
           )}
-          {renewable && <button onClick={() => send({ type: "renew", seed: Math.floor(Math.random() * 1e6) })}>Take another</button>}
+          {renewable && <button onClick={another}>Take another</button>}
         </>
       }
       actions={

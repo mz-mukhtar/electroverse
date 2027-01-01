@@ -155,6 +155,13 @@ describe("starting on the bench", () => {
     expect(bench.answer("sup", "0.333")).toBe(true);
   });
 
+  it("will not switch on with the changeover already in its running position", () => {
+    const bench = work(start).choose("method", "stardelta").flip("run-stardelta").power();
+    expect([bench.state.powered, bench.state.fault?.code]).toEqual([false, "switches-open"]);
+    bench.flip("run-stardelta").power();
+    expect(bench.state.powered).toBe(true);
+  });
+
   it("allows rotor resistance only once the rotor has been identified", () => {
     const bench = work(start).choose("method", "rotor").power();
     expect([bench.state.powered, bench.state.fault?.code]).toEqual([false, "motor-not-identified"]);

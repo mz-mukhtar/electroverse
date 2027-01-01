@@ -67,9 +67,9 @@ describe("DC motor", () => {
   it.each([
     ["shunt", 1500, 1451, 12.27], ["cumulative", 1494, 1366, 12.95], ["differential", 1505, 1545, 11.45],
   ] as [MotorType, number, number, number][])("%s", (type, idle, full, torque) => {
-    near(motor({ type, field: 0.883, ia: 0.55 }).rpm, idle, 0.02);
-    near(motor({ type, field: 0.883, ia: 9 }).rpm, full, 0.02);
-    near(motor({ type, field: 0.883, ia: 9 }).torque, torque, 0.02);
+    near(motor({ type, field: 0.883, ia: 0.55 }).rpm, idle);
+    near(motor({ type, field: 0.883, ia: 9 }).rpm, full);
+    near(motor({ type, field: 0.883, ia: 9 }).torque, torque);
   });
 
   it("runs slower with resistance in its armature, and surges without a starter", () => {

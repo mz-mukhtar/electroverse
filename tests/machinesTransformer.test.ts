@@ -1,5 +1,6 @@
 // The transformer models and benches against the values expected of them.
 import { describe, expect, it } from "vitest";
+import { showsMethod } from "../src/labs/machines/bench";
 import { TRANSFORMERS, shiftedVoltage } from "../src/labs/machines/transformerBench";
 import {
   acPolarity, ALL_GROUPS, bankLoad, bankOpen, bankShort, bestLoad, connectionOf, coreLoss, groupVoltages, hot, loaded, openCircuit,
@@ -266,6 +267,27 @@ describe("the bench", () => {
     expect(bench.answer("ratio", "2.09")).toBe(true);
     expect(bench.answer("ratio", "2.2")).toBe(false);
     expect(bench.now.answers.ratio.tries).toBe(1);
+  });
+
+  it("shows the method after two wrong tries, or when asked", () => {
+    const bench = work(single).test("oc");
+    const shown = () => showsMethod(bench.now.answers.rc);
+    bench.answer("rc", "1");
+    expect(shown()).toBe(false);
+    bench.answer("rc", "2");
+    expect(shown()).toBe(true);
+    bench.send({ type: "method", id: "xm" });
+    expect(showsMethod(bench.now.answers.xm)).toBe(true);
+  });
+
+  it("changes the unmarked unit of both polarity tests together", () => {
+    const bench = work(groups, 0).power().flip("s").record();
+    bench.power().test("ac").power().set("v", 220).record();
+    bench.send({ type: "renew", seed: 1 });
+    expect(bench.state.fault?.code).toBe("live-rewiring");
+    bench.power().send({ type: "renew", seed: 1 });
+    expect([bench.state.parts.dc.seed, bench.state.parts.ac.seed, bench.state.parts.group.seed]).toEqual([1, 1, 0]);
+    expect([bench.state.parts.dc.rows, bench.state.parts.ac.rows]).toEqual([[], []]);
   });
 
   it("works efficiency and regulation from the reading chosen", () => {

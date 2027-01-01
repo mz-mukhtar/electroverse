@@ -140,6 +140,8 @@ export interface PartSpec {
   graphs?: GraphSpec[];
   results?: Result[];
   steps: string[];
+  /** Tests on one and the same unmarked unit: "Take another" changes it for all of them. */
+  unit?: string;
 }
 
 export interface Answer {
@@ -346,9 +348,12 @@ export function reduce(parts: PartSpec[], state: State, action: Action): State {
       const before = now.answers[action.id] ?? { text: "", tries: 0 };
       return put({ ...now, answers: { ...now.answers, [action.id]: { ...before, asked: true } } });
     }
-    case "renew":
+    case "renew": {
       if (state.powered) return { ...state, fault: LIVE };
-      return put({ ...freshPart(part, action.seed), options: now.options }, { fault: undefined });
+      const same = parts.filter((p) => p === part || (part.unit && p.unit === part.unit));
+      const renewed = Object.fromEntries(same.map((p) => [p.id, { ...freshPart(p, action.seed), options: state.parts[p.id].options }]));
+      return { ...state, fault: undefined, parts: { ...state.parts, ...renewed } };
+    }
   }
 }
 
