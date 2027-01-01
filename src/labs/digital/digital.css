@@ -3,3 +3,6 @@
 .djs-holder button { padding: 0; }
 /* On the pad the drawing sits in the middle. */
 .pad .djs-holder { display: flex; justify-content: safe center; padding: 2rem 1rem; }
+
+/* The copy of a drawing on paper. */
+.logic-picture .joint-paper { margin: 0 auto; }

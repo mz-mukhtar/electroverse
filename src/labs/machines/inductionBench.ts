@@ -55,6 +55,8 @@ const explorer: PartSpec = {
       note: `This is ${regionOf(values.slip)}. Nothing trips on this explorer; a real motor could not stay at most of these slips for long.`,
     };
   },
+  // A line would join points taken with different resistances.
+  graphs: [{ title: "Torque against slip, your points", marks: true, x: { key: "s", label: "Slip" }, y: [{ key: "torque", label: "Torque (Nm)" }] }],
   results: [
     { id: "tmax", label: `Greatest motoring torque at ${M.v} V (Nm)`, expected: () => breakdown(M.v).torque,
       method: "Move the slip until the torque stops rising, or use T_max ∝ V² / (X1 + X2') from the equivalent circuit." },
@@ -220,7 +222,7 @@ const start: PartSpec = {
     meter("motor", "Motor line current at the instant of starting", "A", 2), meter("supply", "Supply current at the instant of starting", "A", 2),
     meter("torque", "Torque at the instant of starting", "Nm", 2), meter("i1", "Motor line current now", "A", 2), SPEED,
   ],
-  columns: [{ key: "method", label: "Method" }, { key: "motor", label: "Motor I (A)" }, { key: "supply", label: "Supply I (A)" },
+  columns: [{ key: "method", label: "Method" }, { key: "position", label: "Changeover" }, { key: "motor", label: "Motor I (A)" }, { key: "supply", label: "Supply I (A)" },
     { key: "torque", label: "Torque (Nm)" }, { key: "i1", label: "Running I (A)" }, { key: "speed", label: "Speed (rpm)" }],
   solve: ({ options, toggles }) => {
     const method = options.method as Method;
@@ -228,6 +230,7 @@ const start: PartSpec = {
     const now = toggles[`run-${method}`] ? noLoad(M.v) : running(method);
     return {
       meters: { ...first, i1: now?.i ?? 0, speed: now?.rpm ?? 0 },
+      row: { position: POSITIONS[method][toggles[`run-${method}`] ? 1 : 0] },
       note: "The first three meters hold what they showed as the motor was switched on: a starting surge, which the breaker rides through.",
     };
   },

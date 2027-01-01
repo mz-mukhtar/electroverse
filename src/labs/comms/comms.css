@@ -18,3 +18,7 @@
 .comms-plot .ideal { stroke: currentColor; stroke-width: 2; }
 .comms-plot .at { min-height: 1.3em; margin: 0.2rem 0; font-size: 0.9rem; }
 .workbench .plot { margin: 1rem; padding: 0.5rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+
+.paper .comms-plot .at { display: none; }
+.paper .comms-plot svg { max-width: 150mm; }
+.paper .comms-plot.constellation svg { max-width: 80mm; }

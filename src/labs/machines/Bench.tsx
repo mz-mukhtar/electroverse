@@ -1,10 +1,11 @@
 // The virtual bench every machines experiment is worked on.
 
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useState, type ComponentType } from "react";
 import { errorOf } from "../../core/errors";
 import { Layout, SidePanel } from "../../ui/experiment/Layout";
 import { Steps } from "../../ui/experiment/Steps";
 import { HelpLink } from "../../ui/help/Help";
+import { SheetButton } from "../../ui/print/PrintReport";
 import {
   askedOf, freshState, loses, readingOf, reduce, showsMethod, shownOf,
   type Action, type Column, type Control, type PartSpec, type PartState, type Reading, type Result, type Row, type State,
@@ -13,6 +14,7 @@ import type { Experiment } from "./experiment";
 import "./machines.css";
 import { Graph } from "./Points";
 import { MODEL_NOTE } from "./ratings";
+import { MachineReport } from "./Report";
 import type { Drawn } from "./transformerDiagrams";
 
 export interface Extras extends Drawn {
@@ -143,11 +145,7 @@ function ResultItem({ result, state, send }: { result: Result; state: PartState;
   );
 }
 
-export function MachineBench({ experiment, Diagram, Extra, seed, print }: BenchViews & {
-  experiment: Experiment; seed?: number;
-  /** The report's button, for the Readings tab. */
-  print?: (state: State) => ReactNode;
-}) {
+export function MachineBench({ experiment, Diagram, Extra, seed }: BenchViews & { experiment: Experiment; seed?: number }) {
   const { parts } = experiment;
   const [state, setState] = useState(() => freshState(parts, seed ?? Math.floor(Math.random() * 1e6)));
   const [tab, setTab] = useState("steps");
@@ -233,7 +231,7 @@ export function MachineBench({ experiment, Diagram, Extra, seed, print }: BenchV
             {graphs.map((g) => <Graph key={g.title} graph={g} rows={now.rows} options={now.options} />)}
           </>
         )}
-      {print?.(state)}
+      <SheetButton sheet={(signed) => <MachineReport experiment={experiment} state={state} views={{ Diagram }} {...signed} />} />
     </>
   );
 

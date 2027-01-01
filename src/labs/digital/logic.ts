@@ -2,7 +2,7 @@
 
 import { Vector3vl } from "3vl";
 import { HeadlessCircuit } from "digitaljs";
-import type { LogicSetup } from "./circuits";
+import { signalName, type LogicSetup } from "./circuits";
 
 /** Enough gate updates for any of these circuits to settle. */
 const LIMIT = 200;
@@ -49,7 +49,7 @@ export interface Table {
 
 /** The table shown under each circuit, worked out by running it. */
 export function table(setup: LogicSetup): Table {
-  const names = (ids: string[]) => ids.map((id) => ({ nQ: "not Q", joined: "joined: not A", held: "held: not A" })[id] ?? id);
+  const names = (ids: string[]) => ids.map(signalName);
   const row = (values: Record<string, 0 | 1>, out: Record<string, string>) =>
     [...setup.inputs.map((id) => String(values[id])), ...setup.outputs.map((id) => out[id])];
 

@@ -18,3 +18,14 @@
 .canvas.wiring .react-flow__node { z-index: 3000 !important; }
 .device.lamp .name { top: -30px; }
 .device.lamp .lamp-state { top: -15px; }
+
+/* The board on paper. */
+.wiring-figure { --live: var(--lead); --neutral: var(--action); display: block; width: 100%; max-height: 150mm; fill: none; stroke: currentColor; stroke-width: 2; }
+.wiring-figure text { fill: currentColor; stroke: none; font-size: 11px; }
+.wiring-figure .pin { font-size: 10px; }
+.wiring-figure .lit { fill: var(--focus); }
+.wiring-figure .end { fill: currentColor; stroke: none; }
+.wiring-figure .wire { stroke: var(--muted); }
+.wiring-figure .wire.live { stroke: var(--live); stroke-width: 2.5; }
+.wiring-figure .wire.neutral { stroke: var(--neutral); stroke-width: 2.5; }
+.wiring-figure .wire.short { stroke: var(--live); stroke-width: 4; stroke-dasharray: 6 4; }

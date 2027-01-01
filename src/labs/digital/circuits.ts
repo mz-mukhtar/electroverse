@@ -17,6 +17,10 @@ export interface LogicSetup {
   circuit: LogicCircuit;
 }
 
+const NAMES: Record<string, string> = { nQ: "not Q", joined: "joined: not A", held: "held: not A" };
+/** What a signal is called in a table. */
+export const signalName = (id: string) => NAMES[id] ?? id;
+
 const input = (label: string) => ({ type: "Button", net: label, label });
 const output = (label: string, bits = 1) => ({ type: "Lamp", net: label, label, bits });
 const gate = (type: string, label: string) => ({ type, label });

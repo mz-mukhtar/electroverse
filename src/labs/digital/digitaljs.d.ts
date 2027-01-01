@@ -24,6 +24,8 @@ declare module "digitaljs" {
   export class Circuit extends HeadlessCircuit {
     displayOn(element: HTMLElement): { remove(): void };
     start(): void;
+    /** The switches: each one's id and what it puts out. */
+    getInputCells(): { id: string | number; get(name: "outputSignals"): { out: { toBin(): string } } }[];
   }
 }
 

@@ -1,5 +1,5 @@
 import {
-  addEdge, ConnectionMode, Controls, Handle, Position, ReactFlow, ReactFlowProvider,
+  addEdge, ConnectionMode, Controls, getSmoothStepPath, Handle, Position, ReactFlow, ReactFlowProvider,
   useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -7,6 +7,7 @@ import { Fit } from "../../ui/bench/CircuitDrawing";
 import { minZoom } from "../../ui/phone";
 import { createContext, useContext, useMemo, useState } from "react";
 import { Layout, SidePanel } from "../../ui/experiment/Layout";
+import { Heading, SheetButton, type Signed } from "../../ui/print/PrintReport";
 import { Steps } from "../../ui/experiment/Steps";
 import { check, isSwitch, solve, type Kind, type Positions, type Report, type State, type Wire } from "./logic";
 import type { WiringTask } from "./tasks";
@@ -88,6 +89,99 @@ const toEdges = (wires: Wire[]): Edge[] =>
     const [target, targetHandle] = b.split(".");
     return { id: `${a}--${b}`, source, sourceHandle, target, targetHandle };
   });
+
+/** Where a terminal is, on a board as it is laid out, and which way its wire leaves. */
+function pinAt(node: DeviceNodeType, pin: string) {
+  const [at, y, facing] = PINS[node.data.kind][pin];
+  const side = !node.data.mirrored ? facing : facing === Position.Left ? Position.Right : facing === Position.Right ? Position.Left : facing;
+  return { x: node.position.x + (node.data.mirrored ? 90 - at : at), y: node.position.y + y, side };
+}
+
+/** The board as one drawing that scales, for paper: the parts where they are and every wire on them. */
+export function WiringFigure({ nodes, edges, state, positions }: {
+  nodes: DeviceNodeType[]; edges: Edge[]; state: State; positions: Positions;
+}) {
+  const wires = edges.flatMap((e) => {
+    const [from, to] = [nodes.find((n) => n.id === e.source), nodes.find((n) => n.id === e.target)];
+    if (!from || !to) return [];
+    const [a, b] = [pinAt(from, e.sourceHandle!), pinAt(to, e.targetHandle!)];
+    const [path] = getSmoothStepPath({ sourceX: a.x, sourceY: a.y, sourcePosition: a.side, targetX: b.x, targetY: b.y, targetPosition: b.side });
+    return [{ path, ends: [a, b], colour: e.className ?? "" }];
+  });
+  // The drawing holds every part with its labels, and every wire.
+  const xs = nodes.flatMap((n) => [n.position.x - 20, n.position.x + 110]);
+  const ys = nodes.flatMap((n) => [n.position.y - 35, n.position.y + 110]);
+  for (const { path } of wires) {
+    const numbers = path.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+    for (let i = 0; i + 1 < numbers.length; i += 2) {
+      xs.push(numbers[i]);
+      ys.push(numbers[i + 1]);
+    }
+  }
+  const [left, top] = [Math.min(...xs) - 10, Math.min(...ys) - 10];
+  const [width, height] = [Math.max(...xs) + 10 - left, Math.max(...ys) + 10 - top];
+  return (
+    <svg className="wiring-figure" viewBox={`${left} ${top} ${width} ${height}`} role="img" aria-label="The board and its wires">
+      {wires.map(({ path, colour }, i) => <path key={i} className={`wire ${colour}`} d={path} />)}
+      {nodes.map((node) => {
+        const { id, position: { x, y }, data: { kind, mirrored } } = node;
+        const down = positions[id] ?? false;
+        const device = { id, kind };
+        return (
+          <g key={id}>
+            <g className="symbol" transform={`translate(${x} ${y})${mirrored ? " translate(90 0) scale(-1 1)" : ""}`}>
+              <Symbol kind={kind} down={down} lit={state.lit[id] ?? false} />
+            </g>
+            {Object.keys(PINS[kind]).map((pin) => {
+              const at = pinAt(node, pin);
+              const label = PINS[kind][pin][3];
+              return (
+                <g key={pin}>
+                  <circle className="end" cx={at.x} cy={at.y} r="3" />
+                  {label && <text className="pin" x={at.x + (at.side === Position.Left ? 5 : -5)} y={at.y - 6}
+                                  textAnchor={at.side === Position.Left ? "start" : "end"}>{label}</text>}
+                </g>
+              );
+            })}
+            <text className="name" x={x + 45} y={kind === "lamp" ? y - 18 : y + 82} textAnchor="middle">{id === "S" ? "" : `${id} `}{NAMES[kind]}</text>
+            {isSwitch(device) && <text x={x + 45} y={y + 96} textAnchor="middle">{down ? "down" : "up"}</text>}
+            {kind === "lamp" && <text x={x + 45} y={y - 4} textAnchor="middle">{state.lit[id] ? "ON" : "off"}</text>}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** The report of a wiring task. A result is printed only while the wiring it was given for stands. */
+export function WiringReport({ task, nodes, edges, state, positions, report, student, date }: Signed & {
+  task: WiringTask; nodes: DeviceNodeType[]; edges: Edge[]; state: State; positions: Positions; report?: Report;
+}) {
+  return (
+    <>
+      <Heading title={task.title} which="Building Wiring" student={student} date={date} />
+      <h2>Task</h2>
+      <p>{task.objective}</p>
+      <ol>{task.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+      <section className="whole">
+        <h2>The board, {edges.length} {edges.length === 1 ? "wire" : "wires"}</h2>
+        <WiringFigure nodes={nodes} edges={edges} state={state} positions={positions} />
+        {state.short && <p>Short circuit: live is connected to neutral with the switches as drawn.</p>}
+      </section>
+      <section>
+        <h2>Check</h2>
+        {!report ? <p className="missing">The wiring has not been checked since it was last changed, so no result is printed.</p> : (
+          <>
+            <p><strong>{report.ok ? "Correct: every switch turns the lamps on and off." : "Not yet correct."}</strong></p>
+            <ul>{report.problems.slice(0, 6).map((p) => <li key={p}>{p}</li>)}</ul>
+            {report.warnings.map((w) => <p key={w}>{w}</p>)}
+          </>
+        )}
+      </section>
+      <p className="small">Made with ElectroVerse. Lamp states come from which terminals are connected; nothing was measured on hardware.</p>
+    </>
+  );
+}
 
 function Workbench({ task }: { task: WiringTask }) {
   const [nodes, , onNodesChange] = useNodesState<DeviceNodeType>(
@@ -193,6 +287,9 @@ function Workbench({ task }: { task: WiringTask }) {
                       {report.warnings.map((w) => <p key={w} className="error">{w}</p>)}
                     </div>
                   )}
+                  <SheetButton sheet={(signed) => (
+                    <WiringReport task={task} nodes={nodes} edges={shown} state={state} positions={positions} report={report} {...signed} />
+                  )} />
                 </>
               ),
             },

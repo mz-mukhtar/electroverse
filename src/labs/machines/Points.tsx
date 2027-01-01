@@ -42,10 +42,11 @@ export function linesOf(graph: GraphSpec, rows: Row[], options: Options): Line[]
   }));
 }
 
-export function Plot({ title, xLabel, yLabel, lines, curve }: {
+export function Plot({ title, xLabel, yLabel, lines, curve, marks }: {
   title: string; xLabel: string; yLabel: string; lines: Line[];
   /** A theory curve under the readings. */
   curve?: [number, number][];
+  marks?: boolean;
 }) {
   const all = [...lines.flatMap((l) => l.points), ...(curve ?? [])];
   if (!all.length) return null;
@@ -78,7 +79,7 @@ export function Plot({ title, xLabel, yLabel, lines, curve }: {
         {curve && <polyline className="m-curve" points={path(curve)} />}
         {lines.map((l, i) => (
           <g key={l.name} className={`m-s${i}`}>
-            {!curve && l.points.length > 1 && <polyline points={path(l.points)} />}
+            {!curve && !marks && l.points.length > 1 && <polyline points={path(l.points)} />}
             {l.points.map(([x, y], k) => <circle key={k} cx={sx(x)} cy={sy(y)} r="3.5" />)}
           </g>
         ))}
@@ -88,5 +89,5 @@ export function Plot({ title, xLabel, yLabel, lines, curve }: {
 }
 
 export const Graph = ({ graph, rows, options }: { graph: GraphSpec; rows: Row[]; options: Options }) => (
-  <Plot title={graph.title} xLabel={graph.x.label} yLabel={graph.y.length === 1 ? graph.y[0].label : ""} lines={linesOf(graph, rows, options)} />
+  <Plot title={graph.title} xLabel={graph.x.label} yLabel={graph.y.length === 1 ? graph.y[0].label : ""} lines={linesOf(graph, rows, options)} marks={graph.marks} />
 );

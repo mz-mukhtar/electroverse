@@ -93,3 +93,12 @@
 .m-results .m-mark.m-right { color: var(--action); font-weight: 700; }
 .m-results .m-mark.m-wrong { color: var(--lead); font-weight: 700; }
 .m-results .m-method { border-left: 3px solid var(--line); padding-left: 0.6rem; font-size: 0.9rem; }
+
+/* The printed report: nothing in it scrolls, so everything keeps to the page. */
+.paper .m-nameplate dl { font-size: 10pt; }
+.paper .m-schematic svg { min-width: 0; max-width: 150mm !important; }
+.paper .m-vectors svg { max-width: 90mm !important; }
+.paper .m-scroll { overflow: visible; }
+.paper .m-scroll td, .paper .m-scroll th { white-space: normal; font-size: 8.5pt; padding: 0.1rem 0.25rem; }
+.paper .m-points svg { max-width: 130mm; }
+.paper .m-points, .paper .m-schematic { break-inside: avoid; }

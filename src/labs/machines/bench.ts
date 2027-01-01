@@ -116,6 +116,8 @@ export interface GraphSpec {
   title: string;
   x: Plotted;
   y: Plotted[];
+  /** Points only, where a line from one to the next would mean nothing. */
+  marks?: boolean;
   show?: (options: Options) => boolean;
 }
 
