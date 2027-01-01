@@ -4,6 +4,8 @@ import { freshState } from "./bench";
 import { drawnOf, MachineBench, type BenchViews } from "./Bench";
 import type { Experiment } from "./experiment";
 import "./machines.css";
+import { InductionDiagram, Rotor, TorqueSlip } from "./inductionDiagrams";
+import { MOTORS } from "./inductionBench";
 import { MODEL_NOTE, TRANSFORMER } from "./ratings";
 import { TRANSFORMERS } from "./transformerBench";
 import { CoreShapes, TransformerDiagram } from "./transformerDiagrams";
@@ -19,9 +21,18 @@ const TRANSFORMER_VIEWS: BenchViews = {
       : null,
 };
 
+const MOTOR_VIEWS: BenchViews = {
+  Diagram: InductionDiagram,
+  Extra: ({ experiment, values, rows, powered }) =>
+    experiment === "machines-5" ? <TorqueSlip v={powered ? values.v : 0} rext={values.rext} slip={powered ? values.slip : undefined} rows={rows} />
+      : experiment === "machines-7" ? <Rotor />
+      : null,
+};
+
 /** Every experiment with what draws it, in order. */
 export const BENCHES: { experiment: Experiment; views: BenchViews }[] = [
   ...TRANSFORMERS.map((experiment) => ({ experiment, views: TRANSFORMER_VIEWS })),
+  ...MOTORS.map((experiment) => ({ experiment, views: MOTOR_VIEWS })),
 ];
 
 export const experiments = BENCHES.map(({ experiment: { id, title, objective } }) => ({ id, title, objective }));

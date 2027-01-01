@@ -59,8 +59,6 @@ export const CATALOGUE: Group[] = [
   withPlanned(
     built("Transformers, induction motors and DC machines, calculated from their equivalent circuits.", machines),
     planned("Electrical Machines", "M", "Machine and transformer models are not built yet.", [
-      "Three-phase induction motor", "Induction motor tests",
-      "Induction motor starting", "Induction motor no-load, short-circuit and load tests",
       "DC generator tests", "Parallel operation of DC generators", "DC motor tests",
     ]),
   ),

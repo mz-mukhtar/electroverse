@@ -70,7 +70,7 @@ export const INDUCTION = {
   /** A referred rotor resistance is this many times the real one. */
   rotorFactor: 4,
   /** Rated rotor current, per slip ring. */
-  rotorI: 4.8,
+  rotorI: 4.6,
   /** Stator resistance between two lines, measured at 25 °C. */
   r25Lines: 4.7,
   /** Voltage of the DC and AC test supply used to find the six terminals. */

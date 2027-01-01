@@ -169,7 +169,7 @@ export function MachineBench({ experiment, Diagram, Extra, seed, print }: BenchV
     send({ type: "option", id, value });
   }
 
-  const renewable = experiment.id === "machines-3" || part.id === "terminals" || part.id === "ends";
+  const renewable = experiment.id === "machines-3" || part.id === "terminals";
 
   const bench = (
     <div className="mbench">
@@ -203,20 +203,22 @@ export function MachineBench({ experiment, Diagram, Extra, seed, print }: BenchV
         ))}
       </div>
       {reading.note && <p className="m-seen" role="status">{reading.note}</p>}
-      <div className="m-controls">
-        {shownOf(part.controls, now.options).map((c) => (
-          <Knob key={`${part.id}.${c.id}`} control={c} value={now.values[c.id]} onSet={(value) => send({ type: "value", id: c.id, value })} />
-        ))}
-        {toggles.length > 0 && (
-          <div className="m-toggles">
-            {toggles.map((t) => (
-              <button key={t.id} aria-pressed={!!now.toggles[t.id]} onClick={() => send({ type: "toggle", id: t.id })}>
-                {now.toggles[t.id] ? t.closed : t.open}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      {(shownOf(part.controls, now.options).length > 0 || toggles.length > 0) && (
+        <div className="m-controls">
+          {shownOf(part.controls, now.options).map((c) => (
+            <Knob key={`${part.id}.${c.id}`} control={c} value={now.values[c.id]} onSet={(value) => send({ type: "value", id: c.id, value })} />
+          ))}
+          {toggles.length > 0 && (
+            <div className="m-toggles">
+              {toggles.map((t) => (
+                <button key={t.id} aria-pressed={!!now.toggles[t.id]} onClick={() => send({ type: "toggle", id: t.id })}>
+                  {now.toggles[t.id] ? t.closed : t.open}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {Extra && <Extra experiment={experiment.id} {...drawn} reading={reading} rows={now.rows} />}
     </div>
   );
