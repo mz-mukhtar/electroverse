@@ -17,6 +17,15 @@ const Three = ({ x1, x2, y }: { x1: number; x2: number; y: number }) => (
   </g>
 );
 
+/** A voltmeter hanging from the lines: across them, not in them. */
+const Across = ({ x, y }: { x: number; y: number }) => (
+  <g>
+    <Dot x={x} y={y} />
+    <Wire at={`${x},${y} ${x},${y + 48}`} />
+    <Meter x={x} y={y + 48} is="V" />
+  </g>
+);
+
 /** The motor, and what is on its slip rings. */
 function Motor({ x, y, rings, external }: { x: number; y: number; rings: "shorted" | "open" | "resistors"; external?: string }) {
   return (
@@ -144,12 +153,10 @@ function Tests({ part, options }: Drawn) {
         <Dot x={200} y={145} />
         {stator ? (
           <>
-            <Wire at="154,75 270,75 270,145 300,145" />
-            <Wire at="84,145 270,145" />
-            <Wire at="270,75 350,55" />
+            <Wire at="154,75 270,75 270,55 350,55" />
+            <Wire at="84,145 300,145" />
             <Delta x={350} y={55} />
-            <Wire at="84,145 84,180 400,180 400,145" />
-            <Text x={350} y={200}>stator, delta</Text>
+            <Text x={350} y={180}>stator, delta</Text>
           </>
         ) : (
           <>
@@ -158,8 +165,8 @@ function Tests({ part, options }: Drawn) {
             <Coil x={300} y={75} length={35} />
             <Coil x={300} y={110} length={35} />
             <Dot x={300} y={110} />
-            <Resistor x={300} y={110} length={80} across />
-            <Terminal x={380} y={110} />
+            <Coil x={300} y={110} length={60} across />
+            <Terminal x={360} y={110} />
             <Text x={340} y={180}>rotor, star</Text>
           </>
         )}
@@ -170,7 +177,7 @@ function Tests({ part, options }: Drawn) {
     <Figure width={430} height={190} label="Variac on the stator, voltmeters between the open slip rings">
       <Box x={10} y={35} w={76} h={50} label={["3-phase", "variac"]} />
       <Three x1={86} x2={216} y={60} />
-      <Meter x={165} y={60} is="V" />
+      <Across x={165} y={60} />
       <Motor x={250} y={60} rings="open" external="V12, V23, V31" />
     </Figure>
   );
@@ -186,7 +193,7 @@ function Performance({ part, toggles }: Drawn) {
       <Meter x={122} y={60} is="A" />
       <Meter x={160} y={60} is="W1" />
       <Meter x={196} y={60} is="W2" />
-      <Text x={140} y={34}>V, A and two W</Text>
+      <Across x={100} y={60} />
       <Motor x={262} y={60} rings="shorted" external={part === "blocked" ? "rotor held" : load ? "motor" : undefined} />
       {load && (
         <>

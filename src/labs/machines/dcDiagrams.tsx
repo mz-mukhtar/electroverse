@@ -11,8 +11,10 @@ const TOP = 50, BOTTOM = 210;
  * on the right; a motor has its supply there, and a starter or rheostat in the
  * armature.
  */
-function Wound({ is, excitation, short, series, reversed, right }: {
+function Wound({ is, excitation, short, series, reversed, armature, right }: {
   is: "G" | "M"; excitation: string; short?: boolean; series?: string; reversed?: boolean; right: React.ReactNode;
+  /** An ammeter in the armature's own lead, where the line carries the field current too. */
+  armature?: boolean;
 }) {
   const shunt = excitation !== "series";
   const separate = excitation === "separate";
@@ -25,6 +27,7 @@ function Wound({ is, excitation, short, series, reversed, right }: {
       {series && <Resistor x={230} y={TOP + 6} length={40} label={series} />}
       <Wire at={series ? `230,${TOP} 230,${TOP + 6}` : `230,${TOP} 230,96`} />
       <Wire at="230,164 230,210" />
+      {armature && <Meter x={230} y={188} is={is === "M" ? "A" : "Ia"} />}
       {hasSeries ? (
         <>
           <Wire at={`230,${TOP} 250,${TOP}`} />
@@ -129,7 +132,8 @@ function Generator({ part, options, values }: Drawn) {
   return (
     <Figure width={530} height={250} label={`${label(options)} generator with a load, ${options.shunt === "short" ? "short shunt" : "long shunt"}`}
             caption={`${label(options)[0].toUpperCase()}${label(options).slice(1)} generator${values.rh !== undefined && excitation !== "separate" && excitation !== "series" ? `, rheostat at ${values.rh} Ω` : ""}.`}>
-      <Wound is="G" excitation={excitation} short={options.shunt === "short"} reversed={options.leads === "reversed"} right={<Load label="RL" />} />
+      <Wound is="G" excitation={excitation} short={options.shunt === "short"} reversed={options.leads === "reversed"}
+             armature={part === "external"} right={<Load label="RL" />} />
     </Figure>
   );
 }
@@ -182,9 +186,8 @@ function Motor({ part, options, values }: Drawn) {
   return (
     <Figure width={530} height={250} label={`DC ${type === "shunt" ? "shunt" : label({ excitation: type })} motor on its supply${added ? `, with ${added} in the armature` : ""}`}
             caption={part === "load" ? "The motor drives a generator, which is loaded to set the armature current." : undefined}>
-      <Wound is="M" excitation={type} series={added} right={
+      <Wound is="M" excitation={type} series={added} armature right={
         <>
-          <Meter x={360} y={TOP} is="A" />
           <Wire at={`400,${TOP} 400,${BOTTOM}`} />
           <Dot x={400} y={TOP} />
           <Dot x={400} y={BOTTOM} />

@@ -17,22 +17,18 @@ export interface Drawn {
 }
 
 /** One two-winding unit on test, the supplied winding on the left. */
-function Unit({ source, primary, secondary, end, wattmeter = true, v2, label }: {
-  source: string; primary: string; secondary: string; end: "open" | "short" | "load"; wattmeter?: boolean; v2?: boolean; label?: string;
+function Unit({ source, primary, secondary, end, ammeter = true, v2, label }: {
+  source: string; primary: string; secondary: string; end: "open" | "short" | "load"; ammeter?: boolean; v2?: boolean; label?: string;
 }) {
   return (
     <>
       <Box x={10} y={55} w={74} h={130} label={source.split("\n")} />
       <Wire at="84,70 260,70" />
       <Wire at="84,170 260,170" />
-      <Meter x={115} y={70} is="A" />
-      {wattmeter && (
-        <>
-          <Wire at="165,84 165,170" dashed />
-          <Meter x={165} y={70} is="W" />
-          <Dot x={165} y={170} />
-        </>
-      )}
+      {ammeter && <Meter x={115} y={70} is="A" />}
+      <Wire at="165,84 165,170" dashed />
+      <Meter x={165} y={70} is="W" />
+      <Dot x={165} y={170} />
       <Wire at="215,70 215,170" />
       <Dot x={215} y={70} />
       <Dot x={215} y={170} />
@@ -43,12 +39,20 @@ function Unit({ source, primary, secondary, end, wattmeter = true, v2, label }: 
       <Wire at="294,66 294,174" />
       <Coil x={321} y={70} length={100} flip />
       <Text x={321} y={48}>{secondary}</Text>
-      {end === "open" && (
+      {end === "open" && (v2 ? (
         <>
           <Wire at="321,70 380,70 380,170 321,170" />
-          {v2 ? <Meter x={380} y={120} is="V" /> : null}
+          <Meter x={380} y={120} is="V" />
         </>
-      )}
+      ) : (
+        <>
+          <Wire at="321,70 370,70" />
+          <Wire at="321,170 370,170" />
+          <Terminal x={370} y={70} />
+          <Terminal x={370} y={170} />
+          <Text x={382} y={124} anchor="start">open</Text>
+        </>
+      ))}
       {end === "short" && (
         <>
           <Wire at="321,70 380,70 380,170 321,170" />
@@ -92,7 +96,7 @@ function Single({ part, options }: Drawn) {
   if (part === "core")
     return (
       <Figure width={440} height={210} label="Variable-frequency supply and wattmeter on the high voltage winding, low voltage winding open">
-        <Unit source={"Variable\nfrequency\nsupply"} primary={windings(true)} secondary={windings(false)} end="open" />
+        <Unit source={"Variable\nfrequency\nsupply"} primary={windings(true)} secondary={windings(false)} end="open" ammeter={false} />
       </Figure>
     );
   const load = { r: "R", lag: "R + L\n0.7 lag", lead: "R + C\n0.7 lead" }[options.load] ?? "";
@@ -149,11 +153,21 @@ function Bank({ part, options }: Drawn) {
           <Dot x={PHASES[k]} y={100} />
         </g>
       ))}
-      <Meter x={84} y={28} is="W1" />
-      <Meter x={116} y={44} is="A" />
-      <Meter x={84} y={60} is="W2" />
-      <Text x={395} y={48} anchor="start">V on U-V</Text>
-      <Meter x={378} y={44} is="V" />
+      {part !== "ratio" && (
+        <>
+          <Meter x={84} y={28} is="W1" />
+          <Meter x={116} y={44} is="A" />
+          <Meter x={84} y={60} is="W2" />
+        </>
+      )}
+      <Text x={395} y={48} anchor="start">on U-V</Text>
+      <Meter x={378} y={44} is="V1" />
+      {part !== "short" && (
+        <>
+          <Text x={395} y={284} anchor="start">on u-v</Text>
+          <Meter x={378} y={280} is="V2" />
+        </>
+      )}
       <Side y={100} winding={primary} names={["U", "V", "W"]} />
       <Side y={196} winding={secondary} names={["u", "v", "w"]} />
       {PHASES.map((x, k) => <Wire key={x} at={`${x},196 ${x},${180 + k * 4} ${400 + k * 14},${180 + k * 4} ${400 + k * 14},215`} />)}
@@ -229,7 +243,7 @@ function Groups({ part, options, toggles, seed }: Drawn) {
         <Coil x={250} y={70} length={70} flip />
         <Terminal x={200} y={70} name="H1" />
         <Terminal x={200} y={140} name="H2" place="below" />
-        <Terminal x={250} y={70} name="1" />
+        <Terminal x={250} y={70} name="1" place="right" />
         <Terminal x={250} y={140} name="2" place="below" />
         {part === "dc" ? (
           <>
@@ -258,7 +272,7 @@ function Groups({ part, options, toggles, seed }: Drawn) {
     <>
       <Figure width={470} height={190} label={hidden ? "Transformer with its terminals brought out, U joined to u" : `Windings of a ${delta ? "star-delta" : "star-star"} transformer, U joined to u`}
               caption={hidden ? "The connections inside the tank are not shown." : `Primary in star, secondary in ${delta ? "delta" : "star"}, ${BANK.hvStar} V supply.`}>
-        {hidden ? <Box x={130} y={70} w={210} h={80} label="Transformer" /> : (
+        {hidden ? <Box x={130} y={70} w={250} h={80} label="Transformer" /> : (
           <>
             {[150, 190, 230].map((x) => <Coil key={x} x={x} y={80} length={60} />)}
             <Wire at="150,140 230,140" />
