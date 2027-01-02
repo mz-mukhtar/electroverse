@@ -1,5 +1,5 @@
 /* The bench of the machines lab. */
-.mbench { box-sizing: border-box; max-width: 52rem; margin: 0 auto; padding: 0.75rem 1rem 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.mbench { box-sizing: border-box; width: 100%; max-width: 52rem; margin: 0 auto; padding: 0.75rem 1rem 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .mbench > * { margin: 0; min-width: 0; }
 .mbench .m-model { font-weight: 700; color: var(--warning); }
 .mbench .m-hint, .m-results .m-hint { font-size: 0.85rem; color: var(--muted); }
@@ -9,12 +9,11 @@
 .mbench dl, .paper .m-nameplate dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.2rem 1rem; margin: 0.4rem 0 0; font-size: 0.9rem; }
 .mbench dt, .paper .m-nameplate dt { color: var(--muted); font-size: 0.8rem; }
 .mbench dd, .paper .m-nameplate dd { margin: 0; font-weight: 600; }
-.mbench .m-connections { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: end; }
-.mbench .m-connections legend { font-weight: 700; padding: 0 0.25rem; }
-.mbench .m-connections label { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; font-weight: 600; min-width: 0; max-width: 100%; }
-.mbench .m-connections select { min-height: 2.5rem; }
-.mbench .m-connections p { flex-basis: 100%; margin: 0; }
-.mbench .m-meters { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem; }
+.mbench .m-connections { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; padding: 0.35rem 0.75rem; }
+.mbench .m-connections label { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0.4rem; font-size: 0.85rem; font-weight: 600; min-width: 0; max-width: 100%; }
+.mbench .m-connections select { min-height: 2.25rem; min-width: 0; max-width: 100%; }
+.mbench .m-connections p { margin: 0; }
+.mbench .m-meters { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
 .mbench .m-meters > div { display: flex; flex-direction: column; justify-content: space-between; gap: 2px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: 6px; padding: 0.35rem 0.6rem; min-width: 0; }
 .mbench .m-meters span { font-size: 0.78rem; color: var(--muted); line-height: 1.2; }
 .mbench .m-meters output { font-size: 1.35rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -26,6 +25,15 @@
 .mbench .m-knob .m-number { box-sizing: border-box; width: 100%; min-height: 2.25rem; }
 .mbench .m-toggles { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .mbench .m-toggles button[aria-pressed="true"]:not(.react-flow__controls-button), .toolbar button.power[aria-pressed="true"]:not(.react-flow__controls-button) { background: var(--ink); color: var(--surface); }
+.mbench .m-work, .mbench .m-panel, .mbench .m-picture { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.mbench .m-work > * > * { margin: 0; min-width: 0; }
+/* Where there is room, the instruments stand beside the diagram, in sight with it. */
+@media (min-width: 1100px) {
+  .mbench { max-width: 70rem; }
+  .mbench .m-work { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; }
+  .mbench .m-panel { grid-area: 1 / 2; }
+  .mbench .m-picture { grid-area: 1 / 1; }
+}
 /* The machines bench is as tall as what is on it. */
 @media (max-width: 1099px) {
   .stage:has(> .pad > .mbench) { height: auto; }

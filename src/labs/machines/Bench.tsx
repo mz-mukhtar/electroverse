@@ -180,13 +180,13 @@ export function MachineBench({ experiment, Diagram, Extra, seed }: BenchViews & 
     <div className="mbench">
       <p className="m-model">{MODEL_NOTE}</p>
       {state.fault && <Fault fault={state.fault} />}
-      <details className="m-nameplate" open>
+      <details className="m-nameplate">
         <summary>Nameplate (assumed typical values)</summary>
         <Nameplate lines={experiment.nameplate} />
       </details>
       {options.length > 0 && (
         <fieldset className="m-connections">
-          <legend>Connections</legend>
+          <legend className="m-unseen">Connections</legend>
           {options.map((o) => (
             <label key={o.id}>
               {o.label}
@@ -195,36 +195,43 @@ export function MachineBench({ experiment, Diagram, Extra, seed }: BenchViews & 
               </select>
             </label>
           ))}
-          {powered && <p className="m-hint">Locked while the power is on: a connection is never changed on a live circuit. Switch off first.</p>}
+          {powered && <p className="m-hint">Locked: switch off to change.</p>}
         </fieldset>
       )}
-      <Diagram experiment={experiment.id} {...drawn} />
-      <div className="m-meters" role="group" aria-label="Meters">
-        {shownOf(part.meters, now.options).map((m) => (
-          <div key={m.id} data-meter={m.id}>
-            <span>{m.label}</span>
-            <output>{(reading.meters[m.id] + 0).toFixed(m.digits)}{m.unit && ` ${m.unit}`}</output>
+      {/* The instruments come first, so that a narrow screen has them above the diagram. */}
+      <div className="m-work">
+        <div className="m-panel">
+          <div className="m-meters" role="group" aria-label="Meters">
+            {shownOf(part.meters, now.options).map((m) => (
+              <div key={m.id} data-meter={m.id}>
+                <span>{m.label}</span>
+                <output>{(reading.meters[m.id] + 0).toFixed(m.digits)}{m.unit && ` ${m.unit}`}</output>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      {reading.note && <p className="m-seen" role="status">{reading.note}</p>}
-      {(shownOf(part.controls, now.options).length > 0 || toggles.length > 0) && (
-        <div className="m-controls">
-          {shownOf(part.controls, now.options).map((c) => (
-            <Knob key={`${part.id}.${c.id}`} control={c} value={now.values[c.id]} onSet={(value) => send({ type: "value", id: c.id, value })} />
-          ))}
-          {toggles.length > 0 && (
-            <div className="m-toggles">
-              {toggles.map((t) => (
-                <button key={t.id} aria-pressed={!!now.toggles[t.id]} onClick={() => send({ type: "toggle", id: t.id })}>
-                  {now.toggles[t.id] ? t.closed : t.open}
-                </button>
+          {reading.note && <p className="m-seen" role="status">{reading.note}</p>}
+          {(shownOf(part.controls, now.options).length > 0 || toggles.length > 0) && (
+            <div className="m-controls">
+              {shownOf(part.controls, now.options).map((c) => (
+                <Knob key={`${part.id}.${c.id}`} control={c} value={now.values[c.id]} onSet={(value) => send({ type: "value", id: c.id, value })} />
               ))}
+              {toggles.length > 0 && (
+                <div className="m-toggles">
+                  {toggles.map((t) => (
+                    <button key={t.id} aria-pressed={!!now.toggles[t.id]} onClick={() => send({ type: "toggle", id: t.id })}>
+                      {now.toggles[t.id] ? t.closed : t.open}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
-      )}
-      {Extra && <Extra experiment={experiment.id} {...drawn} reading={reading} rows={now.rows} />}
+        <div className="m-picture">
+          <Diagram experiment={experiment.id} {...drawn} />
+          {Extra && <Extra experiment={experiment.id} {...drawn} reading={reading} rows={now.rows} />}
+        </div>
+      </div>
     </div>
   );
 

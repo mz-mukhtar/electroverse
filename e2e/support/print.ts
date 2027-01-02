@@ -1,5 +1,5 @@
 // Printing: what the specs that press "Print or save as PDF" share.
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import type { Page } from "@playwright/test";
 import { button, tab } from "./bench";
@@ -21,6 +21,7 @@ export async function print(page: Page) {
 /** The PDF, and what is drawn in it: its page boxes, and how many lines its pages have. */
 export async function pdfOf(page: Page, name: string) {
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  mkdirSync("e2e/screenshots", { recursive: true });
   writeFileSync(`e2e/screenshots/${name}-${test.info().project.name}.pdf`, pdf);
   const text = pdf.toString("latin1");
   let lines = 0;

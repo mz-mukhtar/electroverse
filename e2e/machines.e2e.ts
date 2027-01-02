@@ -44,6 +44,41 @@ test("M: each of the eleven experiments opens, says what it is, and reads nothin
   }
 });
 
+test("M: the meters and supplies are in sight with the diagram, or above it on a narrow screen", async ({ page }) => {
+  test.setTimeout(180_000);
+  const wide = page.viewportSize()!.width >= 1100;
+  for (let n = 1; n <= 11; n++) {
+    await open(page, n);
+    await expect(page.locator(".m-meters")).toBeVisible();
+    await expect(page.locator(".m-nameplate").filter({ hasText: "Nameplate (assumed typical values)" }), `machines-${n}`).not.toHaveAttribute("open");
+    const tests = page.locator(".toolbar").getByRole("combobox", { name: "Test", exact: true });
+    // Experiments with one test have no "Test" selector.
+    const parts = (await tests.count()) ? await tests.locator("option").evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value)) : [""];
+    for (const part of parts) {
+      if (part) await tests.selectOption(part);
+      for (const power of ["off", "on"]) {
+        if (power === "on") await button(page, "Switch on").click();
+        const where = `machines-${n} ${part}, power ${power}`;
+        // Measured from the top of the page, as it is first seen.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        if (wide) {
+          await expect(page.locator(".m-meters"), where).toBeInViewport({ ratio: 1 });
+          const slider = page.locator(".m-knob input[type=range]").first();
+          if (await slider.count()) await expect(slider, where).toBeInViewport({ ratio: 1 });
+        } else {
+          const diagram = (await page.locator(".mbench .m-schematic").first().boundingBox())!.y;
+          for (const above of await page.locator(".m-meters, .m-controls").all()) {
+            const box = (await above.boundingBox())!;
+            expect(box.y + box.height, where).toBeLessThanOrEqual(diagram);
+          }
+        }
+        expect(await sideways(page), where).toBe(0);
+      }
+      await button(page, "Switch off").click();
+    }
+  }
+});
+
 test("M: a transformer's load test, recorded and checked, and its report printed", async ({ page }) => {
   await watchPrint(page);
   await open(page, 1);
