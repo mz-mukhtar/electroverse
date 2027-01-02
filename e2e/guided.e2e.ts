@@ -6,7 +6,7 @@ import { expect, test } from "./support/test";
 import type { Page } from "@playwright/test";
 
 /** Every experiment there is, and what kind of screen it has. The first test holds this to the pages. */
-const EXPERIMENTS: Record<string, [string, "bench" | "wiring" | "logic" | "comms"][]> = {
+const EXPERIMENTS: Record<string, [string, "bench" | "wiring" | "logic" | "comms" | "machines"][]> = {
   lab1: [["lab1/lab1-1", "bench"], ["lab1/lab1-2", "bench"], ["lab1/lab1-3", "bench"], ["lab1/lab1-4", "bench"],
     ["lab1/lab1-5", "bench"], ["lab1/lab1-6", "bench"], ["lab1/lab1-7", "bench"], ["divider/voltage-divider", "bench"]],
   lab2: ["1", "2", "3", "4", "5", "6", "7"].map((n) => [`lab2/lab2-${n}`, "bench"]),
@@ -15,6 +15,7 @@ const EXPERIMENTS: Record<string, [string, "bench" | "wiring" | "logic" | "comms
     ["digital/V-2-one-shot", "bench"], ["digital/V-3", "bench"]],
   wiring: ["10", "11", "12", "13"].map((n) => [`wiring/wiring-${n}`, "wiring"]),
   comms: [["comms/comms-bpsk", "comms"]],
+  machines: Array.from({ length: 11 }, (_, i) => [`machines/machines-${i + 1}`, "machines"]),
 };
 
 test("G: the labs list these experiments and no others", async ({ page }) => {
@@ -94,6 +95,10 @@ for (const list of Object.values(EXPERIMENTS))
           await expect(page.locator("#panel-readings"), name).toContainText(/correct/i);
           await expect(page.locator("#panel-readings"), name).not.toContainText(/not correct|wrong/i);
         }
+      } else if (kind === "machines") {
+        // What each bench reads is in machines.e2e.ts and the unit tests.
+        await button(page, "Switch on").click();
+        await expect(page.getByRole("button", { name: "Switch off" })).toBeVisible();
       } else {
         await button(page, "Run").click();
         await expect(page.locator("#panel-readings tbody tr").first()).toBeVisible();

@@ -37,7 +37,7 @@ export function ClassesPage() {
         <section aria-label="Classes you teach">
           <h2>You teach</h2>
           <form className="named" onSubmit={create}>
-            <label>New class <input name="name" required maxLength={80} /></label>
+            <label>New class <input name="name" autoComplete="off" required maxLength={80} /></label>
             <button className="run">Create</button>
           </form>
           <ul className="rows">

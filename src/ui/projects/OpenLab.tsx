@@ -45,7 +45,7 @@ function SaveAs({ drawing, onClose }: { drawing: () => Drawing; onClose: () => v
         </>
       ) : (
         <form className="named" onSubmit={save}>
-          <label>Name <input name="name" required maxLength={80} autoFocus /></label>
+          <label>Name <input name="name" autoComplete="off" required maxLength={80} autoFocus /></label>
           <button className="run" disabled={waiting}>{waiting ? "Saving…" : "Save"}</button>
           {failure && <p className="error" role="alert">{failure}</p>}
         </form>

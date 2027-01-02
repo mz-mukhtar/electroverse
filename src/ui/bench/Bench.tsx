@@ -553,9 +553,11 @@ function Workbench({
               <small>They are printed with it, and not saved anywhere.</small>
             </label>
           )}
-          <PrintButton paper={paper} disabled={running} take={() => ({
-            nodes, edges, circuit: toCircuit(parts, edges, analysis), solved, result, old, failure: error?.message, plot: onScreen.current ?? setup.plot,
-          })} />
+          {nodes.length > 0 && (
+            <PrintButton paper={paper} disabled={running} take={() => ({
+              nodes, edges, circuit: toCircuit(parts, edges, analysis), solved, result, old, failure: error?.message, plot: onScreen.current ?? setup.plot,
+            })} />
+          )}
         </>
       )}
     </>

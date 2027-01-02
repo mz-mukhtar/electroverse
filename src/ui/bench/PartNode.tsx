@@ -151,6 +151,13 @@ export function Symbol({ type, pnp, turn }: { type: PartType; pnp: boolean; turn
 
 /** A part's symbol on its own, for the palette. */
 export function PartIcon({ type, width = 40, height = 24 }: { type: PartType; width?: number; height?: number }) {
+  // A chip's pin names cannot be read when it is small, so a plain chip stands for it.
+  if (isChip(type) && width < 100)
+    return (
+      <svg className="icon" viewBox="0 0 60 40" width={width} height={height} aria-hidden="true">
+        <path d="M17 5H43V35H17ZM26 5a4 4 0 0 0 8 0M8 11H17M8 20H17M8 29H17M43 11H52M43 20H52M43 29H52" />
+      </svg>
+    );
   const box = isChip(type) ? `0 0 ${sizeOf(type)} ${sizeOf(type)}` : type === "ground" ? "6 0 48 48" : type === "bjt" || type === "opamp" ? "0 0 60 60" : "0 10 60 40";
   return (
     <svg className="icon" viewBox={box} width={width} height={height} aria-hidden="true">

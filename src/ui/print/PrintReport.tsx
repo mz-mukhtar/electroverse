@@ -178,7 +178,16 @@ export function SheetButton({ sheet, disabled }: { sheet: (signed: Signed) => Re
       <button className="print" disabled={disabled} onClick={() => setPrinted({ content: sheet({ student: user?.name, date: new Date() }) })}>
         Print or save as PDF
       </button>
-      {printed && createPortal(<article className="paper" ref={page} aria-hidden="true">{printed.content}</article>, document.body)}
+      <small className="print-hint">If the address or date still shows, untick Print headers and footers in the print window.</small>
+      {printed && createPortal(
+        <article className="paper" ref={page} aria-hidden="true">
+          {/* A table by CSS: its empty head and foot are the top and bottom margin of every page. */}
+          <div className="sheet">
+            <div className="edge head" />
+            <div className="row"><div className="cell">{printed.content}</div></div>
+            <div className="edge foot" />
+          </div>
+        </article>, document.body)}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import type { Lab, LabView, PageTab } from "../../core/experiment";
 import { groupOf } from "../catalogue";
+import { Footer } from "../Footer";
 import { hrefOf } from "../links";
 import { Mark } from "../Logo";
 import { startTour } from "../tour";
@@ -41,7 +42,7 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
   };
 
   return (
-    <>
+    <div className={tab === "experiment" ? undefined : "page"}>
       <header className="exbar">
         <div className="lead">
           <a className="home" href="#/" aria-label="ElectroVerse home"><Mark /></a>
@@ -65,7 +66,7 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
       </header>
       {entry.coming && <p className="error preview">Preview of an experiment that is not ready: {entry.coming}</p>}
       {tab !== "experiment" && (
-        <main className="read">
+        <div className="body"><main className="read">
           {tab === "manual" ? (
             <View selected={experiment} tab="manual" />
           ) : (
@@ -77,14 +78,14 @@ export function ExperimentPage({ lab, experiment, tab, preview }: {
             {previous ? <a href={hrefOf(previous.lab!, previous.id)}>← Previous: {previous.title}</a> : <span />}
             {next && <a href={hrefOf(next.lab!, next.id)}>Next: {next.title} →</a>}
           </nav>
-          <footer>Device models are generic and nothing was measured on hardware.</footer>
-        </main>
+        </main></div>
       )}
       {visited && (
         <main className="bench" hidden={tab !== "experiment"}>
           <View selected={experiment} tab="experiment" />
         </main>
       )}
-    </>
+      {tab !== "experiment" && <Footer />}
+    </div>
   );
 }

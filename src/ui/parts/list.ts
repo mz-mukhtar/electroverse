@@ -17,6 +17,8 @@ export interface Item {
   /** Its symbol on a circuit diagram: the bench's, or one drawn for the page. */
   symbol?: PartType;
   drawing?: DrawingName;
+  /** For equipment with no circuit symbol: a picture of it, in the list only. */
+  icon?: DrawingName;
   /** Whether a circuit, as the experiment opens it, needs this. */
   uses?: (setup: Setup) => boolean;
   /** Experiments whose manual has it, where the circuit on the bench does not show it. */
@@ -25,7 +27,7 @@ export interface Item {
 
 const has = (...types: PartType[]) => (setup: Setup) => setup.circuit.parts.some((p) => types.includes(p.type));
 
-type More = Partial<Pick<Item, "symbol" | "drawing" | "uses" | "named">>;
+type More = Partial<Pick<Item, "symbol" | "drawing" | "icon" | "uses" | "named">>;
 const part = (group: string, id: string, name: string, symbol: PartType, more?: More): Item =>
   ({ id, name, group, symbol, kind: "component", uses: has(symbol), ...more });
 /** A component that has no part of its own on the bench. */
@@ -61,17 +63,17 @@ export const ITEMS: Item[] = [
   drawn(LOADS, "switch", "Switches", "switch", WIRING),
   drawn(LOADS, "loudspeaker", "Loudspeaker", "loudspeaker", ["lab3-1"]),
   // Any circuit with something to plug in can be built on a breadboard.
-  equipment(SOURCES, "breadboard", "Breadboard", { uses: (s) => s.circuit.parts.some((p) => p.type !== "ground") }),
-  equipment(SOURCES, "power-supply", "DC power supply", { uses: has("vsource", "step") }),
-  equipment(SOURCES, "function-generator", "Function generator", { uses: has("sine", "square", "triangle") }),
+  equipment(SOURCES, "breadboard", "Breadboard", { icon: "breadboard", uses: (s) => s.circuit.parts.some((p) => p.type !== "ground") }),
+  equipment(SOURCES, "power-supply", "DC power supply", { icon: "power-supply", uses: has("vsource", "step") }),
+  equipment(SOURCES, "function-generator", "Function generator", { icon: "function-generator", uses: has("sine", "square", "triangle") }),
   equipment(SOURCES, "decade-box", "Decade resistance box", {
     drawing: "potentiometer",
     named: ["lab1-3", "lab2-3", "lab2-4", "lab2-6", "lab3-1", "lab3-2", "V-2-schmitt", "V-2-timer", "V-2-one-shot"],
   }),
-  equipment(METERS, "multimeter", "Multimeter", { uses: has("voltmeter", "ammeter") }),
+  equipment(METERS, "multimeter", "Multimeter", { icon: "multimeter", uses: has("voltmeter", "ammeter") }),
   equipment(METERS, "ammeter-voltmeter", "Ammeter and voltmeter", { drawing: "ammeter-voltmeter", uses: has("voltmeter", "ammeter") }),
   equipment(METERS, "galvanometer", "Galvanometer", { drawing: "galvanometer", named: ["lab1-3"] }),
-  equipment(METERS, "oscilloscope", "Oscilloscope", { uses: (s) => s.circuit.analysis.type === "tran" }),
+  equipment(METERS, "oscilloscope", "Oscilloscope", { icon: "oscilloscope", uses: (s) => s.circuit.analysis.type === "tran" }),
 ];
 
 export const groupsOf = (kind: Item["kind"]) => [...new Set(ITEMS.filter((i) => i.kind === kind).map((i) => i.group))];

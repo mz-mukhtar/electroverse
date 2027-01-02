@@ -168,13 +168,15 @@ test("F: sweep-wrong-source, from Check my circuit", async ({ page, phone }) => 
 
 test("F: every code has been reached", () => {
   const reached = new Set([...Object.keys(SIMULATOR), "busy", ...Object.keys(CHECKS), ...Object.keys(GUIDED), "sweep-wrong-source"]);
-  expect(ERRORS.map((e) => e.code).filter((c) => !reached.has(c))).toEqual([]);
-  expect(ERRORS).toHaveLength(21);
+  // The machines bench is computed in the page: tests/machines*.test.ts reach its codes.
+  const machines = ["machine-overcurrent", "machine-start-current", "machine-overspeed", "supply-not-zero", "live-rewiring",
+    "switches-open", "parallel-polarity", "parallel-phase-shift", "motor-not-identified"];
+  expect(ERRORS.map((e) => e.code).filter((c) => !reached.has(c) && !machines.includes(c))).toEqual([]);
+  expect(ERRORS).toHaveLength(30);
 });
 
 test("F: the list of help pages opens each", async ({ page }) => {
-  await page.goto("/#/");
-  await page.getByRole("link", { name: "Help with errors" }).click();
+  await page.goto("/#/help");
   await expect(page.locator(".rows li")).toHaveCount(ERRORS.length);
   for (const { code, title } of ERRORS) {
     await page.locator(`.rows a[href="#/help/${code}"]`).click();

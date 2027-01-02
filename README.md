@@ -439,7 +439,7 @@ These parts do not use ngspice:
 
 ## Credits
 
-ElectroVerse is a BSc thesis by Mahi and Dagim Getachew, Addis Ababa University.
+ElectroVerse is a BSc thesis by [Mahi Zeki Mukhtar](https://github.com/mz-mukhtar) and Dagim Getachew, Addis Ababa University.
 
 It is built with [ngspice](https://ngspice.sourceforge.io/), [FastAPI](https://fastapi.tiangolo.com/),
 [React](https://react.dev/), [React Flow](https://reactflow.dev/), [DigitalJS](https://github.com/tilk/digitaljs),

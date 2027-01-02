@@ -81,7 +81,7 @@ function Overview() {
                 {ITEMS.filter((i) => i.group === group).map((item) => (
                   <li key={item.id} className={CHIPS.has(item.id) ? "chip" : undefined}>
                     <a href={partHref(item.id)}>
-                      <Icon item={item} width={64} height={40} />
+                      {item.icon ? <Drawing name={item.icon} width={64} height={40} /> : <Icon item={item} width={64} height={40} />}
                       <strong>{item.name}</strong>
                     </a>
                   </li>

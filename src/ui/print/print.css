@@ -1,7 +1,10 @@
 /* The report. On screen it is there but not seen, so that its fonts load. */
 .paper { position: absolute; top: 0; left: 0; width: 180mm; height: 0; overflow: hidden; visibility: hidden; }
 
-@page { size: A4; margin: 15mm; }
+/* No page margin, so that the browser adds no title, address, date or page
+   number. The margins are the report's own: the head and foot of .sheet are
+   repeated on every page. */
+@page { size: A4; margin: 0; }
 
 @media print {
   body.printing { background: #fff; }
@@ -21,6 +24,12 @@
   .paper .preview-text { overflow-wrap: anywhere; }
   .paper .preview-text pre { white-space: pre-wrap; }
   .paper .small { margin-top: 8mm; font-size: 8.5pt; }
+  .paper .sheet { display: table; width: 100%; table-layout: fixed; }
+  .paper .edge { height: 15mm; }
+  .paper .head { display: table-header-group; }
+  .paper .foot { display: table-footer-group; }
+  .paper .row { display: table-row; }
+  .paper .cell { display: table-cell; padding: 0 15mm; }
 }
 
 /* The drawing keeps its shape and stays within the page, however large the circuit. */
@@ -36,3 +45,4 @@
 .notes { display: flex; flex-direction: column; gap: 0.3rem; margin: 1rem 0 0.6rem; font-weight: 600; }
 .notes textarea { font: inherit; font-weight: 400; box-sizing: border-box; width: 100%; }
 .print { margin-top: 0.75rem; }
+.print-hint { display: block; margin-top: 0.35rem; }

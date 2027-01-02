@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { PlacedPart } from "../../core/board";
-import { analysisText, wireText } from "../../core/compare";
+import { same, type PlacedPart, type ProjectBoard } from "../../core/board";
+import { analysisText, wireKey, wireText } from "../../core/compare";
 import { PARTS } from "../../core/parts";
 import { mergeBranch, previewMerge, type MergePreview, type MergeResult, type ProjectView, type Question, type Side } from "../../core/projects";
 import { ApiError } from "../../core/simulate";
@@ -33,6 +33,13 @@ function worded(q: Question, shown: MergePreview): { title: string; main: string
   };
 }
 
+/** The same parts where they are, wires, analysis and documentation, in whatever order. */
+export const sameBranches = (a: ProjectBoard, b: ProjectBoard) => {
+  const sorted = ({ parts, wires, analysis, docs }: ProjectBoard) => ({
+    parts: [...parts].sort((p, q) => (p.part.id < q.part.id ? -1 : 1)), wires: wires.map(wireKey).sort(), analysis, docs });
+  return same(sorted(a), sorted(b));
+};
+
 /** Compares a branch with main, asks what both changed, and merges. For the owner. */
 export function Merge({ project, act, busy, onMerged }: {
   project: ProjectView; act: Act; busy: boolean; onMerged: (result: MergeResult, branch: string) => void;
@@ -42,6 +49,8 @@ export function Merge({ project, act, busy, onMerged }: {
   const [chosen, setChosen] = useState<number>();
   const from = chosen ?? others.find((b) => b.id === project.branch.id)?.id ?? others[0].id;
   const [shown, setShown] = useState<{ preview: MergePreview; comparison: Comparison }>();
+  /** The branch that was found to be no different from main. */
+  const [nothing, setNothing] = useState<string>();
   const [picks, setPicks] = useState<Record<string, Side>>({});
   const [failure, setFailure] = useState<string>();
   const [comparing, setComparing] = useState(false);
@@ -50,6 +59,7 @@ export function Merge({ project, act, busy, onMerged }: {
     setComparing(true);
     setFailure(undefined);
     setShown(undefined);
+    setNothing(undefined);
     setPicks({});
     try {
       // What is on this screen counts too, so it is saved first.
@@ -58,6 +68,8 @@ export function Merge({ project, act, busy, onMerged }: {
         preview = await previewMerge(project.id, from);
         return undefined;
       }, false))) return;
+      // Nothing is run for two boards that are the same.
+      if (sameBranches(preview!.main.board, preview!.branch.board)) return setNothing(preview!.branch.name);
       setShown({ preview: preview!, comparison: await compareTwo(preview!.main, preview!.branch) });
     } catch (e) {
       setFailure(failureOf(e));
@@ -88,12 +100,13 @@ export function Merge({ project, act, busy, onMerged }: {
       <h3>Merge into {main.name}</h3>
       <label>
         What to merge
-        <select value={from} disabled={busy || comparing} onChange={(e) => { setChosen(Number(e.target.value)); setShown(undefined); }}>
+        <select value={from} disabled={busy || comparing} onChange={(e) => { setChosen(Number(e.target.value)); setShown(undefined); setNothing(undefined); }}>
           {others.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
       </label>
       <button disabled={busy || comparing} onClick={() => void look()}>{comparing ? "Comparing…" : `Show what differs from ${main.name}`}</button>
       {failure && <p className="error" role="alert">{failure}</p>}
+      {nothing && <p role="status">There is nothing to merge: {nothing} is the same as {main.name}.</p>}
       {shown && (
         <>
           <Compared {...shown.comparison} />

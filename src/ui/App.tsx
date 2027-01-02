@@ -6,6 +6,7 @@ import { AdminPage, ReportedPage } from "./admin/AdminPage";
 import { AccountPage, SignInPage, SignUpPage } from "./account/AccountPages";
 import { LABS } from "./catalogue";
 import { ExperimentPage } from "./experiment/ExperimentPage";
+import { Footer } from "./Footer";
 import { Help } from "./help/Help";
 import { Home } from "./Home";
 import { LabPage } from "./LabPage";
@@ -121,15 +122,11 @@ export function App() {
         <StudyContext.Provider value={logging}>
           <AttemptContext.Provider value={log}>
             {bench ? content() : (
-              <>
+              <div className="page">
                 <TopBar page={route.page} />
-                <main className={route.page}>
-                  {content()}
-                  <footer>
-                    Device models are generic and nothing was measured on hardware. <a href="#/help">Help with errors</a>
-                  </footer>
-                </main>
-              </>
+                <div className="body"><main className={route.page}>{content()}</main></div>
+                <Footer />
+              </div>
             )}
           </AttemptContext.Provider>
         </StudyContext.Provider>

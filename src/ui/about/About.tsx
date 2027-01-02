@@ -114,7 +114,10 @@ export function About() {
       </ul>
 
       <h2>Who made it</h2>
-      <p>BSc thesis by Mahi and Dagim Getachew, Addis Ababa University.</p>
+      <p>
+        BSc thesis by <a href="https://github.com/mz-mukhtar">Mahi Zeki Mukhtar</a> and Dagim Getachew, Addis Ababa
+        University.
+      </p>
       <p>
         The experiments follow the laboratory manuals of the School of Electrical and Computer Engineering, Addis Ababa
         University.

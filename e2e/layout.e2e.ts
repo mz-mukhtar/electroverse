@@ -241,3 +241,12 @@ test("J: Tab stays in the box that is open over the page", async ({ page, browse
     expect(reached.size, key).toBe(5);
   }
 });
+
+test("J: the footer sits at the foot of the window on a short page", async ({ page }) => {
+  await page.goto("/#/signin");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const footer = page.locator("footer.sitefoot");
+  const box = (await footer.boundingBox())!;
+  expect(box.y + box.height).toBeCloseTo(page.viewportSize()!.height, 0);
+  await expect(footer.getByRole("link")).toHaveCount(0);
+});

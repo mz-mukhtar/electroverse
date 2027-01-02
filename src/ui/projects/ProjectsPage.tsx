@@ -60,7 +60,7 @@ export function ProjectsPage() {
         const name = nameIn(e);
         void act(async () => { window.location.hash = `#/projects/${(await createProject(name)).id}`; });
       }}>
-        <label>New project <input name="name" required maxLength={80} placeholder="Name" /></label>
+        <label>New project <input name="name" autoComplete="off" required maxLength={80} placeholder="Name" /></label>
         <button className="run">Create</button>
       </form>
       {failure && <p className="error" role="alert">{failure}</p>}
@@ -78,7 +78,7 @@ export function ProjectsPage() {
                   await load();
                 });
               }}>
-                <input name="name" aria-label={`New name for ${p.name}`} defaultValue={p.name} required maxLength={80} autoFocus />
+                <input name="name" autoComplete="off" aria-label={`New name for ${p.name}`} defaultValue={p.name} required maxLength={80} autoFocus />
                 <button>Save name</button>
                 <button type="button" onClick={() => setRenaming(undefined)}>Cancel</button>
               </form>

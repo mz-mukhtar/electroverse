@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // The pages of a shared project, with the real bench and a stand-in server.
+import { sameBranches } from "../src/ui/projects/Merge";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -213,4 +214,12 @@ describe("merging", () => {
     expect(button("Merge")).toBeUndefined();
     expect(button("Reload")).toBeUndefined();
   });
+});
+
+it("finds nothing to merge between boards that are the same in whatever order", () => {
+  const at = (id: string, x: number) => ({ part: { id, type: "resistor" as const, value: 100 }, x, y: 0, rotate: 0 as const });
+  const board = { parts: [at("R1", 0), at("R2", 100)], wires: [], analysis: { type: "op" as const }, docs: noDocs };
+  expect(sameBranches(board, { ...board, parts: [...board.parts].reverse() })).toBe(true);
+  expect(sameBranches(board, { ...board, parts: [at("R1", 10), at("R2", 100)] })).toBe(false);
+  expect(sameBranches(board, { ...board, docs: { ...noDocs, aim: "x" } })).toBe(false);
 });

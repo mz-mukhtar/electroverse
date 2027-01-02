@@ -32,8 +32,7 @@ main.components { max-width: 76.25rem; margin: 0 auto; padding: 2.25rem 3rem 3.5
 /* Small, a symbol needs thicker lines, and a chip's pin names cannot be read. */
 .tiles .icon.drawn { stroke-width: 2.8; }
 .tiles .chip text { display: none; }
-/* The 555 and the 74121 are the bench's own drawings, on a larger grid than the rest. */
-.tiles .chip .icon:not(.drawn) { stroke-width: 4.5; }
+/* On the component's page the 555 and the 74121 are the bench's own drawings, on a larger grid than the rest. */
 .symbol.chip .icon:not(.drawn) { stroke-width: 1.5; }
 .symbol.chip .icon:not(.drawn) text { font-size: 9px; }
 .colour { margin-bottom: 1.75rem; }

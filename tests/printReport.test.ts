@@ -91,10 +91,11 @@ describe("the button", () => {
 
   it("names whoever is signed in", async () => {
     await mount(createElement(ExperimentView, { experiment }));
+    expect(button("Print or save as PDF"), "nothing to print on an empty board").toBeUndefined();
+    await press("Show circuit");
     await press("Print or save as PDF");
     expect(paper().textContent).toContain("Name: Abebe");
     expect(paper().querySelector(".blank")).toBeNull();
-    expect(paper().textContent).toContain("The board is empty.");
     await settle();
   });
 

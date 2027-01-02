@@ -36,7 +36,7 @@ it("says what it is, how it works, what is inside and who made it, in that order
     "What it is, and who it is for", "How an experiment works", "What is inside", "How it works",
     "What the results are, and are not", "Who made it",
   ]);
-  expect(page).toContain("BSc thesis by Mahi and Dagim Getachew, Addis Ababa University.");
+  expect(page).toContain('BSc thesis by <a href="https://github.com/mz-mukhtar">Mahi Zeki Mukhtar</a> and Dagim Getachew, Addis Ababa');
   expect(page).toContain("follow the laboratory manuals of the School of Electrical and Computer Engineering, Addis Ababa");
 });
 

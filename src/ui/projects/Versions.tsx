@@ -135,7 +135,7 @@ export function Versions({ project, act, busy, onComments, onMerged }: {
         if (await act((revision) => saveVersion(id, branch.id, revision, field("name"), field("note")), false)) form.reset();
       }}>
         <h3>Save version</h3>
-        <label>Name<input name="name" required maxLength={80} /></label>
+        <label>Name<input name="name" autoComplete="off" required maxLength={80} /></label>
         <label>Note<textarea name="note" rows={2} maxLength={500} /></label>
         <button disabled={busy}>Save version</button>
       </form>}
@@ -173,7 +173,7 @@ export function Versions({ project, act, busy, onComments, onMerged }: {
         }}>
           <h3>New branch</h3>
           {choose("version", "Starting from", 0)}
-          <label>Name<input name="name" required maxLength={80} /></label>
+          <label>Name<input name="name" autoComplete="off" required maxLength={80} /></label>
           <button disabled={busy}>Create branch</button>
         </form>
       )}
